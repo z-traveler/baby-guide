@@ -304,13 +304,34 @@
     [data-theme="dark"] .week-grid .caution { color: var(--primary); }
     .week-grid .is-today { background: var(--primary-soft); }
     .week-grid .is-today th:first-child, .week-list .is-today .meal-key { color: var(--text); }
-    .week-list .meal-row { grid-template-columns: 32px 1fr; background: transparent; padding: 10px 8px; }
+    .week-list .meal-row { grid-template-columns: 42px 1fr; background: transparent; padding: 10px 8px; }
     .week-list .meal-row.is-today { background: var(--primary-soft); }
+    .tone-grain { background: #fff5e2; color: #8c4f05; border: 1px solid #f7dfaf; }
+    .tone-protein { background: #fff0eb; color: #b54028; border: 1px solid #ffd2c4; }
+    .tone-veg { background: #eafaf2; color: #136e4c; border: 1px solid #bcead4; }
+    .tone-oil { background: #eef5ff; color: #2b5d94; border: 1px solid #c7defa; }
+    .tone-other { background: var(--soft); color: var(--text); border: 1px solid var(--border); }
+    html[data-theme="dark"] .tone-grain { background: rgba(235, 181, 94, 0.16); color: #f6cf8a; border-color: rgba(235, 181, 94, 0.34); }
+    html[data-theme="dark"] .tone-protein { background: rgba(232, 145, 107, 0.16); color: #ffb496; border-color: rgba(232, 145, 107, 0.34); }
+    html[data-theme="dark"] .tone-veg { background: rgba(102, 194, 152, 0.16); color: #8de0b8; border-color: rgba(102, 194, 152, 0.34); }
+    html[data-theme="dark"] .tone-oil { background: rgba(133, 180, 226, 0.16); color: #a7cdf2; border-color: rgba(133, 180, 226, 0.34); }
+    .wg-chip { display: inline-block; padding: 3px 7px; border-radius: 8px; font-size: 12.5px; font-weight: 650; line-height: 1.3; max-width: 100%; }
+    .today-pill { display: inline-block; margin-top: 2px; padding: 1px 5px; border-radius: 999px; background: var(--primary); color: #fff; font-size: 10px; font-weight: 700; line-height: 1.35; font-style: normal; }
+    .dish-pills { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .dish-chip { display: inline-flex; align-items: center; flex-wrap: wrap; padding: 3px 8px; border-radius: 8px; font-size: 12.5px; font-weight: 650; line-height: 1.35; }
+    .dish-sub { font-size: 10.5px; font-weight: 500; opacity: 0.78; margin-left: 3px; }
+    .week-note-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; background: var(--soft); color: var(--soft-ink); }
+    .week-note-pill.caution { background: var(--err-soft); color: var(--err); font-weight: 700; }
+    .course-tag { flex-shrink: 0; width: 24px; height: 22px; border-radius: 7px; font-size: 11.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; margin-top: 1px; }
+    .course-tag.c-am { background: #fff5e2; color: #9a5806; border: 1px solid #f7dfaf; }
+    .course-tag.c-pm { background: #fff0eb; color: #b54028; border: 1px solid #ffd2c4; }
+    .course-tag.c-eve { background: #eef5ff; color: #2b5d94; border: 1px solid #c7defa; }
+    html[data-theme="dark"] .course-tag.c-am { background: rgba(235, 181, 94, 0.2); color: #f6cf8a; border-color: rgba(235, 181, 94, 0.35); }
+    html[data-theme="dark"] .course-tag.c-pm { background: rgba(232, 145, 107, 0.2); color: #ffb496; border-color: rgba(232, 145, 107, 0.35); }
+    html[data-theme="dark"] .course-tag.c-eve { background: rgba(133, 180, 226, 0.2); color: #a7cdf2; border-color: rgba(133, 180, 226, 0.35); }
     .week-dishes { display: flex; flex-wrap: wrap; gap: 5px; }
-    .week-dishes span { padding: 3px 6px; border-radius: 6px; background: var(--soft); }
-    .week-course { display: flex; gap: 8px; }
-    .week-course + .week-course { margin-top: 5px; }
-    .week-course b { color: var(--muted); }
+    .week-course { display: flex; align-items: flex-start; gap: 7px; }
+    .week-course + .week-course { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--border); }
     .plan-day { display:block; width:100%; border:0; background:transparent; color:inherit; font:inherit; cursor:pointer; padding:2px 0; min-height:42px; }
     .plan-day span { display:block; font-size:11px; color:var(--accent-ink); }
     [data-plan-row] { cursor:pointer; }
@@ -619,13 +640,21 @@
     .feed-line, .portion-head { display:flex; align-items:baseline; gap:10px; font-size:13px; }
     .feed-line b { flex-shrink:0; color:var(--soft-ink); font-size:12px; }
     .portion-head { border-top:1px solid var(--border); padding-top:10px; justify-content:space-between; }
-    .portion-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:5px; margin:0; }
-    .portion-grid div { padding:7px 3px; text-align:center; background:var(--soft); border-radius:9px; }
-    .portion-grid dt { font-size:11.5px; color:var(--soft-ink); }
-    .portion-grid dd { font-size:13px; font-weight:700; margin:3px 0 0; }
+    .portion-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:6px; margin:0; }
+    .portion-grid div { padding:7px 6px; text-align:center; background:var(--soft); border-radius:10px; border:1px solid var(--border); }
+    .portion-grid div.tone-grain { background:#fff5e2; border-color:#f7dfaf; color:#8c4f05; }
+    .portion-grid div.tone-protein { background:#fff0eb; border-color:#ffd2c4; color:#b54028; }
+    .portion-grid div.tone-veg { background:#eafaf2; border-color:#bcead4; color:#136e4c; }
+    .portion-grid div.tone-oil { background:#eef5ff; border-color:#c7defa; color:#2b5d94; }
+    html[data-theme="dark"] .portion-grid div.tone-grain { background:rgba(235,181,94,0.16); border-color:rgba(235,181,94,0.34); color:#f6cf8a; }
+    html[data-theme="dark"] .portion-grid div.tone-protein { background:rgba(232,145,107,0.16); border-color:rgba(232,145,107,0.34); color:#ffb496; }
+    html[data-theme="dark"] .portion-grid div.tone-veg { background:rgba(102,194,152,0.16); border-color:rgba(102,194,152,0.34); color:#8de0b8; }
+    html[data-theme="dark"] .portion-grid div.tone-oil { background:rgba(133,180,226,0.16); border-color:rgba(133,180,226,0.34); color:#a7cdf2; }
+    .portion-grid dt { font-size:11.5px; color:inherit; opacity:0.86; font-weight:600; }
+    .portion-grid dd { font-size:13px; font-weight:800; margin:2px 0 0; color:inherit; }
     .week-grid small { font-weight:400; display:block; color:var(--soft-ink); font-size:11.5px; margin-top:1px; }
-    .week-grid td { padding:8px 1px; font-weight:600; }
-    .week-grid td.week-note { font-weight:400; }
+    .week-grid td { padding:7px 2px; font-weight:600; }
+    .week-grid td.week-note { font-weight:400; padding:0 4px 8px; }
     .week-grid td.caution { font-weight:700; }
     .week-grid .is-today th:first-child { color:var(--accent-ink); }
     .care-detail { display:grid; gap:10px; }
@@ -1804,12 +1833,28 @@
       return esc(text).replace(/(\d+(?:\.\d+)?(?:[–-]\d+(?:\.\d+)?)?)\s*(ml|g|滴)/gi, '<strong class="amount">$1 $2</strong>');
     }
 
+    function dishTone(name) {
+      const s = String(name || '');
+      if (/油|海苔|芝麻|坚果|花生|盐/.test(s)) return 'tone-oil';
+      if (/牛|猪|鸡|肝|蛋|肉|鱼|虾|豆腐|奶|酸奶|芝士|排骨|鳕|鲈|三文/.test(s)) return 'tone-protein';
+      if (/菜|瓜|萝卜|西兰花|菠菜|山药|牛油果|苹果|梨|香蕉|蓝莓|番茄|橙|莓|菌|菇|丝瓜|冬瓜|茄子|豆角|彩椒|果|芋|笋|蔬/.test(s)) return 'tone-veg';
+      if (/米|糊|粥|面|饭|薯|燕麦|发糕|吐司|面包|馒头|饼|饺|馄饨|玉米|花卷|包子|三明治|松饼|泡芙|谷|主食/.test(s)) return 'tone-grain';
+      return 'tone-other';
+    }
+    function formatDishChip(raw) {
+      const s = String(raw || '').trim();
+      const m = s.match(/^([^（(]+?)\s*[（(]([^）)]+)[）)](.*)$/);
+      const tone = dishTone(s);
+      if (!m) return `<span class="dish-chip ${tone}">${showAmounts(s)}</span>`;
+      return `<span class="dish-chip ${tone}">${showAmounts(m[1].trim() + (m[3] || ''))}<small class="dish-sub">${esc(m[2])}</small></span>`;
+    }
+
     function renderPortions(plan, month) {
       if (!plan.portions) return '';
       const title = month >= 13 ? '全天参考' : month >= 9 ? '单顿参考' : '分量参考';
       return `<div class="portion-head"><strong>${title}</strong><span>${esc(plan.portionNote || '按宝宝食量调整')}</span></div>
         <dl class="portion-grid">${plan.portions.map(([food, amount]) =>
-          `<div><dt>${esc(food)}</dt><dd>${esc(amount)}</dd></div>`).join('')}</dl>`;
+          `<div class="${dishTone(food)}"><dt>${esc(food)}</dt><dd>${esc(amount)}</dd></div>`).join('')}</dl>`;
     }
 
     function weekDates(offset) {
@@ -1843,8 +1888,9 @@
         const notes=items.filter(mealNote);
         const grams=curRec.mealWeights?.[date]?.[i]??mealWeight(items);
         const badge=custom&&!i?'<em>自定</em>':'';
-        const title=label||(meals.length>1?'第 '+(i+1)+' 餐 · ':'');
-        return `<div class="menu-line"><div>${badge}${esc(title)}${foods.map(food=>`<span class="dish-name">${esc(food)}</span>`).join(' · ')}${notes.map(note=>`<small class="${/过敏|排敏/.test(note)?'caution':''}">${esc(note)}</small>`).join('')}</div>${grams?`<strong>总量 ${esc(grams)} g</strong>`:'<button class="text-link unset" data-weight-index="${i}">＋ 总量</button>'}</div>`;
+        const title=label||(meals.length>1?'第 '+(i+1)+' 餐':'');
+        const head=(badge||title)?`<div style="margin-bottom:4px;">${badge}${title?`<span>${esc(title)}</span>`:''}</div>`:'';
+        return `<div class="menu-line"><div style="flex:1;min-width:0;">${head}<div class="dish-pills">${foods.map(food=>`<span class="dish-chip ${dishTone(food)}">${esc(food)}</span>`).join('')}</div>${notes.map(note=>`<small class="${/过敏|排敏/.test(note)?'caution':''}">${esc(note)}</small>`).join('')}</div>${grams?`<strong>总量 ${esc(grams)} g</strong>`:`<button class="text-link unset" data-weight-index="${i}">＋ 总量</button>`}</div>`;
       }).join('');
     }
     function bindMealPicker(sheet, payload, mine) {
@@ -1981,7 +2027,11 @@
       openSheet('mealPlan',{date,day,suggestion,priorDate:localDate(prior),previous:curRec.mealPlans[localDate(prior)]});
     }
     function renderWeek(plan, month, dates = []) {
-      const dayButton = (day,date) => date ? `<button class="plan-day" aria-label="编辑 ${date} ${day} 食谱">${day}<span>编辑</span></button>` : day;
+      const dayButton = (day,date) => {
+        if (!date) return day;
+        const isToday = date === todayStr();
+        return `<button class="plan-day" aria-label="编辑 ${date} ${day} 食谱">${day}${isToday?'<b class="today-pill">今天</b>':'<span>编辑</span>'}</button>`;
+      };
       const custom=date=>curRec.mealPlans[date]?menuSummary(curRec.mealPlans[date],date,true):'';
       if(dates.length===1) {
         const date=dates[0];
@@ -1989,18 +2039,19 @@
       }
       const attrs = date => date ? `data-plan-row="${date}" class="${date===todayStr()?'is-today':''}"` : '';
       if (month === 7) {
-        const cell = (food,width=1)=>`<td colspan="${width}">${esc(food)}</td>`;
+        const cell = (food,tone,width=1)=>`<td colspan="${width}"><span class="wg-chip ${tone}">${esc(food)}</span></td>`;
         return `<div class="meal-table"><table class="week-grid" aria-label="${esc(plan.weekTitle)}">
           <thead><tr><th scope="col">星期</th><th scope="col">🍚 主食</th><th scope="col">🥚 肉蛋豆</th><th scope="col">🥦 蔬果</th></tr></thead>
           ${plan.week.map(([day, grain, protein, veg, note],i) => {
             const date=dates[i], mine=custom(date);
             if (mine) return `<tbody ${attrs(date)}><tr><th>${dayButton(day,date)}</th><td colspan="3" class="plan-copy">${mine}</td></tr></tbody>`;
+            const isWarn = note && /过敏|排敏/.test(note);
             return `<tbody ${attrs(date)}>
               <tr class="${note ? 'with-note' : ''}">
                 <th scope="rowgroup" rowspan="${note ? 2 : 1}">${dayButton(day,date)}</th>
-                ${cell(grain)}${cell(protein, veg ? 1 : 2)}${veg ? cell(veg) : ''}
+                ${cell(grain,'tone-grain')}${cell(protein,'tone-protein', veg ? 1 : 2)}${veg ? cell(veg,'tone-veg') : ''}
               </tr>
-              ${note ? `<tr><td colspan="3" class="week-note ${/过敏|排敏/.test(note) ? 'caution' : ''}">${showAmounts(note)}</td></tr>` : ''}
+              ${note ? `<tr><td colspan="3" class="week-note"><span class="week-note-pill ${isWarn ? 'caution' : ''}">${isWarn ? '⚠️ ' : '💡 '}${showAmounts(note)}</span></td></tr>` : ''}
             </tbody>`; }).join('')}
         </table></div>`;
       }
@@ -2010,10 +2061,11 @@
         if (month >= 13) {
           content = menu.split('｜').map(course => {
             const [time, dishes] = course.split('：');
-            return `<div class="week-course"><b>${esc(time)}</b><span>${esc(dishes.replaceAll('+', ' · '))}</span></div>`;
+            const cCls = time === '早' ? 'c-am' : time === '午' ? 'c-pm' : 'c-eve';
+            return `<div class="week-course"><span class="course-tag ${cCls}">${esc(time)}</span><div class="dish-pills">${(dishes || '').split('+').map(d => formatDishChip(d)).join('')}</div></div>`;
           }).join('');
         } else if (month >= 8) {
-          content = `<div class="week-dishes">${menu.split('+').map(dish => `<span>${showAmounts(dish.trim())}</span>`).join('')}</div>`;
+          content = `<div class="dish-pills">${menu.split('+').map(dish => formatDishChip(dish)).join('')}</div>`;
         }
         return `<div class="meal-row ${date===todayStr()?'is-today':''}" ${date?'data-plan-row="'+date+'"':''}><span class="meal-key">${dayButton(esc(day),date)}</span><div class="${mine?'plan-copy':''}">${mine||content}</div></div>`;
       }).join('')}</div>`;
