@@ -264,48 +264,16 @@ details.overview {display:block}
 .dash-milk .row-between {flex-wrap:wrap}
 
 .no-nav #askBaby,body:has(.modal-mask:not(.hidden)) #askBaby {display:none}
-#askBaby {position:fixed;bottom:calc(76px + env(safe-area-inset-bottom));right:max(13px,calc(50% - 225px));z-index:32;background:linear-gradient(145deg,#ff9766,#eb554e);border:2px solid var(--card);box-shadow:0 5px 16px #c954423f;color:white;width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;font-weight:800;font-size:12px;line-height:1}
 body:has(#talk[open]) {overflow:hidden}
-#talk {margin:auto auto 0;width:min(100%,480px);max-width:100%;height:min(85vh,760px);height:min(86dvh,760px);max-height:100%;background:var(--bg);color:var(--text);border:0;border-radius:25px 25px 0 0;padding:0;box-shadow:0 -10px 45px #331c191c}
-#talk[open] {display:flex;flex-direction:column}
-#talk::backdrop {background:#241e2066}
-#talk header,#talk-options,#askForm,.talk-options,.ideas button,#connectAI {display:flex;align-items:center;gap:9px}
-#talk header,#talk footer {background:var(--card);padding:14px 17px}
-#talk header img {width:40px;height:40px}
-#talk header div {flex:1;display:grid;gap:2px;font-size:17px}
-#talk small,#chatSetup p,.hello p,.waiting {color:var(--muted);font-size:12px;line-height:1.5}
-#talk button:not(.primary-btn) {border:0;background:transparent;color:var(--accent-ink);font-weight:600}
-#talk #chatClose,#talk #chatPrefs {font-size:24px;color:var(--soft-ink);width:35px;height:35px;border-radius:50%;background:var(--soft)}
-#talk #chatPrefs svg {vertical-align:middle}
-#talkBody,#chatSetup {flex:1;overflow:auto;overscroll-behavior:contain;padding:18px}
-#talkBody {background:linear-gradient(170deg,var(--primary-soft),transparent 58%)}
-.hello {padding:15px 2px 18px}
-.hello h2 {font-size:20px;margin:0 0 7px}
-.ideas {display:grid;gap:9px}
-#talk .ideas button {padding:14px;background:var(--card);color:var(--text);font-size:14px;border-radius:16px}
-.ideas button svg,#talk .talk-error {color:var(--accent-ink)}
-.ideas span {margin-left:auto;color:var(--muted)}
-.chat-tools {text-align:center}
-.chat-tools button,.talk-options button,.talk-options label,#connectAI {font-size:13px}
-#talk article {font-size:15px;line-height:1.7;margin:15px 0;max-width:92%;width:fit-content}
-#talk article div,.talk-preview p {white-space:pre-wrap;overflow-wrap:anywhere;padding:11px 14px;background:var(--card);border-radius:4px 17px 17px 17px}
-#talk article.user {margin-left:auto}
-#talk article.user div {background:var(--primary-grad);color:white;border-radius:17px 4px 17px 17px}
-#talk footer {padding-bottom:calc(9px + env(safe-area-inset-bottom))}
-.talk-options {justify-content:space-between}
-.talk-options input {vertical-align:middle;accent-color:var(--primary);margin-right:6px}
-#talk footer small {display:block;text-align:center;font-size:11px;overflow-wrap:anywhere}
-#talk footer .dest {text-align:left;margin-top:4px}
-#askForm {background:var(--soft);border:1px solid var(--border);border-radius:20px;padding:7px;margin:10px 0 6px}
-#askText {background:transparent;border:0;resize:none;flex:1;min-width:0;font:inherit;font-size:16px;line-height:24px;padding:4px;color:inherit}
-#talk #askForm button {background:var(--primary-grad);color:white;border-radius:50%;width:37px;height:37px;font-size:23px}
-#chatSetup label,#chatSetup button {display:block;font-size:14px;margin:14px 0}
-#chatSetup input {margin-top:5px;font-size:16px}
-#chatSetup button {width:100%}
-.talk-preview p,.talk-error {font-size:13px;line-height:1.65}
-.talk-preview h3 {margin:15px 0;font-size:16px;overflow-wrap:anywhere}
-
-
+.talk-share {padding:9px 14px;font-size:12px;background:var(--primary-soft);color:var(--accent-ink);overflow-wrap:anywhere}
+.talk-share input {accent-color:var(--primary);vertical-align:middle}
+#talk .talk-cfg {max-height:52dvh;overflow-y:auto}
+#talk .talk-title-row {flex-wrap:wrap}
+#talk .talk-badge {max-width:126px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+#talk .talk-head-btns {flex-shrink:0}
+#talk .talk-head {gap:4px}
+#talk .talk-msg {overflow-wrap:anywhere}
+#talk .talk-body {min-height:0}
 /* ==================== 悬浮 AI 问答按钮与对话抽屉 ==================== */
 .no-nav #askBaby { display: none; }
 #askBaby {
@@ -516,3 +484,17 @@ dialog#talk::backdrop {
 .talk-dots i:nth-child(2) { animation-delay: 0.16s; }
 .talk-dots i:nth-child(3) { animation-delay: 0.32s; }
 @keyframes talkPulse { 0%, 80%, 100% { transform: scale(0.8); opacity: 0.35; } 40% { transform: scale(1.1); opacity: 1; } }
+
+#talkBody.fresh + .talk-quick .talk-chip:nth-child(-n+4) {display:none}
+.ask-start {text-align:center;padding:10px 0 16px}
+.ask-start img {display:block;width:58px;margin:auto auto 6px}
+.ask-start strong {font-size:18px}
+.ask-start p {font-size:12px;color:var(--muted);margin:6px auto 0;max-width:260px}
+.ask-grid {display:grid;gap:8px}
+.ask-grid button {background:var(--card);display:flex;align-items:center;gap:12px;color:var(--text);border-radius:15px;border:1px solid var(--border);padding:13px;font-size:14px;font-weight:600}
+.ask-grid svg {color:var(--accent-ink)}
+.ask-grid span {margin-left:auto;color:var(--muted)}
+#talk:has(.talk-cfg) .talk-quick,#talk:has(.talk-cfg) .talk-foot {display:none}
+#talk .talk-cfg {max-height:62dvh;flex-shrink:1}
+.talk-sub {display:block;max-width:40vw;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+@media(max-width:365px){.talk-head .talk-icon-btn{padding:6px;font-size:12px}.talk-head .talk-title-row{gap:3px}}
