@@ -524,6 +524,19 @@
     .diary-tabs [data-mode=vitamin] { background:var(--err-soft); }
     #diaryForm { scroll-margin-bottom:calc(24px + env(safe-area-inset-bottom)); }
     #diaryForm [data-food] { max-width:100%; white-space:normal; word-break:break-all; }
+    #diaryForm [data-food] { font-size:13px; min-height:38px; border-radius:11px; }
+    #diaryForm [data-food].active::before { content:'✓ '; }
+    #diaryForm [data-food] small { font-size:12px; font-weight:400; }
+    #diaryForm summary { padding:6px 0; cursor:pointer; }
+    #actualFoods:empty { display:none; }
+    .actual-item { padding:6px 10px 10px; border-radius:12px; background:var(--soft); overflow-wrap:anywhere; font-size:14px; }
+    .actual-item + .actual-item { margin-top:7px; }
+    .actual-item .text-link { flex-shrink:0; min-height:32px; }
+    .actual-qty { display:grid; grid-template-columns:36px minmax(0,1fr) 36px 64px; gap:5px; align-items:center; }
+    details .actual-qty { margin-top:8px; }
+    .actual-qty button { border:0; border-radius:10px; height:40px; color:var(--accent-ink); background:var(--primary-soft); font-size:20px; }
+    #diaryForm .actual-qty input { padding:0 2px; text-align:center; }
+    #diaryForm .actual-qty select { min-width:0; padding:0 5px; }
     #diaryForm input, #diaryForm select { font-size:16px; }
     #diaryForm input::placeholder { font-size:13px; }
     .calendar .row-between { gap:4px; }
@@ -875,7 +888,103 @@
       return curRec.vdDates.includes(date) ? (curRec.supplements[date] || 'VD') : '';
     }
 
+    function splitLine(line) {
+      const label=line.match(/^(早餐|午餐|晚餐|加餐|早|午|晚)[：:]/)?.[0]||'';
+      return {label,items:line.slice(label.length).split(/\s*[+＋]\s*/).map(s=>s.trim()).filter(Boolean)};
+    }
+    function parts(item) {
+      const match=item.match(/^(.+?)\s*((?:[\d½.]+(?:[–-][\d.]+)?\s*(?:g|ml|滴|个|片|勺|克|毫升)|少许))$/i);
+      return match?[match[1],match[2]]:[item,''];
+    }
+    function mealNote(item) { return /焯水$|后再吃$|可换半颗|已排敏|^备注[：:]/.test(item); }
+
+    function solidFields(date,recent) {
+      const {suggestion}=mealForDate(date);
+      const mine=curRec.mealPlans[date];
+      const courses=(mine||suggestion).split('\n').map(splitLine);
+      const planned=new Set();
+      function option(item) {
+        const [food,portion]=parts(item);
+        planned.add(food);
+        return `<button type="button" class="pill-mini" data-food="${esc(food)}" data-qty="${esc(portion)}" aria-pressed="false">${esc(food)}${portion?` <small>${esc(portion)}</small>`:''}</button>`;
+      }
+      const menu=courses.map(({label,items},i)=>{
+        const foods=items.filter(item=>!mealNote(item));
+        if(!foods.length) return '';
+        return `<div class="wrap-row">${courses.length>1||label?`<span class="desc">${esc(label||'第 '+(i+1)+' 餐')}</span>`:''}${foods.map(option).join('')}</div>`;
+      }).join('');
+      const extra=recent.filter(food=>food&&!planned.has(food));
+      return `${menu?`<div class="row-between"><b class="sub-title">${date===todayStr()?'今天':shortDate(date)}的${mine?'食谱':'建议食谱'}</b><span class="desc">只选吃过的</span></div>${menu}`:''}
+        ${extra.length?`<div class="wrap-row"><span class="desc">最近吃过</span>${extra.map(food=>option(food)).join('')}</div>`:''}
+        <div id="actualFoods"></div>
+        <details ${menu||extra.length?'':'open'}><summary class="text-link">＋ 其他食物</summary>
+          <input class="mini-input" name="food" aria-label="辅食名称" placeholder="输入食物名称" maxlength="80">
+          ${actualAmount('其他食物','',true)}
+        </details>`;
+    }
+
+    function actualAmount(food,portion,manual=false) {
+      const unit=(portion.toLowerCase().match(/ml|g|滴|个|片|勺|克|毫升/)||['g'])[0].replace('毫升','ml').replace('克','g');
+      const exact=portion.match(/^([\d.]+|½)\s*[^\d.–-]+$/);
+      const range=portion.replace('½','0.5').match(/^([\d.]+)[–-]([\d.]+)/);
+      const value=exact?(exact[1]==='½'?0.5:Number(exact[1])):'';
+      const presets=range?[Number(range[1]),Number(range[2])]:[];
+      if(range&&presets[1]-presets[0]>=10) presets.splice(1,0,(presets[0]+presets[1])/2);
+      return `${range?`<div class="pick-tabs" style="margin-bottom:6px">${presets.map(n=>`<button type="button" class="pill-mini" data-grams="${n}">${n} ${unit}</button>`).join('')}</div>`:''}<div class="actual-qty">
+        <button type="button" data-adjust="-1" aria-label="减少${esc(food)}">−</button>
+        <input class="mini-input" type="number" ${manual?'name="amount"':''} value="${value}" min="0.01" step="any" inputmode="decimal" placeholder="选填" aria-label="${esc(food)}实际分量">
+        <button type="button" data-adjust="1" aria-label="增加${esc(food)}">＋</button>
+        <select class="mini-select" ${manual?'name="unit"':''} aria-label="${esc(food)}单位">${['g','ml','勺','个','滴','片'].map(u=>`<option ${unit===u?'selected':''}>${u}</option>`).join('')}</select>
+      </div>`;
+    }
+
+    function bindSolidForm(form) {
+      const list=form.querySelector('#actualFoods');
+      const opts=[...form.querySelectorAll('[data-food]')];
+      opts.forEach((btn,i)=>btn.onclick=()=>{
+        const row=list.querySelector('[data-index="'+i+'"]');
+        btn.setAttribute('aria-pressed',String(!row));
+        btn.classList.toggle('active',!row);
+        if(row) return row.remove();
+        list.insertAdjacentHTML('beforeend',`<div class="actual-item" data-index="${i}">
+          <div class="row-between"><b>${esc(btn.dataset.food)}</b><button type="button" class="text-link">移除</button></div>
+          ${actualAmount(btn.dataset.food,btn.dataset.qty)}
+        </div>`);
+        const added=list.lastElementChild;
+        added.querySelector('.text-link').onclick=()=>btn.click();
+        added.querySelector('select').onchange=()=>{
+          added.querySelector('input').value='';
+          added.querySelector('.pick-tabs')?.remove();
+        };
+      });
+      form.addEventListener('click',e=>{
+        const preset=e.target.closest('[data-grams]');
+        if(preset) {
+          const row=preset.closest('.actual-item');
+          row.querySelector('input').value=preset.dataset.grams;
+          return;
+        }
+        const btn=e.target.closest('[data-adjust]');
+        if(!btn) return;
+        const row=btn.parentElement, input=row.querySelector('input'), unit=row.querySelector('select').value;
+        const step=['ml','g'].includes(unit)?5:unit==='个'?0.5:1;
+        const value=Number(input.value)+step*Number(btn.dataset.adjust);
+        input.value=value>0?Number(value.toFixed(3)):'';
+      });
+      return ()=>{
+        const items=[...list.children].map(row=>({
+          food:opts[row.dataset.index].dataset.food,amount:Number(row.querySelector('input').value),unit:row.querySelector('select').value
+        }));
+        const {food,amount,unit}=form.elements;
+        if(food.value.trim()) items.push({food:food.value.trim(),amount:Number(amount.value),unit:unit.value});
+        else if(amount.value) { form.querySelector('details').open=true; food.focus(); showToast('请填写其他食物名称'); return; }
+        if(!items.length) { showToast('请选择或填写吃过的食物'); return; }
+        return items.length===1?items[0]:{items,food:items.map(v=>v.food).join('、')};
+      };
+    }
+
     function solidLabel(log) {
+      if(log.items?.length) return log.items.map(solidLabel).join('、');
       return log.food + (log.amount ? ` · ${log.amount} ${log.unit}` : '');
     }
 
@@ -912,12 +1021,9 @@
       curRec.vdDates.forEach(d => mark(d, 'vitamin'));
       const kinds = diaperKinds;
       const recentFoods = mode === 'solid' ? [...new Set(curRec.logs.filter(l => l.type === 'solid')
-        .sort((a,b) => b.ts - a.ts).map(l => l.food))].slice(0, 5) : [];
+        .sort((a,b) => b.ts - a.ts).flatMap(l => (l.items||[l]).map(item=>item.food)))].slice(0, 5) : [];
       const fields = {
-        solid: `<input class="mini-input" name="food" aria-label="辅食名称" placeholder="吃了什么？如牛肉泥" required maxlength="80">
-          ${recentFoods.length ? `<div class="wrap-row"><span class="desc">最近吃过</span>${recentFoods.map(name => `<button type="button" class="pill-mini" data-food="${esc(name)}">${esc(name)}</button>`).join('')}</div>` : ''}
-          <div class="form-grid-2"><input class="mini-input" type="number" name="amount" min="0.1" step="0.1" inputmode="decimal" placeholder="分量（选填）" aria-label="辅食分量">
-          <select class="mini-select" name="unit" aria-label="辅食单位"><option>g</option><option>ml</option><option>勺</option><option>个</option></select></div>`,
+        solid: mode==='solid'?solidFields(date,recentFoods):'',
         milk: `<input class="mini-input" type="number" name="ml" required min="1" step="1" inputmode="numeric" placeholder="本次奶量（ml）" aria-label="本次奶量 ml">`,
         diaper: `<select class="mini-select" name="kind" aria-label="尿布类型">${['change','pee','yellow','soft','watery','hard'].map(k=>`<option value="${k}">${kinds[k]} +1</option>`).join('')}</select>`,
         vitamin: `<div class="btn-row" style="grid-template-columns:repeat(3,1fr)">${['AD','D3',''].map(v=>`<label class="vit-option"><input type="radio" name="vit" value="${v}" ${vitamin===v?'checked':''} required>${v || '未记'}</label>`).join('')}</div>`
@@ -986,10 +1092,7 @@
       });
       const form = sheet.querySelector('#diaryForm');
       if (!form) return;
-      form.querySelectorAll('[data-food]').forEach(b => b.onclick = () => {
-        form.elements.food.value = b.dataset.food;
-        form.elements.amount.focus();
-      });
+      const readSolids=mode==='solid'?bindSolidForm(form):null;
       function revealForm() {
         if (!form.isConnected) return;
         const view = window.visualViewport;
@@ -1010,9 +1113,9 @@
           else { set.delete(date); delete curRec.supplements[date]; }
           curRec.vdDates = [...set]; saveAll();
         } else {
-          if (mode === 'solid' && !data.food.trim()) { form.elements.food.focus(); return; }
-          const entry = mode === 'solid' ? {food:data.food.trim(),amount:Number(data.amount),unit:data.unit} :
+          const entry = mode === 'solid' ? readSolids() :
             mode === 'milk' ? {ml:Number(data.ml)} : {kind:data.kind};
+          if(!entry) return;
           saveEntry({type:mode,...entry});
         }
         render();
@@ -1666,14 +1769,6 @@
           add(group,name);
         }
       }
-      const splitLine=line=>{
-        const label=line.match(/^(早餐|午餐|晚餐|加餐|早|午|晚)[：:]/)?.[0]||'';
-        return {label,items:line.slice(label.length).split(/\s*\+\s*/).map(s=>s.trim()).filter(Boolean)};
-      };
-      const parts=item=>{
-        const match=item.match(/^(.+?)\s*((?:[\d½.]+(?:[–-][\d.]+)?\s*(?:g|ml|滴|个|片|勺)|少许))$/i);
-        return match?[match[1],match[2]]:[item,''];
-      };
       let group=groups.keys().next().value, active=0, lines;
       const buttons=(list,key,current)=>list.map((name,i)=>`<button class="pill-mini ${current===i?'active':''}" data-${key}="${i}" aria-pressed="${current===i}">${esc(name)}</button>`).join('');
       function draw(write=true) {
@@ -1682,7 +1777,7 @@
         el('planMeals').innerHTML=buttons(lines.map((l,i)=>l.label.slice(0,-1)||'第 '+(i+1)+' 餐'),'course',active)
           +`<button class="pill-mini" id="addCourse">＋ 加一餐</button>`;
         el('planChosen').innerHTML=items.map((item,i)=>{
-          if(/焯水$|后再吃$|可换半颗|已排敏/.test(item)) {
+          if(mealNote(item)) {
             return `<div class="picked-food"><span style="grid-column:span 2" class="desc">备注 · ${esc(item)}</span><button data-drop="${i}" aria-label="移除备注">×</button></div>`;
           }
           const [name,amount]=parts(item);
@@ -1731,12 +1826,16 @@
       loadText(mine||suggestion);
     }
 
-    function openMealEditor(date) {
+    function mealForDate(date) {
       const day = '周'+'日一二三四五六'[new Date(date+'T12:00:00').getDay()];
       const plan = F.getPlanForMonth(profile.month,profile.foodPrep);
       const row = plan.week.find(r=>r[0]===day);
       const amounts = profile.month===7 ? mealAmounts(plan) : new Map();
       const suggestion = row ? row.slice(1).filter(Boolean).map(food=>amounts.has(food)?food+' '+amounts.get(food):food).join(' + ').replaceAll('｜','\n') : '';
+      return {day,suggestion};
+    }
+    function openMealEditor(date) {
+      const {day,suggestion}=mealForDate(date);
       const prior = new Date(date+'T12:00:00');
       prior.setDate(prior.getDate()-7);
       openSheet('mealPlan',{date,day,suggestion,previous:curRec.mealPlans[localDate(prior)]});
