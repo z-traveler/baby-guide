@@ -523,20 +523,44 @@
     .diary-tabs [data-mode=diaper] { background:var(--info-soft); }
     .diary-tabs [data-mode=vitamin] { background:var(--err-soft); }
     #diaryForm { scroll-margin-bottom:calc(24px + env(safe-area-inset-bottom)); }
-    #diaryForm [data-food] { max-width:100%; white-space:normal; word-break:break-all; }
-    #diaryForm [data-food] { font-size:13px; min-height:38px; border-radius:11px; }
-    #diaryForm [data-food].active::before { content:'✓ '; }
-    #diaryForm [data-food] small { font-size:12px; font-weight:400; }
-    #diaryForm summary { padding:6px 0; cursor:pointer; }
-    #actualFoods:empty { display:none; }
-    .actual-item { padding:6px 10px 10px; border-radius:12px; background:var(--soft); overflow-wrap:anywhere; font-size:14px; }
-    .actual-item + .actual-item { margin-top:7px; }
-    .actual-item .text-link { flex-shrink:0; min-height:32px; }
-    .actual-qty { display:grid; grid-template-columns:36px minmax(0,1fr) 36px 64px; gap:5px; align-items:center; }
-    details .actual-qty { margin-top:8px; }
-    .actual-qty button { border:0; border-radius:10px; height:40px; color:var(--accent-ink); background:var(--primary-soft); font-size:20px; }
-    #diaryForm .actual-qty input { padding:0 2px; text-align:center; }
-    #diaryForm .actual-qty select { min-width:0; padding:0 5px; }
+    .solid-form { display:grid; gap:12px; min-width:0; }
+    .dish-panel,.total-panel { background:var(--card); border:1px solid var(--border); border-radius:20px; padding:15px; display:grid; gap:12px; font-size:15px; min-width:0; }
+    #dishCount { font-size:12px; color:var(--accent-ink); font-weight:600; }
+    .dish-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+    .dish-grid.dishes-4 { grid-template-columns:repeat(4,minmax(0,1fr)); }
+    .dishes-4 [data-food] svg { width:44px; margin-top:5px; }
+    @media(max-width:359px) { .dish-grid.dishes-4 { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    .solid-form button { cursor:pointer; }
+    .solid-form [data-food] { background:var(--soft); color:var(--text); border:1px solid transparent; font-size:13px; font-weight:600; border-radius:14px; padding:9px 3px; position:relative; overflow-wrap:anywhere; transition:background .15s,transform .15s; }
+    .solid-form [data-food]:active { transform:scale(.96); }
+    .dish-grid svg { display:block; margin:0 auto 4px; }
+    .dish-grid [data-food]::after { content:''; position:absolute; top:5px; right:5px; background:var(--card); width:15px; height:15px; border:1px solid var(--border); border-radius:50%; }
+    .dish-grid [aria-pressed=true]::after { content:'✓'; line-height:15px; font-size:11px; background:var(--primary); color:white; border-color:var(--primary); }
+    .solid-form [data-food][aria-pressed=true],.total-presets [aria-pressed=true] { background:var(--primary-soft); border-color:var(--primary); color:var(--accent-ink); }
+    .dish-recent { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+    .dish-recent [data-food] { padding:7px 10px; border-radius:10px; }
+    .dish-recent [aria-pressed=true]::before { content:'✓ '; }
+    .dish-panel summary { text-align:center; color:var(--accent-ink); font-weight:600; font-size:13px; padding:8px; border-radius:12px; border:1px dashed var(--primary-border); cursor:pointer; list-style:none; }
+    .dish-panel summary::-webkit-details-marker { display:none; }
+    .dish-panel details input { margin-top:8px; }
+    .total-panel { background:linear-gradient(155deg,var(--primary-soft),var(--card) 75%); border-color:var(--primary-border); }
+    .total-panel small { font-size:12px; color:var(--muted); font-weight:400; }
+    .total-units { display:flex; background:var(--soft); border-radius:12px; padding:3px; }
+    .total-units label { position:relative; }
+    .total-units input { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%; margin:0; }
+    .total-units span { display:block; text-align:center; width:36px; line-height:29px; font-size:13px; font-weight:600; color:var(--muted); border-radius:9px; }
+    .total-units input:checked + span { color:var(--accent-ink); background:var(--card); box-shadow:var(--shadow); }
+    .total-units input:focus-visible + span { outline:2px solid var(--primary); }
+    .total-control { display:flex; align-items:center; justify-content:space-evenly; }
+    .total-control button { border-radius:50%; width:42px; height:42px; background:var(--card); color:var(--accent-ink); font-size:24px; border:1px solid var(--primary-border); }
+    #diaryForm .total-control input { appearance:textfield; width:100px; text-align:center; border:0; font-size:38px; font-weight:700; letter-spacing:-1px; padding:0; color:var(--text); background:transparent; }
+    #diaryForm .total-control input::placeholder { font-size:30px; }
+    .total-control input::-webkit-inner-spin-button { appearance:none; }
+    #totalUnit { color:var(--muted); }
+    .total-presets { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; }
+    .total-presets button { border:1px solid var(--border); background:var(--card); color:var(--text); padding:0; min-height:36px; font-size:14px; font-weight:600; border-radius:11px; }
+    .solid-form .primary-btn { min-height:48px; font-size:16px; border-radius:16px; }
+    .solid-form .save-meal { position:sticky; bottom:0; background:var(--bg); padding:4px 0; z-index:1; }
     #diaryForm input, #diaryForm select { font-size:16px; }
     #diaryForm input::placeholder { font-size:13px; }
     .calendar .row-between { gap:4px; }
@@ -898,88 +922,112 @@
     }
     function mealNote(item) { return /焯水$|后再吃$|可换半颗|已排敏|^备注[：:]/.test(item); }
 
-    function solidFields(date,recent) {
-      const {suggestion}=mealForDate(date);
-      const mine=curRec.mealPlans[date];
-      const courses=(mine||suggestion).split('\n').map(splitLine);
-      const planned=new Set();
-      function option(item) {
-        const [food,portion]=parts(item);
-        planned.add(food);
-        return `<button type="button" class="pill-mini" data-food="${esc(food)}" data-qty="${esc(portion)}" aria-pressed="false">${esc(food)}${portion?` <small>${esc(portion)}</small>`:''}</button>`;
-      }
-      const menu=courses.map(({label,items},i)=>{
-        const foods=items.filter(item=>!mealNote(item));
-        if(!foods.length) return '';
-        return `<div class="wrap-row">${courses.length>1||label?`<span class="desc">${esc(label||'第 '+(i+1)+' 餐')}</span>`:''}${foods.map(option).join('')}</div>`;
-      }).join('');
-      const extra=recent.filter(food=>food&&!planned.has(food));
-      return `${menu?`<div class="row-between"><b class="sub-title">${date===todayStr()?'今天':shortDate(date)}的${mine?'食谱':'建议食谱'}</b><span class="desc">只选吃过的</span></div>${menu}`:''}
-        ${extra.length?`<div class="wrap-row"><span class="desc">最近吃过</span>${extra.map(food=>option(food)).join('')}</div>`:''}
-        <div id="actualFoods"></div>
-        <details ${menu||extra.length?'':'open'}><summary class="text-link">＋ 其他食物</summary>
-          <input class="mini-input" name="food" aria-label="辅食名称" placeholder="输入食物名称" maxlength="80">
-          ${actualAmount('其他食物','',true)}
-        </details>`;
+    function dishIcon(name) {
+      if(/油$/.test(name)) return `<svg aria-hidden="true" width="50" height="40" viewBox="0 0 60 48">
+        <ellipse cx="30" cy="43" rx="16" ry="3" fill="#a7663a" opacity=".13"/>
+        <path d="M24 6h12v7q7 3 7 10v16q0 4-5 4H22q-5 0-5-4V23q0-7 7-10Z" fill="#fff8db" stroke="#c68c4c" stroke-width="1.6"/>
+        <rect x="22" y="3" width="16" height="6" rx="2" fill="#9e6038"/>
+        <rect x="19" y="21" width="22" height="20" rx="3" fill="#ffc43d"/>
+        <path d="M22 23v12" stroke="#fff2bb" stroke-width="3" stroke-linecap="round"/>
+        <path d="M29 35q-5-9 8-10 0 10-8 10" fill="#699950"/>
+      </svg>`;
+      const [base,light,chunk]=/菠菜|青菜|西兰花|牛油果|绿叶/.test(name)?['#88bc69','#cde69b','#54985a']:
+        /南瓜|胡萝卜|红薯|橙/.test(name)?['#fa993e','#ffdb7f','#df722b']:
+        /肉|肝|牛|猪|鸡|虾/.test(name)?['#cf8166','#f6bea2','#ae6049']:
+        /蛋|小米|香蕉|油|玉米/.test(name)?['#f4bc3d','#ffea98','#df9524']:
+        /鱼|豆腐|奶/.test(name)?['#e6d3b7','#fff9e9','#c29c77']:
+        /莓|紫薯/.test(name)?['#a784bb','#dfbee6','#9160a6']:['#ecd3a1','#fff5d5','#ce9c5c'];
+      return `<svg aria-hidden="true" width="50" height="40" viewBox="0 0 60 48">
+        <ellipse cx="30" cy="43" rx="19" ry="3" fill="#a7663a" opacity=".13"/>
+        <path d="M22 37h16v5q-8 3-16 0z" fill="#daa780"/>
+        <path d="M5 19q2 22 25 22t25-22" fill="#f6d3af" stroke="#c69068" stroke-width="1.4"/>
+        <path d="M8 22q5 16 24 16 14 0 20-16" fill="#fff7e9"/>
+        <ellipse cx="30" cy="19" rx="25" ry="10" fill="#fffcf5" stroke="#c69068" stroke-width="1.5"/>
+        <ellipse cx="30" cy="20" rx="21" ry="7" fill="${base}"/>
+        <path d="M10 20q3-8 10-8 5-9 15-4 9 0 11 7 6 3 4 6-14 6-40-1" fill="${light}"/>
+        <path d="M14 20q4-6 10-3t11-1q5-3 12 2M21 13l4-2m9 10 5-1" fill="none" stroke="${base}" stroke-linecap="round" stroke-width="3"/>
+        <path d="M18 19l4-1m6 4h2m8-9 2 1" fill="none" stroke="${chunk}" stroke-linecap="round" stroke-width="3"/>
+        <path d="M29 12Q19 9 22 3q8 1 7 9M30 12q0-9 10-10 0 8-10 10" fill="#629d65"/>
+        <path d="M26 33q4 4 8 0" fill="none" stroke="#c88762" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>`;
     }
 
-    function actualAmount(food,portion,manual=false) {
-      const unit=(portion.toLowerCase().match(/ml|g|滴|个|片|勺|克|毫升/)||['g'])[0].replace('毫升','ml').replace('克','g');
-      const exact=portion.match(/^([\d.]+|½)\s*[^\d.–-]+$/);
-      const range=portion.replace('½','0.5').match(/^([\d.]+)[–-]([\d.]+)/);
-      const value=exact?(exact[1]==='½'?0.5:Number(exact[1])):'';
-      const presets=range?[Number(range[1]),Number(range[2])]:[];
-      if(range&&presets[1]-presets[0]>=10) presets.splice(1,0,(presets[0]+presets[1])/2);
-      return `${range?`<div class="pick-tabs" style="margin-bottom:6px">${presets.map(n=>`<button type="button" class="pill-mini" data-grams="${n}">${n} ${unit}</button>`).join('')}</div>`:''}<div class="actual-qty">
-        <button type="button" data-adjust="-1" aria-label="减少${esc(food)}">−</button>
-        <input class="mini-input" type="number" ${manual?'name="amount"':''} value="${value}" min="0.01" step="any" inputmode="decimal" placeholder="选填" aria-label="${esc(food)}实际分量">
-        <button type="button" data-adjust="1" aria-label="增加${esc(food)}">＋</button>
-        <select class="mini-select" ${manual?'name="unit"':''} aria-label="${esc(food)}单位">${['g','ml','勺','个','滴','片'].map(u=>`<option ${unit===u?'selected':''}>${u}</option>`).join('')}</select>
-      </div>`;
+    function solidFields(date,recent) {
+      const mine=curRec.mealPlans[date];
+      const courses=(mine||mealForDate(date).suggestion).split('\n').map(splitLine);
+      const planned=new Set();
+      function option(food,compact=false) {
+        return `<button type="button" data-food="${esc(food)}" aria-pressed="false">${compact?'':dishIcon(food)}<span>${esc(food)}</span></button>`;
+      }
+      const menu=courses.map(({label,items},i)=>{
+        const foods=[...new Set(items.filter(item=>!mealNote(item)).map(item=>parts(item)[0]))];
+        if(!foods.length) return '';
+        foods.forEach(food=>planned.add(food));
+        return `${courses.length>1||label?`<div class="desc">${esc(label||'第 '+(i+1)+' 餐')}</div>`:''}
+          <div class="dish-grid dishes-${foods.length}">${foods.map(food=>option(food)).join('')}</div>`;
+      }).join('');
+      const extra=recent.filter(food=>food&&!planned.has(food));
+      return `<section class="dish-panel">
+        <div class="row-between"><b>${menu?(date===todayStr()?'今天':shortDate(date))+(mine?'的食谱':'的建议食谱'):'这餐吃了什么'}</b><span id="dishCount" aria-live="polite">可多选</span></div>
+        ${menu}
+        ${extra.length?`<div class="dish-recent"><span class="desc">最近吃过</span>${extra.map(food=>option(food,true)).join('')}</div>`:''}
+        <details ${menu||extra.length?'':'open'}><summary>＋ 添加其他食物</summary>
+          <input class="mini-input" name="food" aria-label="其他食物" placeholder="多个食物用顿号分开" maxlength="100">
+        </details>
+      </section>
+      <section class="total-panel">
+        <div class="row-between"><b>这餐总量 <small>选填</small></b>
+          <div class="total-units">${['g','ml','勺'].map((u,i)=>`<label><input type="radio" name="unit" value="${u}" ${i?'':'checked'}><span>${u}</span></label>`).join('')}</div>
+        </div>
+        <div class="total-control">
+          <button type="button" data-adjust="-1" aria-label="减少总量">−</button>
+          <div><input type="number" name="amount" min="0.01" step="any" inputmode="decimal" placeholder="—" aria-label="这餐实际总量"><strong id="totalUnit">g</strong></div>
+          <button type="button" data-adjust="1" aria-label="增加总量">＋</button>
+        </div>
+        <div class="total-presets"></div>
+      </section>`;
     }
 
     function bindSolidForm(form) {
-      const list=form.querySelector('#actualFoods');
+      const {food,amount,unit}=form.elements;
+      const selected=new Set();
       const opts=[...form.querySelectorAll('[data-food]')];
-      opts.forEach((btn,i)=>btn.onclick=()=>{
-        const row=list.querySelector('[data-index="'+i+'"]');
-        btn.setAttribute('aria-pressed',String(!row));
-        btn.classList.toggle('active',!row);
-        if(row) return row.remove();
-        list.insertAdjacentHTML('beforeend',`<div class="actual-item" data-index="${i}">
-          <div class="row-between"><b>${esc(btn.dataset.food)}</b><button type="button" class="text-link">移除</button></div>
-          ${actualAmount(btn.dataset.food,btn.dataset.qty)}
-        </div>`);
-        const added=list.lastElementChild;
-        added.querySelector('.text-link').onclick=()=>btn.click();
-        added.querySelector('select').onchange=()=>{
-          added.querySelector('input').value='';
-          added.querySelector('.pick-tabs')?.remove();
-        };
+      const names=()=>[...new Set([...selected,...food.value.split(/[、，,＋+]/).map(s=>s.trim()).filter(Boolean)])];
+      function update() {
+        const count=names().length;
+        form.querySelector('#dishCount').textContent=count?'已选 '+count+' 种':'可多选';
+        opts.forEach(b=>b.setAttribute('aria-pressed',String(selected.has(b.dataset.food))));
+        form.querySelectorAll('[data-grams]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.grams)===Number(amount.value))));
+        form.querySelector('.primary-btn').textContent='保存这餐'+(amount.value?' · '+amount.value+' '+unit.value:'');
+      }
+      opts.forEach(btn=>btn.onclick=()=>{
+        const name=btn.dataset.food;
+        if(selected.has(name)) selected.delete(name); else selected.add(name);
+        update();
       });
+      function presets() {
+        form.querySelector('#totalUnit').textContent=unit.value;
+        const values=unit.value==='勺'?[1,2,3,4,5]:unit.value==='ml'?[30,60,90,120,150]:[20,30,50,80,100];
+        form.querySelector('.total-presets').innerHTML=values.map(v=>`<button type="button" data-grams="${v}">${v}</button>`).join('');
+        update();
+      }
+      presets();
+      food.oninput=amount.oninput=update;
+      form.querySelectorAll('[name=unit]').forEach(r=>r.onchange=()=>{amount.value='';presets();});
       form.addEventListener('click',e=>{
-        const preset=e.target.closest('[data-grams]');
-        if(preset) {
-          const row=preset.closest('.actual-item');
-          row.querySelector('input').value=preset.dataset.grams;
-          return;
-        }
-        const btn=e.target.closest('[data-adjust]');
+        const btn=e.target.closest('[data-grams],[data-adjust]');
         if(!btn) return;
-        const row=btn.parentElement, input=row.querySelector('input'), unit=row.querySelector('select').value;
-        const step=['ml','g'].includes(unit)?5:unit==='个'?0.5:1;
-        const value=Number(input.value)+step*Number(btn.dataset.adjust);
-        input.value=value>0?Number(value.toFixed(3)):'';
+        if(btn.dataset.grams) amount.value=btn.dataset.grams;
+        else {
+          const value=Number(amount.value)+Number(btn.dataset.adjust)*(unit.value==='勺'?0.5:5);
+          amount.value=value>0?Number(value.toFixed(3)):'';
+        }
+        update();
       });
       return ()=>{
-        const items=[...list.children].map(row=>({
-          food:opts[row.dataset.index].dataset.food,amount:Number(row.querySelector('input').value),unit:row.querySelector('select').value
-        }));
-        const {food,amount,unit}=form.elements;
-        if(food.value.trim()) items.push({food:food.value.trim(),amount:Number(amount.value),unit:unit.value});
-        else if(amount.value) { form.querySelector('details').open=true; food.focus(); showToast('请填写其他食物名称'); return; }
-        if(!items.length) { showToast('请选择或填写吃过的食物'); return; }
-        return items.length===1?items[0]:{items,food:items.map(v=>v.food).join('、')};
+        const foods=names();
+        if(!foods.length) { showToast('请选择或填写吃过的食物'); return; }
+        return {food:foods.join('、'),foods,amount:Number(amount.value),unit:unit.value};
       };
     }
 
@@ -1021,7 +1069,7 @@
       curRec.vdDates.forEach(d => mark(d, 'vitamin'));
       const kinds = diaperKinds;
       const recentFoods = mode === 'solid' ? [...new Set(curRec.logs.filter(l => l.type === 'solid')
-        .sort((a,b) => b.ts - a.ts).flatMap(l => (l.items||[l]).map(item=>item.food)))].slice(0, 5) : [];
+        .sort((a,b) => b.ts - a.ts).flatMap(l => l.foods || (l.items||[l]).map(item=>item.food)))].slice(0, 5) : [];
       const fields = {
         solid: mode==='solid'?solidFields(date,recentFoods):'',
         milk: `<input class="mini-input" type="number" name="ml" required min="1" step="1" inputmode="numeric" placeholder="本次奶量（ml）" aria-label="本次奶量 ml">`,
@@ -1029,9 +1077,9 @@
         vitamin: `<div class="btn-row" style="grid-template-columns:repeat(3,1fr)">${['AD','D3',''].map(v=>`<label class="vit-option"><input type="radio" name="vit" value="${v}" ${vitamin===v?'checked':''} required>${v || '未记'}</label>`).join('')}</div>`
       };
       const label = labels[types.indexOf(mode)];
-      const form = mode ? `<form id="diaryForm" class="card">
+      const form = mode ? `<form id="diaryForm" class="${mode==='solid'?'solid-form':'card'}">
         ${fields[mode]}
-        ${quick ? `<button class="primary-btn">保存${label}</button>` :
+        ${quick ? `<div class="${mode==='solid'?'save-meal':''}"><button class="primary-btn">保存${label}</button></div>` :
           `<div class="btn-row"><button type="button" class="ghost-btn" data-mode="">取消</button><button class="primary-btn">保存${label}</button></div>`}
       </form>` : '';
       if (quick) return `<div class="row-between"><h2 class="section-title">记录${label}</h2><button class="ghost-btn sh-close">取消</button></div>${form}`;
@@ -1094,7 +1142,7 @@
       if (!form) return;
       const readSolids=mode==='solid'?bindSolidForm(form):null;
       function revealForm() {
-        if (!form.isConnected) return;
+        if (!form.isConnected || (compact && mode==='solid' && !form.contains(document.activeElement))) return;
         const view = window.visualViewport;
         const bottom = Math.min(sheet.getBoundingClientRect().bottom,
           view ? view.offsetTop + view.height : window.innerHeight);
