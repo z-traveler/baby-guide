@@ -1,0 +1,1688 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="专属育儿助手" />
+  <meta name="color-scheme" content="light" />
+  <meta id="themeColorMeta" name="theme-color" content="#fff5ec" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <title>0–3岁科学育儿助手</title>
+  <style>
+    :root {
+      --bg: #fffaf5;
+      --desktop-bg: #eef2f7;
+      --card: #ffffff;
+      --soft: #f7f3ef;
+      --border: #efe4da;
+      --topbar-bg: rgba(255, 248, 242, 0.94);
+      --nav-bg: rgba(255, 255, 255, 0.97);
+      --primary: #ff6b4a;
+      --primary-grad: linear-gradient(135deg, #ff7a59 0%, #ff5a63 100%);
+      --primary-soft: #fff0eb;
+      --primary-border: #ffd1c4;
+      --text: #1f2430;
+      --muted: #6b7280;
+      --ok: #10b981;
+      --ok-soft: #ecfdf5;
+      --ok-border: #a7f3d0;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --warn-border: #fde68a;
+      --err: #ef4444;
+      --err-soft: #fef2f2;
+      --err-border: #fecaca;
+      --info: #3b82f6;
+      --info-soft: #eff6ff;
+      --info-border: #bfdbfe;
+      --chart-1: #ff8566;
+      --chart-2: #22c55e;
+      --shadow: 0 4px 16px rgba(255, 107, 74, 0.07), 0 1px 3px rgba(31, 36, 48, 0.04);
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #141210;
+      --desktop-bg: #0c0b09;
+      --card: #1f1c19;
+      --soft: #292420;
+      --border: #362f28;
+      --topbar-bg: rgba(20, 18, 16, 0.94);
+      --nav-bg: rgba(26, 23, 20, 0.96);
+      --primary: #e8916b;
+      --primary-grad: linear-gradient(135deg, #e8916b 0%, #df7163 100%);
+      --primary-soft: #3a261d;
+      --primary-border: #633d2c;
+      --text: #f3ece4;
+      --muted: #a99c8e;
+      --ok: #66c298;
+      --ok-soft: #1a2d24;
+      --ok-border: #2c5140;
+      --warn: #ebb55e;
+      --warn-soft: #332717;
+      --warn-border: #594322;
+      --err: #f08080;
+      --err-soft: #361f1f;
+      --err-border: #5c3030;
+      --info: #85b4e2;
+      --info-soft: #1b2735;
+      --info-border: #2d445d;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-size: 14.5px; line-height: 1.5; -webkit-font-smoothing: antialiased;
+    }
+    .app-shell {
+      max-width: 480px; margin: 0 auto; min-height: 100svh;
+      padding-bottom: calc(80px + env(safe-area-inset-bottom));
+      background: linear-gradient(180deg, #fff2e6 0%, #fffaf5 220px, #f6f8fc 100%);
+      position: relative;
+    }
+    html[data-theme="dark"] .app-shell { background: var(--bg); }
+    .app-shell.no-nav { padding-bottom: 32px; }
+    @media (min-width: 520px) {
+      body { background: var(--desktop-bg); }
+      .app-shell { box-shadow: 0 0 36px rgba(0, 0, 0, 0.12); }
+    }
+
+    /* 极简顶栏 */
+    .topbar {
+      position: sticky; top: 0; z-index: 20; background: var(--topbar-bg);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border); padding: 10px 16px;
+    }
+    .topbar-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .topbar-title-wrap { min-width: 0; }
+    .topbar h1 { margin: 0; font-size: 16.5px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .topbar-sub { font-size: 11.5px; color: var(--muted); display: block; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .topbar-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .icon-btn {
+      width: 36px; height: 36px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-size: 15px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; box-shadow: var(--shadow);
+    }
+
+    /* 简洁分段条 */
+    .seg-bar { display: grid; gap: 4px; background: var(--soft); padding: 3px; border-radius: 12px; margin-top: 9px; border: 1px solid var(--border); }
+    .seg-btn {
+      min-height: 33px; border: 0; border-radius: 9px; background: transparent;
+      color: var(--muted); font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+      transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .seg-btn.active { background: var(--card); color: var(--primary); font-weight: 700; box-shadow: 0 2px 8px rgba(31, 36, 48, 0.08); }
+    html[data-theme="dark"] .seg-btn.active { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes sheetUp { from { transform: translateY(28px); opacity: 0.4; } to { transform: translateY(0); opacity: 1; } }
+    @keyframes popIn { 0% { transform: scale(0.92); } 60% { transform: scale(1.04); } 100% { transform: scale(1); } }
+    .sheet-handle { width: 38px; height: 4px; border-radius: 999px; background: var(--border); margin: -4px auto 4px; flex-shrink: 0; }
+    .kpi-tile, .tool-item, .primary-btn, .quick-btn, .qlog-btn, .comic-card, .choke-banner, .st-btn, .nav-btn, .search-pill { transition: transform 0.12s ease; }
+    .kpi-tile:active, .tool-item:active, .primary-btn:active, .quick-btn:active, .qlog-btn:active, .comic-card:active, .choke-banner:active, .st-btn:active, .nav-btn:active, .search-pill:active { transform: scale(0.97); }
+
+    /* 主容器与卡片 */
+    main { padding: 12px 14px 18px; display: flex; flex-direction: column; gap: 12px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      padding: 14px 15px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px;
+    }
+    .soft-box { background: var(--soft); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+    .alert-err { background: var(--err-soft); border: 1px solid var(--err-border); border-radius: 12px; padding: 10px 12px; }
+    .alert-ok { background: var(--ok-soft); border: 1px solid var(--ok-border); border-radius: 12px; padding: 10px 12px; }
+    .alert-warn { background: var(--warn-soft); border: 1px solid var(--warn-border); border-radius: 12px; padding: 10px 12px; }
+    .alert-pri { background: var(--primary-soft); border: 1px solid var(--primary-border); border-radius: 12px; padding: 10px 12px; }
+    .alert-info { background: var(--info-soft); border: 1px solid var(--info-border); border-radius: 12px; padding: 10px 12px; }
+    .section-title { margin: 0; font-size: 15px; font-weight: 700; }
+    .sub-title { margin: 0; font-size: 12.5px; font-weight: 700; }
+    .desc { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+    .body-text { margin: 0; font-size: 13px; color: var(--text); line-height: 1.52; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .wrap-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+    .tag {
+      display: inline-flex; align-items: center; font-size: 11px; font-weight: 700;
+      padding: 2px 8px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); width: fit-content; white-space: nowrap;
+    }
+    .tag-info { background: var(--info-soft); color: var(--info); }
+    .tag-ok { background: var(--ok-soft); color: var(--ok); }
+    .tag-warn { background: var(--warn-soft); color: var(--warn); }
+    .tag-muted { background: var(--soft); color: var(--muted); }
+
+    /* 首页宝宝名片头卡 & 显眼搜索条 */
+    .baby-hero {
+      display: flex; align-items: center; gap: 11px; padding: 13px 14px; border-radius: 18px;
+      background: linear-gradient(135deg, #fff1e6 0%, #ffe6d8 100%);
+      border: 1px solid var(--primary-border); box-shadow: var(--shadow);
+    }
+    html[data-theme="dark"] .baby-hero { background: var(--card); border-color: var(--border); }
+    .baby-avatar {
+      width: 44px; height: 44px; border-radius: 999px; background: #fff; color: var(--primary);
+      border: 1.5px solid var(--primary-border); display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0; box-shadow: 0 2px 8px rgba(255, 107, 74, 0.14);
+    }
+    html[data-theme="dark"] .baby-avatar { background: var(--primary-soft); }
+    .baby-hero-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .baby-hero-title { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; min-width: 0; }
+    .baby-hero-title h1 { margin: 0; font-size: 17px; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.01em; }
+    .baby-cd-badge {
+      font-size: 10.5px; font-weight: 700; color: var(--primary); background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--primary-border); padding: 1px 7px; border-radius: 999px; white-space: nowrap; flex-shrink: 0;
+    }
+    html[data-theme="dark"] .baby-cd-badge { background: var(--primary-soft); }
+    .baby-hero-sub { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .search-pill {
+      width: 100%; min-height: 40px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--card); color: var(--muted); padding: 0 14px; font-size: 13px; font-family: inherit;
+      display: flex; align-items: center; gap: 8px; cursor: pointer; box-shadow: 0 2px 10px rgba(31, 36, 48, 0.04);
+      text-align: left;
+    }
+    .search-pill-txt { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* 今日仪表盘 */
+    .hero-kpi { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+    .kpi-tile {
+      position: relative;
+      background: var(--soft); border: 1px solid var(--border); border-radius: 14px;
+      padding: 9px 4px 8px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 2px;
+      cursor: pointer; color: var(--text); font-family: inherit;
+    }
+    .kpi-plus {
+      position: absolute; top: 4px; right: 5px; font-size: 10.5px; font-weight: 800; line-height: 1;
+      opacity: 0.48; color: currentColor;
+    }
+    .kpi-prog { width: 82%; height: 4px; border-radius: 999px; background: rgba(31, 36, 48, 0.09); overflow: hidden; margin-top: 3px; }
+    html[data-theme="dark"] .kpi-prog { background: rgba(255, 255, 255, 0.14); }
+    .kpi-prog-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+    .kpi-tile.done { background: var(--ok-soft); border-color: var(--ok-border); color: var(--ok); animation: popIn 0.22s ease; }
+    .kpi-tile.kpi-milk { background: #fff3eb; border-color: #ffd8c2; }
+    .kpi-tile.kpi-milk .k-num { color: #ea580c; }
+    .kpi-tile.kpi-sleep { background: #eef4ff; border-color: #c9ddff; }
+    .kpi-tile.kpi-sleep .k-num { color: #2563eb; }
+    .kpi-tile.kpi-diaper { background: #ecfeff; border-color: #b6f0f5; }
+    .kpi-tile.kpi-diaper .k-num { color: #0891b2; }
+    .kpi-tile.kpi-vd { background: #fffbeb; border-color: #fde68a; }
+    .kpi-tile.kpi-vd .k-num { color: #d97706; }
+    html[data-theme="dark"] .kpi-tile.kpi-milk,
+    html[data-theme="dark"] .kpi-tile.kpi-sleep,
+    html[data-theme="dark"] .kpi-tile.kpi-diaper,
+    html[data-theme="dark"] .kpi-tile.kpi-vd { background: var(--soft); border-color: var(--border); }
+    html[data-theme="dark"] .kpi-tile.kpi-milk .k-num,
+    html[data-theme="dark"] .kpi-tile.kpi-sleep .k-num,
+    html[data-theme="dark"] .kpi-tile.kpi-diaper .k-num,
+    html[data-theme="dark"] .kpi-tile.kpi-vd .k-num { color: var(--text); }
+    .kpi-tile .k-ico { font-size: 14px; line-height: 1; }
+    .kpi-tile .k-num { font-size: 14px; font-weight: 800; line-height: 1.2; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .kpi-tile .k-lbl { font-size: 10.5px; color: var(--muted); font-weight: 600; }
+    .kpi-tile.done .k-lbl { color: var(--ok); }
+    .status-strip {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 12px; color: var(--muted); padding: 2px 2px 0;
+    }
+    .text-link {
+      border: 0; background: transparent; color: var(--primary); font-size: 12px; font-weight: 700;
+      cursor: pointer; padding: 2px 0; white-space: nowrap; flex-shrink: 0;
+    }
+    .timer-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 11px; border-radius: 11px; background: var(--primary-soft); border: 1px solid var(--primary-border);
+      font-size: 12.5px; font-weight: 600; color: var(--primary);
+    }
+    .home-act-row { display: grid; grid-template-columns: 1.55fr 1fr; gap: 8px; }
+    .qlog-btn {
+      min-height: 41px; border-radius: 12px; border: 1px solid var(--primary-border);
+      background: var(--primary-soft); color: var(--primary); font-size: 12.5px; font-weight: 700;
+      cursor: pointer; padding: 0 10px; white-space: nowrap;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px; font-family: inherit;
+    }
+    .qlog-btn.pri { background: var(--primary); background: var(--primary-grad); border-color: transparent; color: #fff; box-shadow: 0 3px 10px rgba(255, 107, 74, 0.22); }
+    .qlog-btn.soft-temp { background: var(--warn-soft); border-color: var(--warn-border); color: var(--warn); }
+    .voice-bubble {
+      background: var(--info-soft); border: 1px solid var(--info-border); border-radius: 14px;
+      padding: 9px 12px; font-size: 12.5px; color: var(--text); line-height: 1.48; margin: 0;
+    }
+    .issue-sum-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .issue-num {
+      width: 20px; height: 20px; border-radius: 999px; background: var(--primary-soft); color: var(--primary);
+      font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .myth-vs-grid { display: flex; flex-direction: column; gap: 6px; }
+    .empty-state {
+      padding: 18px 14px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 7px;
+      background: var(--soft); border: 1px dashed var(--border); border-radius: 14px;
+    }
+    .empty-ico {
+      width: 40px; height: 40px; border-radius: 999px; background: var(--card); border: 1px solid var(--border);
+      color: var(--primary); display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    /* 8宫格工具入口 */
+    .tool-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px 6px; }
+    .tool-item {
+      border: 0; background: transparent; color: var(--text); padding: 6px 2px; border-radius: 12px;
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px; font-family: inherit;
+    }
+    .tool-item:active { background: var(--soft); }
+    .tool-ico {
+      width: 44px; height: 44px; border-radius: 14px; background: var(--soft); border: 1px solid var(--border);
+      display: inline-flex; align-items: center; justify-content: center; font-size: 20px; line-height: 1;
+    }
+    .tool-ico.t-1 { background: #fff1e6; border-color: #ffd8bd; }
+    .tool-ico.t-2 { background: #e8fbf2; border-color: #b8eed5; }
+    .tool-ico.t-3 { background: #fff7e0; border-color: #f9dfa0; }
+    .tool-ico.t-4 { background: #eaf3ff; border-color: #c2dcff; }
+    .tool-ico.t-5 { background: #f3eeff; border-color: #d9cbff; }
+    .tool-ico.t-6 { background: #fff0f4; border-color: #ffc9d8; }
+    .tool-ico.t-7 { background: #e6f9f7; border-color: #b2e8e2; }
+    .tool-ico.t-8 { background: #ffeceb; border-color: #ffc7c2; }
+    html[data-theme="dark"] .tool-ico { background: var(--soft) !important; border-color: var(--border) !important; }
+    .tool-lbl { font-size: 11.5px; font-weight: 600; color: var(--text); white-space: nowrap; }
+
+    /* 折叠列表 */
+    details.acc { background: var(--soft); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
+    details.acc summary {
+      min-height: 44px; padding: 9px 12px; font-size: 13px; font-weight: 600;
+      list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    details.acc summary::-webkit-details-marker { display: none; }
+    details.acc[open] summary .chev { transform: rotate(180deg); }
+    .chev { color: var(--muted); font-size: 11px; transition: transform 0.15s; flex-shrink: 0; }
+    .acc-body { padding: 10px 12px 12px; border-top: 1px solid var(--border); font-size: 13px; display: flex; flex-direction: column; gap: 7px; background: var(--card); }
+    .step-list { margin: 0; padding-left: 17px; display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; line-height: 1.5; }
+
+    /* 按钮与表单 */
+    .primary-btn { width: 100%; min-height: 44px; border: 0; border-radius: 12px; background: var(--primary); background: var(--primary-grad); color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: 0 3px 10px rgba(255, 107, 74, 0.24); }
+    .secondary-btn { width: 100%; min-height: 40px; border: 1px solid var(--border); border-radius: 11px; background: var(--soft); color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; }
+    .ghost-btn { min-height: 32px; padding: 4px 10px; border-radius: 9px; border: 1px solid var(--border); background: var(--soft); color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; }
+    .link-btn { width: 100%; min-height: 36px; padding: 5px 10px; border-radius: 10px; border: 1px solid var(--primary-border); background: var(--primary-soft); color: var(--primary); font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    .pill-mini {
+      padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--card);
+      color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .pill-mini.active { background: var(--primary); background: var(--primary-grad); color: #fff; border-color: transparent; }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .quick-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .quick-btn {
+      min-height: 42px; border-radius: 11px; border: 1px solid var(--border); background: var(--soft);
+      color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer; padding: 4px 8px;
+    }
+    .quick-btn.pri { background: var(--primary); background: var(--primary-grad); border-color: transparent; color: #fff; }
+    .quick-btn.ok { background: var(--ok-soft); border-color: var(--ok-border); color: var(--ok); }
+    .quick-btn.warn { background: var(--warn-soft); border-color: var(--warn-border); color: var(--warn); }
+    .mini-input, .mini-select, .date-input {
+      width: 100%; min-height: 40px; border-radius: 10px; border: 1.5px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 13.5px; padding: 0 10px; font-family: inherit;
+    }
+    .field-lbl { font-size: 11.5px; color: var(--muted); display: block; margin-bottom: 3px; font-weight: 600; }
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .form-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .chip-list { display: flex; flex-direction: column; gap: 7px; }
+    .chip-btn {
+      width: 100%; min-height: 42px; padding: 8px 12px; border-radius: 11px; border: 1.5px solid var(--border);
+      background: var(--card); color: var(--text); font-size: 13px; font-weight: 500; text-align: left;
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .chip-btn.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); font-weight: 700; }
+    .check-row {
+      min-height: 44px; display: flex; align-items: center; gap: 10px; padding: 9px 11px;
+      border-radius: 11px; background: var(--soft); border: 1.5px solid transparent; cursor: pointer; font-size: 13px;
+    }
+    .check-row.checked { background: var(--ok-soft); border-color: var(--ok-border); animation: popIn 0.2s ease; }
+    .check-row input { width: 18px; height: 18px; accent-color: var(--ok); flex-shrink: 0; }
+    .opt-btn {
+      width: 100%; min-height: 48px; padding: 10px 13px; border-radius: 12px; border: 1.5px solid var(--border);
+      background: var(--card); color: var(--text); font-size: 13.5px; text-align: left; cursor: pointer;
+    }
+    .opt-btn.selected { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); font-weight: 700; }
+    .bar-track { width: 100%; height: 8px; border-radius: 999px; background: var(--soft); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+    .metric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .log-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 11px; border-radius: 10px; background: var(--soft); border: 1px solid var(--border); font-size: 12.5px;
+    }
+    .log-left { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+    .log-time { font-size: 11px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .del-x { border: 0; background: transparent; color: var(--muted); font-size: 16px; cursor: pointer; min-width: 28px; min-height: 28px; }
+    .svg-wrap { width: 100%; overflow: hidden; border-radius: 12px; }
+    .svg-wrap svg { width: 100%; height: auto; display: block; }
+    .quote { border-left: 3px solid var(--info); padding-left: 9px; font-size: 12.5px; color: var(--text); margin: 0; }
+
+    /* 喂养食谱与卡片式排敏清单 */
+    .meal-table { display: flex; flex-direction: column; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
+    .meal-row {
+      display: grid; grid-template-columns: 72px 1fr; gap: 8px; padding: 9px 11px;
+      background: var(--soft); border-bottom: 1px solid var(--border); font-size: 12.5px; align-items: start;
+    }
+    .meal-row:last-child { border-bottom: 0; }
+    .meal-key { font-weight: 700; color: var(--primary); font-size: 12px; }
+    .food-list { display: flex; flex-direction: column; gap: 8px; }
+    .food-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 11px 12px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .food-card.row-ok { background: var(--ok-soft); border-color: var(--ok-border); }
+    .food-card.row-watch { background: var(--warn-soft); border-color: var(--warn-border); }
+    .food-card.row-bad { background: var(--err-soft); border-color: var(--err-border); }
+    .food-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .food-head-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+    .food-name-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .food-name { font-weight: 700; color: var(--text); font-size: 13.5px; }
+    .food-meta { font-size: 11px; color: var(--muted); display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .food-tip { font-size: 12px; color: var(--muted); line-height: 1.42; margin: 0; }
+    .allergy-dot { display: inline-block; padding: 0 5px; border-radius: 4px; font-size: 10px; font-weight: 700; background: var(--err-soft); color: var(--err); border: 1px solid var(--err-border); }
+    .day-badge { display: inline-block; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 4px; background: var(--warn-soft); color: var(--warn); border: 1px solid var(--warn-border); }
+    .day-badge.ready { background: var(--ok-soft); color: var(--ok); border-color: var(--ok-border); }
+    .food-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .food-expand-btn { border: 0; background: transparent; color: var(--primary); font-size: 11.5px; font-weight: 700; padding: 2px 0; cursor: pointer; }
+    .food-detail-panel { border-top: 1px dashed var(--border); padding-top: 9px; margin-top: 2px; display: flex; flex-direction: column; gap: 8px; }
+    .st-btn {
+      min-width: 72px; min-height: 32px; padding: 3px 8px; border-radius: 9px; border: 1.5px solid var(--border);
+      background: var(--soft); color: var(--muted); font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    }
+    .st-btn.st-watch { background: var(--warn-soft); border-color: var(--warn-border); color: var(--warn); }
+    .st-btn.st-ok { background: var(--ok-soft); border-color: var(--ok-border); color: var(--ok); animation: popIn 0.22s ease; }
+    .st-btn.st-bad { background: var(--err-soft); border-color: var(--err-border); color: var(--err); }
+
+    /* 设置页 */
+    .setup-choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .setup-choice-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .setup-choice {
+      border-radius: 12px; border: 1.5px solid var(--border); background: var(--soft); color: var(--text);
+      padding: 10px 8px; cursor: pointer; display: flex; flex-direction: column; gap: 2px;
+      text-align: center; align-items: center; justify-content: center; min-height: 44px; font-family: inherit;
+    }
+    .setup-choice strong { font-size: 13px; }
+    .setup-choice span { font-size: 11px; color: var(--muted); }
+    .setup-choice.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+    .setup-choice.active span { color: var(--primary); opacity: 0.85; }
+    .month-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+    .m-tile { min-height: 42px; border-radius: 11px; border: 1.5px solid var(--border); background: var(--soft); color: var(--text); font-size: 13.5px; font-weight: 600; cursor: pointer; }
+    .m-tile.active { background: var(--primary); background: var(--primary-grad); border-color: transparent; color: #fff; }
+    .hero-emoji { font-size: 36px; line-height: 1; }
+    .weight-input { width: 70px; min-height: 36px; border-radius: 8px; border: 1.5px solid var(--border); background: var(--card); color: var(--text); font-size: 13.5px; font-weight: 700; text-align: center; }
+
+    /* 漫画网格与灯箱 */
+    .comic-box { display: flex; flex-direction: column; gap: 4px; }
+    .comic-img { width: 100%; height: auto; display: block; border-radius: 12px; border: 1px solid var(--border); background: var(--card); cursor: zoom-in; }
+    .comic-hint { font-size: 11px; color: var(--muted); text-align: right; }
+    .choke-banner {
+      width: 100%; border: 1.5px solid var(--err-border); background: var(--err-soft); border-radius: 16px;
+      padding: 10px 11px; display: flex; align-items: center; gap: 11px; cursor: pointer; text-align: left; font-family: inherit;
+    }
+    .choke-thumb {
+      width: 82px; height: 64px; border-radius: 10px; overflow: hidden; background: var(--card);
+      border: 1px solid var(--err-border); flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    }
+    .choke-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .choke-thumb svg { width: 100%; height: 100%; display: block; }
+    .choke-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+    .choke-title { font-size: 13px; font-weight: 800; color: var(--err); line-height: 1.3; }
+    .choke-desc { font-size: 11.5px; color: var(--text); line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .comic-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+    .comic-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 8px;
+      display: flex; flex-direction: column; gap: 6px; text-align: left; cursor: pointer; font-family: inherit;
+      box-shadow: var(--shadow);
+    }
+    .comic-thumb {
+      width: 100%; aspect-ratio: 4 / 3; border-radius: 10px; overflow: hidden;
+      background: var(--soft); border: 1px solid var(--border); position: relative;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .comic-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .comic-thumb svg { width: 100%; height: 100%; display: block; }
+    .comic-num {
+      position: absolute; top: 5px; left: 5px; min-width: 20px; height: 20px; padding: 0 5px;
+      border-radius: 999px; background: var(--err); color: #fff; font-size: 10.5px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .comic-card-title { font-size: 12.5px; font-weight: 700; color: var(--text); line-height: 1.3; }
+    .comic-card-foot { font-size: 11px; font-weight: 700; color: var(--err); margin-top: auto; }
+    .lightbox-mask { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.9); z-index: 90; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; gap: 12px; animation: fadeIn 0.16s ease; }
+    .lightbox-img { max-width: 100%; max-height: 78svh; border-radius: 12px; object-fit: contain; background: #fff; }
+    .lightbox-cap { color: #f3ece4; font-size: 13.5px; font-weight: 600; text-align: center; }
+    .lightbox-close { min-height: 38px; padding: 0 20px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.35); background: rgba(255,255,255,0.14); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; }
+
+    /* 疫苗与5S */
+    .vax-row { display: flex; align-items: flex-start; gap: 10px; padding: 10px 11px; border-radius: 11px; background: var(--soft); border: 1.5px solid var(--border); cursor: pointer; }
+    .vax-row.checked { background: var(--ok-soft); border-color: var(--ok-border); animation: popIn 0.2s ease; }
+    .vax-row input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--ok); flex-shrink: 0; }
+    .free-tag { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: var(--ok-soft); color: var(--ok); border: 1px solid var(--ok-border); }
+    .paid-tag { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: var(--info-soft); color: var(--info); border: 1px solid var(--info-border); }
+    .step-dots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+    .step-dot { min-height: 40px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--soft); color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .step-dot.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .dim-row { display: flex; flex-direction: column; gap: 3px; }
+    .dim-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+    .dist-grid { display: grid; grid-template-columns: 1fr; gap: 6px; }
+    .dist-box { background: var(--soft); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; font-size: 12px; }
+
+    /* 底部 4 Tab 悬浮柔光导航 */
+    .bottom-nav {
+      position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; width: 100%; max-width: 480px;
+      background: var(--nav-bg); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border); box-shadow: 0 -4px 20px rgba(31, 36, 48, 0.06);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); z-index: 30;
+    }
+    .nav-btn {
+      min-height: 48px; border: 0; background: transparent; color: var(--muted); font-size: 11px; font-weight: 600;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; border-radius: 12px; font-family: inherit;
+    }
+    .nav-btn .ico { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; }
+    .nav-btn.active { background: var(--primary-soft); color: var(--primary); font-weight: 700; }
+    .nav-btn.active .ico { animation: popIn 0.22s ease; }
+
+    /* 抽屉弹窗与搜索 */
+    .modal-mask { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); z-index: 50; display: flex; align-items: flex-end; justify-content: center; animation: fadeIn 0.16s ease; }
+    .modal-sheet {
+      width: 100%; max-width: 480px; max-height: 88svh; overflow-y: auto;
+      background: var(--bg); border-radius: 22px 22px 0 0;
+      padding: 12px 15px calc(22px + env(safe-area-inset-bottom));
+      display: flex; flex-direction: column; gap: 12px;
+      animation: sheetUp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .search-mask { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.54); z-index: 60; display: flex; align-items: flex-start; justify-content: center; padding-top: env(safe-area-inset-top); animation: fadeIn 0.16s ease; }
+    .search-sheet { width: 100%; max-width: 480px; max-height: 92svh; background: var(--bg); border-radius: 0 0 22px 22px; overflow: hidden; display: flex; flex-direction: column; }
+    .search-head { padding: 12px 14px 10px; background: var(--card); border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
+    .search-bar-row { display: flex; align-items: center; gap: 8px; }
+    .search-input-wrap { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; background: var(--soft); border: 1.5px solid var(--border); border-radius: 12px; padding: 0 10px; min-height: 40px; }
+    .search-input-wrap:focus-within { border-color: var(--primary); background: var(--card); }
+    .search-input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--text); font-size: 14px; font-family: inherit; outline: none; min-height: 36px; }
+    .search-clear { border: 0; background: var(--border); color: var(--text); width: 20px; height: 20px; border-radius: 999px; font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .search-cats { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+    .search-cats::-webkit-scrollbar { display: none; }
+    .search-meta-row { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; color: var(--muted); }
+    .search-body { overflow-y: auto; padding: 12px 14px calc(20px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 9px; flex: 1; min-height: 140px; }
+    .sr-card { background: var(--card); border: 1px solid var(--border); border-radius: 13px; padding: 11px 12px; display: flex; flex-direction: column; gap: 5px; }
+    .sr-badges { display: flex; gap: 5px; flex-wrap: wrap; }
+    .sr-badge { font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--soft); color: var(--muted); }
+    .sr-badge.cur { background: var(--ok-soft); color: var(--ok); }
+    .sr-title { margin: 0; font-size: 13.5px; font-weight: 700; }
+    .sr-text { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.45; }
+    .sr-hl { background: var(--warn-soft); color: var(--warn); padding: 0 2px; border-radius: 3px; font-weight: 700; }
+    .sr-jump { align-self: flex-start; min-height: 28px; padding: 2px 9px; border-radius: 8px; border: 1px solid var(--primary-border); background: var(--primary-soft); color: var(--primary); font-size: 11.5px; font-weight: 700; cursor: pointer; }
+    .hidden { display: none !important; }
+    .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 95; background: var(--text); color: var(--bg); padding: 8px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 600; pointer-events: none; box-shadow: 0 6px 18px rgba(0,0,0,0.22); }
+    .locked-note { font-size: 11.5px; color: var(--muted); text-align: center; margin: 0; }
+  </style>
+</head>
+<body>
+  <div id="shell" class="app-shell">
+    <header id="topBar" class="topbar"></header>
+    <main id="appMain"></main>
+    <nav id="bottomNav" class="bottom-nav" aria-label="主导航">
+      <button class="nav-btn active" data-view="home"><span class="ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9.5 21v-6h5v6"/></svg></span><span>今日</span></button>
+      <button class="nav-btn" data-view="feed"><span class="ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16a8 8 0 0 1-16 0Z"/><path d="M9 12V7a2 2 0 0 1 2-2h2"/><path d="M12 18v2"/><path d="M8 20h8"/></svg></span><span>喂养</span></button>
+      <button class="nav-btn" data-view="health"><span class="ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.5-9-9.5C1.5 7.5 4.2 4 8 4c2 0 3.3 1 4 2.3C12.7 5 14 4 16 4c3.8 0 6.5 3.5 5 7.5C19 16.5 12 21 12 21Z"/><path d="M12 9v5"/><path d="M9.5 11.5h5"/></svg></span><span>护病</span></button>
+      <button class="nav-btn" data-view="grow"><span class="ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19h18"/><path d="M5 15l4-4 4 3 6-7"/><path d="M15 7h4v4"/></svg></span><span>成长</span></button>
+    </nav>
+  </div>
+
+  <div id="pickerModal" class="modal-mask hidden" role="dialog" aria-modal="true" aria-label="设置与档案">
+    <div class="modal-sheet" id="modalBody"></div>
+  </div>
+  <div id="actionModal" class="modal-mask hidden" role="dialog" aria-modal="true" aria-label="快捷记录与工具">
+    <div class="modal-sheet" id="actionSheet"></div>
+  </div>
+  <div id="imgLightbox" class="lightbox-mask hidden" role="dialog" aria-modal="true" aria-label="小漫画大图">
+    <img id="lightboxImg" class="lightbox-img" src="" alt="" />
+    <div id="lightboxCap" class="lightbox-cap"></div>
+    <button id="lightboxClose" class="lightbox-close">关闭大图</button>
+  </div>
+  <div id="searchModal" class="search-mask hidden" role="dialog" aria-modal="true" aria-label="站内搜索">
+    <div class="search-sheet" id="searchSheet"></div>
+  </div>
+  <div id="toastEl" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="./data-months.js"></script>
+  <script src="./data-modules.js"></script>
+  <script src="./data-feeding.js"></script>
+  <script src="./data-diagrams.js"></script>
+  <script src="./data-growth.js"></script>
+  <script>
+    const MONTHS = window.APP_MONTHS || [];
+    const M = window.APP_MODULES || {};
+    const F = window.APP_FEEDING || {};
+    const D = window.APP_DIAGRAMS || {};
+    const G = window.APP_GROWTH || {};
+    const CP_KEYS = ['2','4','6','9','12','15','18','24','30','36'];
+    const READY_COMICS = new Set(['temp_u3','breath','lethargy','seizure','purpura','vomit_stool','choke_u1','choke_1p']);
+
+    const STORE_PROFILES = 'baby_profiles_v4';
+    const STORE_RECORDS = 'baby_records_v4';
+    const STORE_PROFILE_V3 = 'baby_profile_v3';
+    const STORE_PROFILE_V2 = 'baby_profile_v2';
+    const STORE_TEMP_LEGACY = 'baby_temp_quiz_v2';
+    const STORE_CHECK_LEGACY = 'baby_0_36m_milestones_v1';
+    const STORE_ATTACH_LEGACY = 'baby_0_36m_attach_quiz_v1';
+    const STORE_FOODS_LEGACY = 'baby_foods_v1';
+    const STORE_MILK_LEGACY = 'baby_milk_mode_v1';
+    const THEME_KEY = 'baby_theme_v1';
+
+    const ICONS = {
+      search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/>',
+      settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h.1a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v.1a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z"/>',
+      baby: '<circle cx="12" cy="12" r="8"/><path d="M12 4c0 2-1.5 3-3 3"/><circle cx="9.5" cy="11.5" r="0.8" fill="currentColor" stroke="none"/><circle cx="14.5" cy="11.5" r="0.8" fill="currentColor" stroke="none"/><path d="M9.5 15c.7.9 1.6 1.3 2.5 1.3s1.8-.4 2.5-1.3"/>',
+      bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7l1-8Z" fill="currentColor" fill-opacity="0.22"/>',
+      plus: '<path d="M12 5v14"/><path d="M5 12h14"/>',
+      temp: '<path d="M14 14.8V5a2 2 0 1 0-4 0v9.8a4 4 0 1 0 4 0Z"/><circle cx="12" cy="17.5" r="1.4" fill="currentColor" stroke="none"/>',
+      food_plan: '<path d="M4 12h16a8 8 0 0 1-16 0Z" fill="#ff8a5b" fill-opacity="0.25" stroke="#ea580c"/><path d="M9 12l3-6"/><path d="M12 19h.01" stroke="#ea580c"/>',
+      food_track: '<rect x="4" y="4" width="16" height="16" rx="4" fill="#10b981" fill-opacity="0.2" stroke="#059669"/><path d="M8.5 12.2l2.3 2.3 4.8-5" stroke="#059669"/>',
+      fever: '<path d="M14 14.8V5a2 2 0 1 0-4 0v9.8a4 4 0 1 0 4 0Z" fill="#f59e0b" fill-opacity="0.24" stroke="#d97706"/><path d="M12 10v6" stroke="#d97706"/>',
+      who: '<path d="M4 19h16" stroke="#2563eb"/><path d="M5 15l4-4 4 3 6-7" stroke="#2563eb"/><circle cx="9" cy="11" r="1.6" fill="#3b82f6" stroke="#fff"/><circle cx="19" cy="7" r="1.6" fill="#3b82f6" stroke="#fff"/>',
+      vax: '<path d="M18 3l3 3" stroke="#7c3aed"/><path d="M15 6l3 3" stroke="#7c3aed"/><path d="M16.5 7.5L8 16l-3-3 8.5-8.5" fill="#8b5cf6" fill-opacity="0.22" stroke="#7c3aed"/><path d="M6.5 14.5L3 18" stroke="#7c3aed"/><path d="M9 11l3 3" stroke="#7c3aed"/>',
+      sos: '<circle cx="12" cy="12" r="9" fill="#f43f5e" fill-opacity="0.18" stroke="#e11d48"/><circle cx="9" cy="10" r="0.9" fill="#e11d48" stroke="none"/><circle cx="15" cy="10" r="0.9" fill="#e11d48" stroke="none"/><path d="M8.5 16c1-1.4 2.2-2 3.5-2s2.5.6 3.5 2" stroke="#e11d48"/>',
+      psych: '<path d="M9.5 4a3.5 3.5 0 0 0-3.3 4.6A3.2 3.2 0 0 0 5 14.3a3.5 3.5 0 0 0 4.5 5.2V4Z" fill="#14b8a6" fill-opacity="0.2" stroke="#0d9488"/><path d="M14.5 4a3.5 3.5 0 0 1 3.3 4.6 3.2 3.2 0 0 1 1.2 5.7 3.5 3.5 0 0 1-4.5 5.2V4Z" fill="#14b8a6" fill-opacity="0.2" stroke="#0d9488"/>',
+      red: '<path d="M12 3l9 16H3L12 3Z" fill="#ef4444" fill-opacity="0.2" stroke="#dc2626"/><path d="M12 9v4.5" stroke="#dc2626"/><circle cx="12" cy="16.5" r="0.8" fill="#dc2626" stroke="none"/>',
+      empty_log: '<rect x="5" y="4" width="14" height="16" rx="3" fill="currentColor" fill-opacity="0.12"/><path d="M9 9h6"/><path d="M9 13h4"/>',
+      empty_chart: '<path d="M4 19h16"/><path d="M6 15l4-3 4 2 4-6" fill="none"/><circle cx="10" cy="12" r="1.4" fill="currentColor" stroke="none"/>',
+      empty_temp: '<path d="M14 14.8V5a2 2 0 1 0-4 0v9.8a4 4 0 1 0 4 0Z" fill="currentColor" fill-opacity="0.12"/><circle cx="12" cy="17.5" r="1.3" fill="currentColor" stroke="none"/>'
+    };
+    function ico(name, size = 18) {
+      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;
+    }
+    let lastRedItems = [];
+
+    function getTheme() {
+      try { return localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light'; }
+      catch (e) { return 'light'; }
+    }
+    function applyTheme(mode) {
+      const m = mode === 'dark' ? 'dark' : 'light';
+      document.documentElement.dataset.theme = m;
+      const meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', m === 'dark' ? '#141210' : '#fff5ec');
+      try { localStorage.setItem(THEME_KEY, m); } catch (e) {}
+    }
+    applyTheme(getTheme());
+
+    function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+    function groupOf(m) { return m <= 12 ? 'y1' : m <= 24 ? 'y2' : 'y3'; }
+    function getMonthObj(id) { return MONTHS.find(x => x.id === id) || MONTHS[0]; }
+    function todayStr(offsetDays = 0) {
+      const d = new Date(); d.setDate(d.getDate() + offsetDays);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function fmtTime(ts) { const d = new Date(ts); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; }
+    function fmtDateTime(ts) { const d = new Date(ts); return `${d.getMonth() + 1}/${d.getDate()} ${fmtTime(ts)}`; }
+    function fmtDurMin(min) { const m = Math.max(0, Math.round(min)); const h = Math.floor(m / 60), r = m % 60; return h > 0 ? `${h}h${r}m` : `${r}分`; }
+    function daysSince(dateStr) {
+      if (!dateStr) return 1;
+      const b = new Date(dateStr + 'T00:00:00'), now = new Date(todayStr() + 'T00:00:00');
+      if (isNaN(b.getTime())) return 1;
+      return Math.max(1, Math.floor((now - b) / 86400000) + 1);
+    }
+    function calcMonthFromBirth(dateStr) {
+      if (!dateStr) return null;
+      const b = new Date(dateStr + 'T00:00:00');
+      if (isNaN(b.getTime())) return null;
+      const now = new Date();
+      let months = (now.getFullYear() - b.getFullYear()) * 12 + (now.getMonth() - b.getMonth());
+      if (now.getDate() < b.getDate()) months -= 1;
+      return Math.min(36, Math.max(1, months + 1));
+    }
+    function actualMonthOf(b) {
+      if (!b) return 1;
+      if (b.birthDate) { const cm = calcMonthFromBirth(b.birthDate); if (cm) return cm; }
+      return Math.min(36, Math.max(1, Number(b.actualMonth || b.month) || 1));
+    }
+    function effectiveMonthOf(b) {
+      const am = actualMonthOf(b);
+      if (b && b.isPremature && Number(b.birthWeeks) >= 24 && Number(b.birthWeeks) < 37 && am < 24) {
+        return Math.max(1, am - Math.round((40 - Number(b.birthWeeks)) * 7 / 30.4375));
+      }
+      return am;
+    }
+    function syncBabyMonths(b) { if (b) { b.actualMonth = actualMonthOf(b); b.month = effectiveMonthOf(b); } }
+    function emptyRec() {
+      return { logs: [], vdDates: [], activeSleep: null, activeFeed: null, foodMeta: {}, customFoods: [], feverLogs: [], growth: [], vaccines: [], milestones: {}, attach: [], tempQuiz: { answers: [], result: null } };
+    }
+    function milkLabelOf(mode) { return ((F.MILK_MODES || []).find(x => x.key === mode) || { label: '纯母乳' }).label; }
+    function prepLabelOf(prep) { return ((F.FOOD_PREP_MODES || []).find(x => x.key === prep) || { label: '自制辅食' }).label; }
+
+    let store = { activeId: null, babies: [] };
+    let allRecs = {};
+    let profile = null;
+    let curRec = emptyRec();
+    let draft = { id: null, name: '宝宝', gender: 'boy', month: null, birthDate: '', isPremature: false, birthWeeks: 36, milkMode: 'breast', foodPrep: 'homemade', weight: '' };
+    let tempState = { answers: [], result: null, step: 0, mode: 'intro' };
+    let checkedMap = {};
+    let attachSet = new Set();
+    let foodStatus = {};
+
+    function bindActiveRefs() {
+      profile = store.babies.find(b => b.id === store.activeId) || store.babies[0] || null;
+      if (profile) {
+        store.activeId = profile.id;
+        syncBabyMonths(profile);
+        curRec = { ...emptyRec(), ...(allRecs[profile.id] || {}) };
+        allRecs[profile.id] = curRec;
+        checkedMap = curRec.milestones || {};
+        attachSet = new Set(Array.isArray(curRec.attach) ? curRec.attach : []);
+        const tq = curRec.tempQuiz || { answers: [], result: null };
+        tempState = { answers: tq.answers || [], result: tq.result || null, step: 0, mode: tq.result ? 'result' : 'intro' };
+        foodStatus = {};
+        Object.keys(curRec.foodMeta || {}).forEach(k => { foodStatus[k] = Number((curRec.foodMeta[k] && curRec.foodMeta[k].status) || 0); });
+      }
+    }
+
+    try {
+      const s4 = JSON.parse(localStorage.getItem(STORE_PROFILES) || 'null');
+      const r4 = JSON.parse(localStorage.getItem(STORE_RECORDS) || '{}') || {};
+      if (s4 && Array.isArray(s4.babies) && s4.babies.length) {
+        store = s4; allRecs = r4; bindActiveRefs();
+      } else {
+        const p3 = JSON.parse(localStorage.getItem(STORE_PROFILE_V3) || 'null');
+        const oldFoods = JSON.parse(localStorage.getItem(STORE_FOODS_LEGACY) || '{}') || {};
+        const oldMs = JSON.parse(localStorage.getItem(STORE_CHECK_LEGACY) || '{}') || {};
+        const oldAt = JSON.parse(localStorage.getItem(STORE_ATTACH_LEGACY) || '[]');
+        const oldTq = JSON.parse(localStorage.getItem(STORE_TEMP_LEGACY) || 'null');
+        const rec = emptyRec();
+        Object.keys(oldFoods).forEach(fid => { const st = Number(oldFoods[fid]) || 0; if (st > 0) rec.foodMeta[fid] = { status: st, startDate: st === 1 ? todayStr() : '', note: '' }; });
+        rec.milestones = oldMs; rec.attach = Array.isArray(oldAt) ? oldAt : [];
+        if (oldTq && Array.isArray(oldTq.answers)) rec.tempQuiz = { answers: oldTq.answers, result: oldTq.result || null };
+        if (p3 && p3.month && p3.milkMode && p3.foodPrep) {
+          const id = 'b_' + Date.now();
+          store = { activeId: id, babies: [{ id, name: '宝宝', gender: 'boy', actualMonth: Math.min(36, Math.max(1, Number(p3.month))), month: Math.min(36, Math.max(1, Number(p3.month))), birthDate: p3.birthDate || '', isPremature: false, birthWeeks: 39, milkMode: (p3.milkMode === 'mixed' || p3.milkMode === 'formula') ? p3.milkMode : 'breast', foodPrep: p3.foodPrep === 'commercial' ? 'commercial' : 'homemade', weight: typeof p3.weight === 'string' ? p3.weight : '' }] };
+          allRecs[id] = rec; bindActiveRefs(); saveAll();
+        } else {
+          const oldP = JSON.parse(localStorage.getItem(STORE_PROFILE_V2) || 'null');
+          const oldM = JSON.parse(localStorage.getItem(STORE_MILK_LEGACY) || 'null');
+          if (oldP && oldP.month) { draft.month = Math.min(36, Math.max(1, Number(oldP.month))); draft.birthDate = oldP.birthDate || ''; }
+          if (oldM && (oldM.mode === 'breast' || oldM.mode === 'mixed' || oldM.mode === 'formula')) draft.milkMode = oldM.mode;
+          if (oldM && typeof oldM.weight === 'string') draft.weight = oldM.weight;
+          allRecs.__migrated = rec;
+        }
+      }
+    } catch (e) {}
+
+    // 导航与视图状态
+    let pickerGroup = (profile && groupOf(profile.month)) || (draft.month && groupOf(draft.month)) || 'y1';
+    let currentView = 'home'; // home | feed | health | grow
+    let feedTab = 'plan'; // plan | foods
+    let planSub = 'week'; // week | day | rules
+    let healthTab = 'red'; // red | fever | care
+    let careSub = 'breath'; // breath | skin | med
+    let growTab = 'track'; // track | psych | check
+    let trackSub = 'who'; // who | vax
+    let psychSub = 'focus'; // focus | temp | attach
+    let whoMetric = 'weight';
+    let vaxFilter = 'all';
+    let foodCatFilter = '全部';
+    let expandedFoodId = null;
+    let feverMood = 'ok';
+    let selFeverMed = 'acet_drop';
+    let logDayOffset = 0;
+    let activeS = 0;
+    let manualCheckKey = null;
+    let showAllPsych = false;
+    const selectedSymptoms = new Set();
+    let searchState = { query: '', cat: 'all', onlyCur: false };
+    let curSheet = null;
+
+    function saveAll() { try { localStorage.setItem(STORE_PROFILES, JSON.stringify(store)); localStorage.setItem(STORE_RECORDS, JSON.stringify(allRecs)); } catch (e) {} }
+    function saveProfile() { if (profile) { syncBabyMonths(profile); saveAll(); } }
+    function saveTemp() { if (profile) { curRec.tempQuiz = { answers: tempState.answers, result: tempState.result }; saveAll(); } }
+    function saveCheck() { if (profile) { curRec.milestones = checkedMap; saveAll(); } }
+    function saveAttach() { if (profile) { curRec.attach = [...attachSet]; saveAll(); } }
+    function getCheckedSet(k) { if (!Array.isArray(checkedMap[k])) checkedMap[k] = []; return new Set(checkedMap[k]); }
+    function setFoodStatus(fid, st) {
+      if (!curRec.foodMeta) curRec.foodMeta = {};
+      const prev = curRec.foodMeta[fid] || { status: 0, startDate: '', note: '' };
+      curRec.foodMeta[fid] = { ...prev, status: st, startDate: st === 1 ? (prev.startDate || todayStr()) : (st === 0 ? '' : prev.startDate) };
+      foodStatus[fid] = st; saveAll();
+    }
+    function latestWeight() {
+      const gs = (curRec.growth || []).filter(g => g.weight && !isNaN(Number(g.weight))).sort((a, b) => Number(b.month) - Number(a.month));
+      return gs.length ? String(gs[0].weight) : ((profile && profile.weight) || '');
+    }
+    function showToast(msg) {
+      const el = document.getElementById('toastEl'); if (!el) return;
+      el.textContent = msg; el.classList.remove('hidden');
+      clearTimeout(window.__toastT);
+      window.__toastT = setTimeout(() => el.classList.add('hidden'), 2000);
+    }
+    function calcVdStreak() {
+      const set = new Set(curRec.vdDates || []); let s = 0;
+      for (let i = 0; i < 365; i++) { if (set.has(todayStr(-i))) s++; else if (i === 0) continue; else break; }
+      return s;
+    }
+    function renderComic(key, alt) {
+      if (!key) return '';
+      const fallback = D[key] || '';
+      if (!READY_COMICS.has(key)) return `<div class="comic-box"><div class="svg-wrap">${fallback}</div><span class="comic-hint">向量示意图（待补充彩绘小漫画）</span></div>`;
+      const file = `med-${key.replace(/_/g, '-')}.jpg`;
+      return `<div class="comic-box"><img src="./img/${file}" alt="${esc(alt)}" loading="lazy" class="comic-img" data-zoom="./img/${file}" data-alt="${esc(alt)}" onerror="this.style.display='none';var fb=this.nextElementSibling;if(fb)fb.style.display='block';var h=this.parentElement.querySelector('.comic-hint');if(h)h.style.display='none';" /><div class="svg-wrap" style="display:none;">${fallback}</div><span class="comic-hint">点击放大查看</span></div>`;
+    }
+    function openLightbox(src, cap) {
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightboxImg').alt = cap || '';
+      document.getElementById('lightboxCap').textContent = cap || '';
+      document.getElementById('imgLightbox').classList.remove('hidden');
+    }
+    function closeLightbox() { document.getElementById('imgLightbox').classList.add('hidden'); }
+    function calcWeightText(wStr) {
+      const w = parseFloat(wStr);
+      if (!w || w < 1.5 || w > 18) return '输入体重估算（120–150 ml/kg/天）';
+      const lo = Math.min(Math.round(w * 120 / 10) * 10, 900);
+      const hi = Math.min(Math.round(w * 150 / 10) * 10, 1000);
+      return `约 <strong>${lo}–${hi} ml/天</strong>，以宝宝饱腹信号为准`;
+    }
+    function addLogEntry(entry, dateStr) {
+      if (!curRec.logs) curRec.logs = [];
+      curRec.logs.push({ id: 'l_' + Date.now() + '_' + Math.floor(Math.random() * 999), date: dateStr || todayStr(), ts: Date.now(), ...entry });
+      saveAll();
+    }
+
+    // ==================== 底部快捷抽屉（无页面表单堆砌） ====================
+    function renderComicThumb(key, alt) {
+      if (!key) return '';
+      if (!READY_COMICS.has(key)) return D[key] || '';
+      const file = `med-${key.replace(/_/g, '-')}.jpg`;
+      return `<img src="./img/${file}" alt="${esc(alt)}" loading="lazy" onerror="this.style.display='none';" />`;
+    }
+    function openSheet(type, payload) {
+      curSheet = type;
+      const mask = document.getElementById('actionModal');
+      const sheet = document.getElementById('actionSheet');
+      const m = getMonthObj(profile.month);
+      let html = '';
+
+      if (type === 'quick_log') {
+        html = `<div class="row-between"><h2 class="section-title">快速记一笔</h2><button class="ghost-btn sh-close">关闭</button></div>
+          <div class="btn-row">
+            <button class="quick-btn ok sh-go-sh" data-next="milk" style="min-height:56px;">🍼 记录喂奶</button>
+            <button class="quick-btn sh-go-sh" data-next="sleep" style="min-height:56px;background:var(--info-soft);border-color:var(--info-border);color:var(--info);">😴 记录睡眠</button>
+            <button class="quick-btn sh-go-sh" data-next="diaper" style="min-height:56px;background:var(--ok-soft);border-color:var(--ok-border);color:var(--ok);">💧 记录尿布</button>
+            <button class="quick-btn warn sh-go-sh" data-next="fever_log" style="min-height:56px;">🌡️ 记录体温</button>
+          </div>`;
+      } else if (type === 'red_detail' && payload) {
+        html = `<div class="row-between"><h2 class="section-title" style="color:var(--err);">${payload.isChoke ? '⚡ ' : ''}${esc(payload.title)}</h2><button class="ghost-btn sh-close">关闭</button></div>
+          ${renderComic(payload.diagramKey, payload.title)}
+          <div class="soft-box"><p class="body-text">${esc(payload.care || payload.desc || '')}</p></div>
+          ${payload.avoid ? `<div class="alert-warn"><p class="body-text" style="font-size:12.5px;"><strong style="color:var(--warn);">避坑：</strong>${esc(payload.avoid)}</p></div>` : ''}
+          <div class="alert-err"><p class="body-text" style="font-size:12.5px;"><strong style="color:var(--err);">急救提醒：</strong>若已出现呼吸困难、昏迷抽搐或出血不止，请立刻拨打 120 或直奔急诊，科普不能替代面诊。</p></div>`;
+      } else if (type === 'milk') {
+        const isBreast = profile.milkMode === 'breast' || profile.milkMode === 'mixed';
+        const isBottle = profile.milkMode === 'formula' || profile.milkMode === 'mixed';
+        html = `<div class="row-between"><h2 class="section-title">🍼 记录喂奶（${esc(milkLabelOf(profile.milkMode))}）</h2><button class="ghost-btn sh-close">关闭</button></div>
+          ${isBreast ? (curRec.activeFeed ? `<div class="timer-bar"><span>正在亲喂（${curRec.activeFeed.side === 'L' ? '左侧' : '右侧'} · ${fmtDurMin((Date.now() - curRec.activeFeed.startTs) / 60000)}）</span><button id="shStopFeed" class="quick-btn pri" style="min-height:32px;padding:0 12px;">结束保存</button></div>`
+          : `<div class="btn-row"><button class="quick-btn ok sh-start-feed" data-side="L">▶ 左侧亲喂计时</button><button class="quick-btn ok sh-start-feed" data-side="R">▶ 右侧亲喂计时</button></div>`) : ''}
+          ${isBottle ? `<div class="quick-grid-3">${[60,90,120,150,180,210].map(v => `<button class="quick-btn sh-add-ml" data-ml="${v}">+${v} ml</button>`).join('')}</div>
+          <div style="display:flex;gap:8px;"><input id="shMlIn" type="number" min="10" max="400" inputmode="numeric" placeholder="自定义 ml" class="mini-input" /><button id="shAddCustomMl" class="quick-btn pri" style="white-space:nowrap;padding:0 16px;">记录</button></div>` : ''}`;
+      } else if (type === 'sleep') {
+        html = `<div class="row-between"><h2 class="section-title">😴 记录睡眠</h2><button class="ghost-btn sh-close">关闭</button></div>
+          ${curRec.activeSleep ? `<div class="timer-bar"><span>小睡进行中（自 ${fmtTime(curRec.activeSleep.startTs)}）</span><button id="shStopSleep" class="quick-btn pri" style="min-height:32px;padding:0 12px;">醒来结束</button></div>`
+          : `<button id="shStartSleep" class="primary-btn">🌙 开始小睡 / 入睡计时</button>`}
+          <div class="quick-grid-3">${[[30,'+30分钟'],[60,'+1小时'],[90,'+1.5小时']].map(([min,lb]) => `<button class="quick-btn sh-add-sl" data-min="${min}">${lb}</button>`).join('')}</div>
+          <div style="display:flex;gap:8px;"><input id="shSlIn" type="number" min="5" max="720" inputmode="numeric" placeholder="自定义分钟数" class="mini-input" /><button id="shAddCustomSl" class="quick-btn" style="white-space:nowrap;padding:0 16px;">补录</button></div>`;
+      } else if (type === 'diaper') {
+        html = `<div class="row-between"><h2 class="section-title">💧 点选记尿布 / 排便</h2><button class="ghost-btn sh-close">关闭</button></div>
+          <div class="chip-list">
+            <button class="chip-btn sh-dp" data-kind="pee"><span>💧 嘘嘘（湿尿布）</span><span>+1</span></button>
+            <button class="chip-btn sh-dp" data-kind="yellow"><span>💩 金黄软便</span><span>+1</span></button>
+            <button class="chip-btn sh-dp" data-kind="soft"><span>💩 成形软便</span><span>+1</span></button>
+            <button class="chip-btn sh-dp" data-kind="watery"><span>⚠️ 稀水便</span><span>+1</span></button>
+            <button class="chip-btn sh-dp" data-kind="hard"><span>⚠️ 干硬便</span><span>+1</span></button>
+          </div>`;
+      } else if (type === 'timeline') {
+        const selDate = todayStr(logDayOffset);
+        const dayLogs = (curRec.logs || []).filter(l => l.date === selDate).sort((a, b) => b.ts - a.ts);
+        const dl = { pee: '💧 嘘嘘(湿尿布)', yellow: '💩 金黄软便', soft: '💩 成形软便', watery: '⚠️ 稀水便', hard: '⚠️ 干硬便' };
+        html = `<div class="row-between"><h2 class="section-title">记录明细（${dayLogs.length} 条）</h2><button class="ghost-btn sh-close">关闭</button></div>
+          <div class="seg-bar" style="grid-template-columns:repeat(3,1fr);margin-top:0;">${[[0,'今天'],[-1,'昨天'],[-2,'前天']].map(([o,lb]) => `<button class="seg-btn sh-day ${logDayOffset === o ? 'active' : ''}" data-off="${o}">${lb}</button>`).join('')}</div>
+          ${dayLogs.length ? dayLogs.map(l => {
+            const desc = l.type === 'milk' ? (l.ml ? `🍼 瓶喂 ${l.ml} ml` : `🤱 亲喂（${l.side === 'L' ? '左' : '右'}侧 ${l.durMin || 1}分）`)
+              : l.type === 'sleep' ? `😴 睡眠 ${fmtDurMin(l.durMin || 0)}` : (dl[l.kind] || '尿布记录');
+            return `<div class="log-row"><div class="log-left"><strong>${esc(desc)}</strong><span class="log-time">${fmtTime(l.ts)}</span></div><button class="del-x sh-del-log" data-lid="${l.id}">×</button></div>`;
+          }).join('') : `<div class="empty-state"><div class="empty-ico">${ico('empty_log', 20)}</div><p class="desc">这一天还没有记录</p><button class="pill-mini sh-go-sh" data-next="quick_log" style="border-color:var(--primary);color:var(--primary);">＋ 记一笔</button></div>`}`;
+      } else if (type === 'fever_log') {
+        html = `<div class="row-between"><h2 class="section-title">🌡️ 记录体温与退烧药</h2><button class="ghost-btn sh-close">关闭</button></div>
+          <div class="form-grid-3">
+            <div><label class="field-lbl">体温 (℃)</label><input id="shFTemp" type="number" step="0.1" min="35" max="42.5" inputmode="decimal" class="mini-input" placeholder="38.5" /></div>
+            <div><label class="field-lbl">部位</label><select id="shFSite" class="mini-select"><option>腋温</option><option>耳温</option><option>额温</option></select></div>
+            <div><label class="field-lbl">精神</label><select id="shFMood" class="mini-select"><option>尚可</option><option>一般</option><option>萎靡</option></select></div>
+          </div>
+          <div class="form-grid-2">
+            <div><label class="field-lbl">同时喂药(选填)</label><select id="shFMed" class="mini-select"><option value="">未喂退烧药</option>${(G.FEVER_MEDS || []).map(x => `<option value="${x.key}">${esc(x.name)}</option>`).join('')}</select></div>
+            <div><label class="field-lbl">喂药量 (ml)</label><input id="shFMl" type="number" step="0.1" min="0" max="20" inputmode="decimal" class="mini-input" placeholder="如 1.2" /></div>
+          </div>
+          <button id="shSaveFev" class="primary-btn">保存记录</button>`;
+      } else if (type === 'growth_add') {
+        html = `<div class="row-between"><h2 class="section-title">📈 录入体检/生长数据</h2><button class="ghost-btn sh-close">关闭</button></div>
+          <div class="form-grid-2">
+            <div><label class="field-lbl">测量月龄</label><input id="shGMon" type="number" min="0" max="36" step="0.5" class="mini-input" value="${esc(profile.month)}" /></div>
+            <div><label class="field-lbl">测量日期</label><input id="shGDate" type="date" class="mini-input" value="${todayStr()}" /></div>
+          </div>
+          <div class="form-grid-3">
+            <div><label class="field-lbl">体重 kg</label><input id="shGW" type="number" step="0.05" min="1" max="30" inputmode="decimal" class="mini-input" placeholder="8.2" /></div>
+            <div><label class="field-lbl">身长 cm</label><input id="shGH" type="number" step="0.1" min="35" max="120" inputmode="decimal" class="mini-input" placeholder="69.5" /></div>
+            <div><label class="field-lbl">头围 cm</label><input id="shGHd" type="number" step="0.1" min="25" max="60" inputmode="decimal" class="mini-input" placeholder="44.0" /></div>
+          </div>
+          <button id="shSaveGrowth" class="primary-btn">保存并描点到曲线</button>`;
+      } else if (type === 'custom_food') {
+        html = `<div class="row-between"><h2 class="section-title">+ 添加自定义食材</h2><button class="ghost-btn sh-close">关闭</button></div>
+          <div class="form-grid-2">
+            <div><label class="field-lbl">食材名称</label><input id="shCfName" class="mini-input" placeholder="如：火龙果/黑芝麻" maxlength="14" /></div>
+            <div><label class="field-lbl">分类</label><select id="shCfCat" class="mini-select">${F.FOOD_CATS.map(c => `<option value="${c}">${c}</option>`).join('')}</select></div>
+          </div>
+          <div><label class="field-lbl">提示/做法（选填）</label><input id="shCfTip" class="mini-input" placeholder="如：去籽压泥上午试吃" maxlength="40" /></div>
+          <label class="check-row" style="min-height:40px;"><input id="shCfAl" type="checkbox" /><span>标记为常见高致敏原（敏）</span></label>
+          <button id="shSaveCf" class="primary-btn">添加到排敏表</button>`;
+      } else if (type === 'sos') {
+        const syms = M.SYMPTOMS.filter(s => M.inMonth(s, m.id));
+        const validIds = new Set(syms.map(s => s.id));
+        const tips = [...selectedSymptoms].filter(id => validIds.has(id)).map(id => M.CRY_MAP[id]).filter(Boolean);
+        const cards = M.COPING_CARDS.filter(c => M.inMonth(c, m.id));
+        let fiveS = '';
+        if (m.id <= 4) {
+          const s = M.FIVE_S[activeS];
+          fiveS = `<div class="card" style="gap:8px;"><h3 class="section-title">5S 安抚法（1–4月主力）</h3>
+            <div class="step-dots">${M.FIVE_S.map((it, idx) => `<button class="step-dot sh-sdot ${idx === activeS ? 'active' : ''}" data-sidx="${idx}"><span>${it.name}</span></button>`).join('')}</div>
+            <div class="alert-pri"><p class="sub-title" style="color:var(--primary);">${s.num}. ${s.full}</p><p class="body-text" style="font-size:12.5px;">${s.how}</p></div>
+            <div class="alert-err"><p class="body-text" style="font-size:12px;"><strong style="color:var(--err);">红线：</strong>${s.safety}</p></div>
+          </div>`;
+        }
+        html = `<div class="row-between"><h2 class="section-title">😢 哭闹/情绪急救（第 ${m.id} 月）</h2><button class="ghost-btn sh-close">关闭</button></div>
+          <div class="card" style="gap:8px;"><div class="row-between"><p class="sub-title">勾选宝宝当前表现</p><button id="shResetCry" class="ghost-btn">重置</button></div>
+            <div class="chip-list">${syms.map(s => { const on = selectedSymptoms.has(s.id); return `<button class="chip-btn sh-sym ${on ? 'active' : ''}" data-sid="${s.id}"><span>${s.label}</span><span>${on ? '✓' : '+'}</span></button>`; }).join('')}</div>
+            ${tips.map(([t, d, cls, col]) => `<div class="${cls}"><p class="sub-title" style="color:${col};">${t}</p><p class="body-text" style="font-size:12.5px;margin-top:3px;">${d}</p></div>`).join('')}
+          </div>
+          ${fiveS}
+          ${cards.length ? `<div class="card" style="gap:7px;"><h3 class="section-title">本月应急话术锦囊</h3>${cards.map((c, i) => `<details class="acc"><summary><span>${i + 1}. ${c.title}</span><span class="chev">▾</span></summary><div class="acc-body"><p class="body-text"><strong>场景：</strong>${c.when}</p><p class="body-text"><strong>步骤：</strong>${c.steps}</p><div class="alert-info"><p class="body-text" style="font-size:12.5px;">${c.line}</p></div></div></details>`).join('')}</div>` : ''}`;
+      }
+
+      sheet.innerHTML = `<div class="sheet-handle"></div>` + html;
+      mask.classList.remove('hidden');
+      mask.onclick = e => { if (e.target === mask) closeSheet(); };
+      sheet.querySelectorAll('.sh-close').forEach(b => b.onclick = closeSheet);
+      sheet.querySelectorAll('.sh-go-sh').forEach(b => b.onclick = () => openSheet(b.dataset.next));
+      sheet.querySelectorAll('.comic-img').forEach(img => img.onclick = () => openLightbox(img.dataset.zoom, img.dataset.alt));
+
+      // 绑定抽屉内动作
+      sheet.querySelectorAll('.sh-start-feed').forEach(b => b.onclick = () => { curRec.activeFeed = { side: b.dataset.side, startTs: Date.now() }; saveAll(); closeSheet(); render(); showToast('已开始亲喂计时'); });
+      const sf = sheet.querySelector('#shStopFeed');
+      if (sf) sf.onclick = () => { const af = curRec.activeFeed; if (!af) return; const dur = Math.max(1, Math.round((Date.now() - af.startTs) / 60000)); curRec.activeFeed = null; addLogEntry({ ts: af.startTs, type: 'milk', side: af.side, durMin: dur }); closeSheet(); render(); showToast(`已记亲喂 ${dur} 分钟`); };
+      sheet.querySelectorAll('.sh-add-ml').forEach(b => b.onclick = () => { addLogEntry({ type: 'milk', ml: Number(b.dataset.ml) }); closeSheet(); render(); showToast(`已记 +${b.dataset.ml}ml`); });
+      const scm = sheet.querySelector('#shAddCustomMl');
+      if (scm) scm.onclick = () => { const v = Number(sheet.querySelector('#shMlIn').value); if (!v || v < 10) { showToast('请输入有效毫升数'); return; } addLogEntry({ type: 'milk', ml: v }); closeSheet(); render(); showToast(`已记 +${v}ml`); };
+
+      const ss = sheet.querySelector('#shStartSleep');
+      if (ss) ss.onclick = () => { curRec.activeSleep = { startTs: Date.now() }; saveAll(); closeSheet(); render(); showToast('已开始小睡计时'); };
+      const sts = sheet.querySelector('#shStopSleep');
+      if (sts) sts.onclick = () => { const sl = curRec.activeSleep; if (!sl) return; const dur = Math.max(5, Math.round((Date.now() - sl.startTs) / 60000)); curRec.activeSleep = null; addLogEntry({ ts: sl.startTs, endTs: Date.now(), type: 'sleep', durMin: dur }); closeSheet(); render(); showToast(`已记睡眠 ${fmtDurMin(dur)}`); };
+      sheet.querySelectorAll('.sh-add-sl').forEach(b => b.onclick = () => { addLogEntry({ type: 'sleep', durMin: Number(b.dataset.min), endTs: Date.now() }); closeSheet(); render(); showToast(`已补录 ${fmtDurMin(Number(b.dataset.min))}`); });
+      const scs = sheet.querySelector('#shAddCustomSl');
+      if (scs) scs.onclick = () => { const v = Number(sheet.querySelector('#shSlIn').value); if (!v || v < 5) { showToast('请输入有效分钟数'); return; } addLogEntry({ type: 'sleep', durMin: v, endTs: Date.now() }); closeSheet(); render(); showToast(`已补录 ${fmtDurMin(v)}`); };
+
+      sheet.querySelectorAll('.sh-dp').forEach(b => b.onclick = () => { addLogEntry({ type: 'diaper', kind: b.dataset.kind }); closeSheet(); render(); showToast('已记录尿布/排便'); });
+      sheet.querySelectorAll('.sh-day').forEach(b => b.onclick = () => { logDayOffset = Number(b.dataset.off); openSheet('timeline'); });
+      sheet.querySelectorAll('.sh-del-log').forEach(b => b.onclick = () => { curRec.logs = (curRec.logs || []).filter(x => x.id !== b.dataset.lid); saveAll(); openSheet('timeline'); render(); });
+
+      const sfv = sheet.querySelector('#shSaveFev');
+      if (sfv) sfv.onclick = () => {
+        const tv = parseFloat(sheet.querySelector('#shFTemp').value);
+        if (!tv || tv < 35 || tv > 42.5) { showToast('请输入有效体温(35–42.5℃)'); return; }
+        const mk = sheet.querySelector('#shFMed').value;
+        const medObj = mk ? (G.FEVER_MEDS || []).find(x => x.key === mk) : null;
+        if (!curRec.feverLogs) curRec.feverLogs = [];
+        curRec.feverLogs.push({ id: 'fv_' + Date.now(), ts: Date.now(), temp: tv.toFixed(1), site: sheet.querySelector('#shFSite').value, mood: sheet.querySelector('#shFMood').value, medKey: mk, medName: medObj ? medObj.name : '', ml: sheet.querySelector('#shFMl').value.trim() });
+        saveAll(); closeSheet(); currentView = 'health'; healthTab = 'fever'; render(); showToast(`已记录 ${tv.toFixed(1)}℃`);
+      };
+
+      const sg = sheet.querySelector('#shSaveGrowth');
+      if (sg) sg.onclick = () => {
+        const gm = Number(sheet.querySelector('#shGMon').value);
+        const gw = sheet.querySelector('#shGW').value.trim();
+        const gh = sheet.querySelector('#shGH').value.trim();
+        const ghd = sheet.querySelector('#shGHd').value.trim();
+        if (!gw && !gh && !ghd) { showToast('请至少填写一项测量值'); return; }
+        if (!curRec.growth) curRec.growth = [];
+        curRec.growth.push({ id: 'gr_' + Date.now(), month: Math.min(36, Math.max(0, isNaN(gm) ? profile.month : gm)), date: sheet.querySelector('#shGDate').value || todayStr(), weight: gw, height: gh, head: ghd });
+        if (gw) profile.weight = gw;
+        saveAll(); closeSheet(); render(); showToast('已保存到生长曲线');
+      };
+
+      const scf = sheet.querySelector('#shSaveCf');
+      if (scf) scf.onclick = () => {
+        const nm = sheet.querySelector('#shCfName').value.trim();
+        if (!nm) { showToast('请输入食材名称'); return; }
+        const tip = sheet.querySelector('#shCfTip').value.trim() || '自定义食材，上午少量试吃观察 3 天';
+        if (!curRec.customFoods) curRec.customFoods = [];
+        curRec.customFoods.push({ id: 'cf_' + Date.now(), cat: sheet.querySelector('#shCfCat').value, minM: profile.month, name: nm, tip, cTip: tip, allergen: sheet.querySelector('#shCfAl').checked, isCustom: true });
+        saveAll(); closeSheet(); render(); showToast(`已添加「${nm}」`);
+      };
+
+      sheet.querySelectorAll('.sh-sym').forEach(b => b.onclick = () => { const id = b.dataset.sid; if (selectedSymptoms.has(id)) selectedSymptoms.delete(id); else selectedSymptoms.add(id); openSheet('sos'); });
+      const src = sheet.querySelector('#shResetCry'); if (src) src.onclick = () => { selectedSymptoms.clear(); openSheet('sos'); };
+      sheet.querySelectorAll('.sh-sdot').forEach(b => b.onclick = () => { activeS = Number(b.dataset.sidx); openSheet('sos'); });
+    }
+    function closeSheet() { curSheet = null; document.getElementById('actionModal').classList.add('hidden'); }
+
+    // ==================== 设置、多宝、早产与备份 ====================
+    function applySetup(d) {
+      const targetId = d.id || ('b_' + Date.now());
+      const existing = store.babies.find(b => b.id === targetId);
+      const am = Math.min(36, Math.max(1, Number(d.month)));
+      const recObj = {
+        id: targetId, name: (d.name || '宝宝').trim().slice(0, 12) || '宝宝',
+        gender: d.gender === 'girl' ? 'girl' : 'boy', actualMonth: am, month: am,
+        birthDate: d.birthDate || '', isPremature: !!d.isPremature,
+        birthWeeks: Math.min(36, Math.max(24, Number(d.birthWeeks) || 35)),
+        milkMode: (d.milkMode === 'mixed' || d.milkMode === 'formula') ? d.milkMode : 'breast',
+        foodPrep: d.foodPrep === 'commercial' ? 'commercial' : 'homemade',
+        weight: (existing && existing.weight) || d.weight || ''
+      };
+      syncBabyMonths(recObj);
+      if (existing) Object.assign(existing, recObj);
+      else {
+        store.babies.push(recObj);
+        if (allRecs.__migrated) { allRecs[targetId] = allRecs.__migrated; delete allRecs.__migrated; }
+        else if (!allRecs[targetId]) allRecs[targetId] = emptyRec();
+      }
+      store.activeId = targetId; bindActiveRefs();
+      pickerGroup = groupOf(profile.month); manualCheckKey = null; showAllPsych = false; selectedSymptoms.clear();
+      saveAll(); closeModal(); render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast(`已保存「${profile.name}」`);
+    }
+
+    function buildSummaryText() {
+      const b = profile, am = actualMonthOf(b), eff = effectiveMonthOf(b), tStr = todayStr();
+      const todayLogs = (curRec.logs || []).filter(l => l.date === tStr);
+      const milkSum = todayLogs.filter(l => l.type === 'milk' && l.ml).reduce((s, l) => s + Number(l.ml), 0);
+      const feedCnt = todayLogs.filter(l => l.type === 'milk').length;
+      const wetCnt = todayLogs.filter(l => l.type === 'diaper' && l.kind !== 'hard').length;
+      const badFoods = Object.keys(curRec.foodMeta || {}).filter(k => curRec.foodMeta[k].status === 3).map(k => {
+        const f = (F.FOODS || []).find(x => x.id === k) || (curRec.customFoods || []).find(x => x.id === k);
+        return f ? `${f.name}${curRec.foodMeta[k].note ? '(' + curRec.foodMeta[k].note + ')' : ''}` : k;
+      });
+      const recentFev = (curRec.feverLogs || []).slice(-4).reverse().map(x => `${fmtDateTime(x.ts)} ${x.temp}℃${x.medName ? ' ' + x.medName + x.ml + 'ml' : ''}`).join('；');
+      const lastG = (curRec.growth || []).slice().sort((a, b) => Number(b.month) - Number(a.month))[0];
+      return [
+        `【${b.name} 育儿/看诊摘要】${tStr}`,
+        `基本：${b.gender === 'girl' ? '女宝' : '男宝'}｜实际第${am}月${b.isPremature ? `（早产${b.birthWeeks}周，矫正第${eff}月）` : ''}｜${milkLabelOf(b.milkMode)}｜${prepLabelOf(b.foodPrep)}`,
+        lastG ? `最新生长(${lastG.month}月)：体重${lastG.weight || '-'}kg / 身长${lastG.height || '-'}cm / 头围${lastG.head || '-'}cm` : '最新生长：暂无录入',
+        `今日记录：喂奶${feedCnt}次(${milkSum}ml)｜湿尿布${wetCnt}片｜VD:${(curRec.vdDates || []).includes(tStr) ? '已补' : '未补'}`,
+        `疑似过敏食材：${badFoods.length ? badFoods.join('、') : '无'}`,
+        `近期体温/用药：${recentFev || '无'}`
+      ].join('\n');
+    }
+
+    function renderSetupContent(isModal) {
+      const range = pickerGroup === 'y1' ? [1,12] : pickerGroup === 'y2' ? [13,24] : [25,36];
+      const tiles = []; for (let i = range[0]; i <= range[1]; i++) tiles.push(i);
+      const selM = draft.month;
+      const corrPreview = (selM && draft.isPremature && Number(draft.birthWeeks) < 37 && selM < 24) ? Math.max(1, selM - Math.round((40 - Number(draft.birthWeeks)) * 7 / 30.4375)) : null;
+      const milkModes = F.MILK_MODES || [{key:'breast',label:'纯母乳'},{key:'mixed',label:'混合喂养'},{key:'formula',label:'纯奶粉'}];
+      const prepModes = F.FOOD_PREP_MODES || [{key:'homemade',label:'自制辅食',desc:'现做可控油盐'},{key:'commercial',label:'成品辅食',desc:'国标省时便携'}];
+      return `
+        ${isModal ? `<div class="sheet-handle"></div><div class="row-between"><h2 class="section-title">设置、多宝与备份</h2><button id="closeModalBtn" class="ghost-btn">关闭</button></div>`
+        : `<div class="card" style="text-align:center;gap:6px;padding:20px 16px;"><div class="hero-emoji">👶</div><h1 style="margin:0;font-size:19px;">先设置宝宝档案与喂养方式</h1><p class="desc">选好后自动锁定月龄、奶量模式与辅食方案，随时可点右上角 ⚙️ 修改。</p></div>`}
+        ${isModal ? `<div class="card" style="gap:8px;"><div class="row-between"><p class="sub-title">多宝切换</p>${store.babies.length > 1 ? `<button id="delBabyBtn" class="ghost-btn" style="color:var(--err);">删除当前</button>` : ''}</div>
+          <div class="wrap-row">${store.babies.map(b => `<button class="pill-mini sw-baby-btn ${draft.id === b.id ? 'active' : ''}" data-bid="${esc(b.id)}">👶 ${esc(b.name)}</button>`).join('')}<button id="addBabyBtn" class="pill-mini">+ 添加档案</button></div></div>` : ''}
+        <div class="card">
+          <p class="sub-title" style="color:var(--primary);">① 昵称与性别</p>
+          <div class="form-grid-2">
+            <input id="babyNameInput" class="mini-input" value="${esc(draft.name || '宝宝')}" placeholder="昵称" maxlength="12" />
+            <div class="btn-row" style="gap:6px;">
+              <button class="setup-choice dg-btn ${draft.gender === 'boy' ? 'active' : ''}" data-dg="boy" style="min-height:40px;"><strong>男宝</strong></button>
+              <button class="setup-choice dg-btn ${draft.gender === 'girl' ? 'active' : ''}" data-dg="girl" style="min-height:40px;"><strong>女宝</strong></button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="row-between"><p class="sub-title" style="color:var(--primary);">② 宝宝月龄</p><span class="tag tag-ok">${selM ? (corrPreview ? `实际${selM}月·矫正${corrPreview}月` : `第 ${selM} 月`) : '待选'}</span></div>
+          <input id="birthInput" type="date" class="date-input" value="${esc(draft.birthDate || '')}" max="${todayStr()}" />
+          <div class="seg-bar" style="grid-template-columns:repeat(3,1fr);margin-top:0;">${[['y1','0–1岁'],['y2','1–2岁'],['y3','2–3岁']].map(([k,v]) => `<button class="seg-btn pg-btn ${pickerGroup === k ? 'active' : ''}" data-pg="${k}">${v}</button>`).join('')}</div>
+          <div class="month-grid">${tiles.map(i => `<button class="m-tile ${selM === i ? 'active' : ''}" data-pm="${i}">${i}月</button>`).join('')}</div>
+          <label class="check-row" style="min-height:40px;"><input type="checkbox" id="premCb" ${draft.isPremature ? 'checked' : ''} /><span style="font-size:12.5px;">早产儿（＜37 周，自动算矫正月龄）</span></label>
+          ${draft.isPremature ? `<div style="display:flex;align-items:center;gap:8px;"><span class="desc">出生孕周：</span><input id="weeksInput" type="number" min="24" max="36" class="weight-input" value="${esc(draft.birthWeeks || 35)}" /><span class="desc">周</span></div>` : ''}
+        </div>
+        <div class="card">
+          <p class="sub-title" style="color:var(--primary);">③ 喂奶方式（选好后固定）</p>
+          <div class="setup-choice-grid cols-3">${milkModes.map(x => `<button class="setup-choice dm-btn ${draft.milkMode === x.key ? 'active' : ''}" data-dm="${x.key}"><strong>${esc(x.label)}</strong></button>`).join('')}</div>
+        </div>
+        <div class="card">
+          <p class="sub-title" style="color:var(--primary);">④ 辅食方式（选好后固定）</p>
+          <div class="setup-choice-grid">${prepModes.map(x => `<button class="setup-choice dp-btn ${draft.foodPrep === x.key ? 'active' : ''}" data-dp="${x.key}"><strong>${esc(x.badge || x.label)}</strong><span>${esc(x.desc)}</span></button>`).join('')}</div>
+        </div>
+        <div id="setupErr" class="desc" style="color:var(--err);text-align:center;display:none;"></div>
+        <button id="saveSetupBtn" class="primary-btn">${selM ? `保存「${esc(draft.name || '宝宝')}」并进入 →` : '请先选择宝宝月龄'}</button>
+        ${isModal ? `<div class="card" style="gap:8px;"><p class="sub-title">外观模式</p><div class="btn-row"><button class="setup-choice theme-btn ${getTheme()==='light'?'active':''}" data-th="light"><strong>☀️ 亮色活力</strong><span>默认推荐</span></button><button class="setup-choice theme-btn ${getTheme()==='dark'?'active':''}" data-th="dark"><strong>🌙 夜间护眼</strong><span>起夜喂奶用</span></button></div></div>
+        <div class="card" style="gap:8px;"><p class="sub-title">备份与分享</p><div class="btn-row"><button id="exportJsonBtn" class="secondary-btn">📤 导出备份</button><button id="importJsonBtn" class="secondary-btn">📥 导入恢复</button></div><input id="importFileInput" type="file" accept=".json,application/json" style="display:none;" /><button id="copySummaryBtn" class="link-btn">📋 复制看诊/家人摘要</button></div>` : ''}
+      `;
+    }
+
+    function bindSetupHandlers(root, isModal) {
+      const rr = () => { if (isModal) openModal('pick', true); else render(); };
+      const ni = root.querySelector('#babyNameInput'); if (ni) ni.oninput = () => { draft.name = ni.value; };
+      root.querySelectorAll('.dg-btn').forEach(b => b.onclick = () => { draft.gender = b.dataset.dg; rr(); });
+      root.querySelectorAll('.sw-baby-btn').forEach(b => b.onclick = () => {
+        const t = store.babies.find(x => x.id === b.dataset.bid);
+        if (t) { store.activeId = t.id; bindActiveRefs(); saveAll(); draft = { ...t }; pickerGroup = groupOf(t.month); rr(); }
+      });
+      const addB = root.querySelector('#addBabyBtn'); if (addB) addB.onclick = () => { draft = { id: 'b_' + Date.now(), name: `宝宝${store.babies.length + 1}`, gender: 'boy', month: null, birthDate: '', isPremature: false, birthWeeks: 36, milkMode: 'breast', foodPrep: 'homemade', weight: '' }; pickerGroup = 'y1'; rr(); };
+      const delB = root.querySelector('#delBabyBtn'); if (delB) delB.onclick = () => { if (store.babies.length <= 1) return; const id = draft.id; store.babies = store.babies.filter(x => x.id !== id); delete allRecs[id]; store.activeId = store.babies[0].id; bindActiveRefs(); saveAll(); draft = { ...profile }; rr(); showToast('已删除'); };
+      const bi = root.querySelector('#birthInput'); if (bi) bi.onchange = () => { const m = calcMonthFromBirth(bi.value); if (m) { draft.birthDate = bi.value; draft.month = m; pickerGroup = groupOf(m); rr(); } };
+      root.querySelectorAll('.pg-btn').forEach(b => b.onclick = () => { pickerGroup = b.dataset.pg; rr(); });
+      root.querySelectorAll('.m-tile').forEach(b => b.onclick = () => { draft.month = Number(b.dataset.pm); draft.birthDate = ''; rr(); });
+      const pc = root.querySelector('#premCb'); if (pc) pc.onchange = () => { draft.isPremature = pc.checked; rr(); };
+      const wi = root.querySelector('#weeksInput'); if (wi) wi.onchange = () => { draft.birthWeeks = Math.min(36, Math.max(24, Number(wi.value) || 35)); rr(); };
+      root.querySelectorAll('.dm-btn').forEach(b => b.onclick = () => { draft.milkMode = b.dataset.dm; rr(); });
+      root.querySelectorAll('.dp-btn').forEach(b => b.onclick = () => { draft.foodPrep = b.dataset.dp; rr(); });
+      const sb = root.querySelector('#saveSetupBtn'); if (sb) sb.onclick = () => { if (!draft.month) { const e = root.querySelector('#setupErr'); if (e) { e.textContent = '请先选择出生日期或点选月龄'; e.style.display = 'block'; } return; } applySetup(draft); };
+      const ex = root.querySelector('#exportJsonBtn'); if (ex) ex.onclick = () => { const blob = new Blob([JSON.stringify({ version: 4, exportedAt: new Date().toISOString(), store, allRecs }, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `育儿备份-${todayStr()}.json`; a.click(); URL.revokeObjectURL(url); showToast('已导出备份'); };
+      const im = root.querySelector('#importJsonBtn'), inf = root.querySelector('#importFileInput');
+      if (im && inf) { im.onclick = () => inf.click(); inf.onchange = e => { const f = e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const o = JSON.parse(String(r.result)); if (o && o.store && Array.isArray(o.store.babies) && o.store.babies.length) { store = o.store; allRecs = o.allRecs || {}; bindActiveRefs(); saveAll(); closeModal(); render(); showToast('已恢复备份'); } else showToast('格式错误'); } catch (er) { showToast('导入失败'); } }; r.readAsText(f); }; }
+      const cp = root.querySelector('#copySummaryBtn'); if (cp) cp.onclick = () => { if (navigator.clipboard) navigator.clipboard.writeText(buildSummaryText()).then(() => showToast('已复制摘要')).catch(() => showToast('请手动截图')); else showToast('不支持一键复制'); };
+      const cb = root.querySelector('#closeModalBtn'); if (cb) cb.onclick = closeModal;
+      root.querySelectorAll('.theme-btn').forEach(b => b.onclick = () => { applyTheme(b.dataset.th); rr(); });
+    }
+    function openModal(mode = 'pick', keepDraft = false) {
+      if (mode === 'pick' && !keepDraft && profile) { draft = { ...profile, month: actualMonthOf(profile) }; pickerGroup = groupOf(draft.month); }
+      const mask = document.getElementById('pickerModal'), body = document.getElementById('modalBody');
+      body.innerHTML = renderSetupContent(true);
+      mask.classList.remove('hidden'); bindSetupHandlers(body, true);
+      mask.onclick = e => { if (e.target === mask) closeModal(); };
+    }
+    function closeModal() { document.getElementById('pickerModal').classList.add('hidden'); }
+
+    // ==================== 全局搜索（含同义词、疫苗、自定义食材） ====================
+    const SEARCH_CATS = [['all','全部'],['health','护病'],['feed','喂养'],['grow','成长'],['home','今日']];
+    const SEARCH_SYN = { '发烧':['发烧','发热','退烧','体温'], '发热':['发热','发烧','退烧'], '拉肚子':['拉肚子','腹泻','稀水便'], '腹泻':['腹泻','拉肚子'], '红屁股':['红屁股','尿布疹'], '吐奶':['吐奶','溢奶','呕吐'], '窒息':['窒息','卡喉','海姆立克','拍背'], '卡喉':['卡喉','海姆立克','拍背','窒息'], '结巴':['结巴','口吃'] };
+
+    function buildSearchIndex() {
+      const mCur = profile.month, prep = profile.foodPrep, idx = [];
+      (M.RED_FLAGS || []).forEach(r => idx.push({ cat:'health', minM:r.minM||1, maxM:r.maxM||36, p:6, title:`急症：${r.title}`, text:r.desc||'', view:'health', sub:'red', lbl:'急症漫画' }));
+      (M.FEVER_COLD_CARDS || []).forEach(c => idx.push({ cat:'health', minM:c.minM||1, maxM:c.maxM||36, p:4, title:c.title, text:`${c.sym} ${c.care} ${c.doc} ${c.avoid}`, view:'health', sub:'care', sub2:'breath', lbl:'常见病' }));
+      (M.SKIN_GI_CARDS || []).forEach(c => idx.push({ cat:'health', minM:c.minM||1, maxM:c.maxM||36, p:4, title:c.title, text:`${c.sym} ${c.care} ${c.doc} ${c.avoid}`, view:'health', sub:'care', sub2:'skin', lbl:'皮肤急救' }));
+      (M.MEDICINE_KIT || []).forEach(x => idx.push({ cat:'health', minM:x.minM||1, maxM:x.maxM||36, p:2, title:`药箱：${x.name}`, text:x.note||'', view:'health', sub:'care', sub2:'med', lbl:'药箱' }));
+      (M.MED_BANS || []).forEach(b => idx.push({ cat:'health', minM:b.minM||1, maxM:b.maxM||36, p:3, title:'用药禁区', text:b.text||'', view:'health', sub:'care', sub2:'med', lbl:'用药禁区' }));
+      [...(F.FOODS || []).filter(f => !f.prep || f.prep === 'all' || f.prep === prep), ...(curRec.customFoods || [])].forEach(f => idx.push({ cat:'feed', minM:f.minM||6, maxM:36, p:4, title:`排敏：${f.name}`, text:`${f.cat} · ${prep === 'commercial' ? (f.cTip || f.tip || '') : (f.tip || '')}`, view:'feed', sub:'foods', lbl:'排敏表' }));
+      (F.FEED_RULES || []).filter(r => !r.prep || r.prep === 'all' || r.prep === prep).forEach(r => idx.push({ cat:'feed', minM:r.minM||1, maxM:r.maxM||36, p:3, title:`喂养指南：${r.title}`, text:r.text||'', view:'feed', sub:'plan', sub2:'rules', lbl:'喂养红线' }));
+      const mp = F.getMilkPlan && F.getMilkPlan(mCur, profile.milkMode);
+      if (mp) idx.push({ cat:'feed', minM:mCur, maxM:mCur, p:5, title:`本月奶量（${milkLabelOf(profile.milkMode)}）`, text:`${mp.daily} ${mp.freq} ${mp.note}`, view:'feed', sub:'plan', lbl:'奶量指南' });
+      (M.PSYCH_LESSONS || []).forEach(l => idx.push({ cat:'grow', minM:l.minM||1, maxM:l.maxM||36, p:3, title:l.title, text:`${l.summary} ${l.detail}`, view:'grow', sub:'psych', sub2:'focus', lbl:'心理双书' }));
+      (M.EXPERIMENTS || []).forEach(e => idx.push({ cat:'grow', minM:e.minM||1, maxM:e.maxM||36, p:2, title:`实验：${e.title}`, text:`${e.setup} ${e.finding} ${e.lesson}`, view:'grow', sub:'psych', sub2:'focus', lbl:'心理实验' }));
+      ((M.BOOKS_DATA && M.BOOKS_DATA.cui && M.BOOKS_DATA.cui.cards) || []).forEach(c => idx.push({ cat:'grow', minM:c.minM||1, maxM:c.maxM||36, p:4, title:`崔玉涛：${c.title}`, text:`${c.body} ${(c.steps||[]).join(' ')}`, view:'grow', sub:'psych', sub2:'focus', lbl:'崔玉涛' }));
+      ((M.BOOKS_DATA && M.BOOKS_DATA.white && M.BOOKS_DATA.white.stages) || []).forEach(s => idx.push({ cat:'grow', minM:s.minM||1, maxM:s.maxM||36, p:3, title:`从出生到三岁：${s.tag}`, text:`${s.desc} ${(s.steps||[]).join(' ')}`, view:'grow', sub:'psych', sub2:'focus', lbl:'从出生到三岁' }));
+      (G.VACCINES || []).forEach(v => idx.push({ cat:'grow', minM:Math.max(1, v.month), maxM:Math.max(1, v.month), p:4, title:`疫苗：${v.name}`, text:`${v.ageLabel} · ${v.free?'免费':'自费'} · ${v.note}`, view:'grow', sub:'track', sub2:'vax', lbl:'疫苗清单' }));
+      CP_KEYS.forEach(k => { const cp = M.CHECKPOINTS && M.CHECKPOINTS[k]; if (!cp) return; idx.push({ cat:'grow', minM:Number(k), maxM:Number(k), p:2, title:`${cp.label}龄发育自查`, text:(cp.items||[]).map(x=>x.text).join('；'), view:'grow', sub:'check', checkKey:k, lbl:'发育自查' }); });
+      (M.SYMPTOMS || []).forEach(s => { const cm = M.CRY_MAP && M.CRY_MAP[s.id]; idx.push({ cat:'home', minM:s.minM||1, maxM:s.maxM||36, p:4, title:`哭闹：${s.label}`, text:cm?`${cm[0]} ${cm[1]}`:'', sheet:'sos', lbl:'哭闹急救' }); });
+      (M.COPING_CARDS || []).forEach(c => idx.push({ cat:'home', minM:c.minM||1, maxM:c.maxM||36, p:4, title:`锦囊：${c.title}`, text:`${c.when} ${c.steps} ${c.line}`, sheet:'sos', lbl:'哭闹急救' }));
+      MONTHS.forEach(m => (m.issues || []).forEach(it => idx.push({ cat:'home', minM:m.id, maxM:m.id, p:2, title:`第${m.id}月 · ${it.q}`, text:`${it.why} ${it.todo}`, view:'home', monthId:m.id, lbl:m.id===mCur?'回今日':'切到该月' })));
+      return idx;
+    }
+
+    function runSearch(query, catFilter, onlyCur) {
+      const tokens = String(query || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+      if (!tokens.length) return { items: [], total: 0, tokens: [] };
+      const curM = profile.month, matches = [];
+      for (const it of buildSearchIndex()) {
+        if (catFilter !== 'all' && it.cat !== catFilter) continue;
+        const inCur = curM >= it.minM && curM <= it.maxM;
+        if (onlyCur && !inCur) continue;
+        const tl = it.title.toLowerCase(), bl = (it.title + ' ' + it.text).toLowerCase();
+        if (!tokens.every(tk => (SEARCH_SYN[tk] || [tk]).some(a => bl.includes(a)))) continue;
+        let score = (inCur ? 30 : 0) + (it.p || 0);
+        for (const tk of tokens) { if ((SEARCH_SYN[tk] || [tk]).some(a => tl.includes(a))) score += 25; }
+        matches.push({ ...it, inCur, score });
+      }
+      matches.sort((a, b) => b.score - a.score);
+      return { items: matches.slice(0, 28), total: matches.length, tokens: [...new Set(tokens.flatMap(tk => SEARCH_SYN[tk] || [tk]))] };
+    }
+    function hlText(str, tokens) {
+      let s = esc(str || '');
+      [...new Set((tokens || []).filter(Boolean))].sort((a, b) => b.length - a.length).forEach(tk => {
+        s = s.replace(new RegExp(tk.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), m => `<mark class="sr-hl">${m}</mark>`);
+      });
+      return s;
+    }
+    function renderSearchResults() {
+      const body = document.getElementById('searchResults'), cnt = document.getElementById('searchCount'), clr = document.getElementById('clearSearchBtn');
+      if (!body) return;
+      if (clr) clr.style.display = searchState.query ? 'inline-flex' : 'none';
+      const { items, total, tokens } = runSearch(searchState.query, searchState.cat, searchState.onlyCur);
+      if (!tokens.length) {
+        if (cnt) cnt.textContent = '热门速查';
+        const kw = [profile.foodPrep === 'commercial' ? '强化铁米粉' : '米油', '发烧', '湿疹', '红屁股', '落地醒', '猪肝', '五联', '认生', '卡喉', '布洛芬', '崔玉涛'];
+        body.innerHTML = `<div class="card" style="gap:9px;"><div class="wrap-row">${kw.map(w => `<button class="pill-mini hot-kw" data-kw="${esc(w)}">${esc(w)}</button>`).join('')}</div><p class="desc" style="font-size:12px;">优先显示第 ${profile.month} 月适用内容，遵守「${esc(prepLabelOf(profile.foodPrep))}」筛选。</p></div>`;
+        body.querySelectorAll('.hot-kw').forEach(b => b.onclick = () => { searchState.query = b.dataset.kw; document.getElementById('searchInput').value = searchState.query; renderSearchResults(); });
+        return;
+      }
+      if (cnt) cnt.textContent = total ? `找到 ${total} 条` : '无匹配结果';
+      if (!items.length) { body.innerHTML = `<div class="card" style="text-align:center;"><p class="desc">未搜到「${esc(searchState.query)}」</p></div>`; return; }
+      body.innerHTML = items.map((it, i) => `<article class="sr-card"><div class="sr-badges"><span class="sr-badge ${it.inCur ? 'cur' : ''}">${it.inCur ? `第${profile.month}月适用` : `${it.minM}–${it.maxM}月`}</span></div><h4 class="sr-title">${hlText(it.title, tokens)}</h4><p class="sr-text">${hlText(it.text.slice(0, 92) + (it.text.length > 92 ? '…' : ''), tokens)}</p><button class="sr-jump" data-sri="${i}">${esc(it.lbl)} →</button></article>`).join('');
+      body.querySelectorAll('.sr-jump').forEach(b => b.onclick = () => {
+        const it = items[Number(b.dataset.sri)]; closeSearch();
+        if (it.sheet) { openSheet(it.sheet); return; }
+        if (it.monthId && it.monthId !== profile.month) { profile.month = it.monthId; profile.actualMonth = it.monthId; profile.birthDate = ''; saveAll(); }
+        currentView = it.view;
+        if (it.view === 'feed') { feedTab = it.sub || 'plan'; if (it.sub2) planSub = it.sub2; }
+        else if (it.view === 'health') { healthTab = it.sub || 'red'; if (it.sub2) careSub = it.sub2; }
+        else if (it.view === 'grow') {
+          growTab = it.sub || 'track';
+          if (it.sub === 'track' && it.sub2) trackSub = it.sub2;
+          if (it.sub === 'psych' && it.sub2) { psychSub = it.sub2; if (!it.inCur) showAllPsych = true; }
+          if (it.sub === 'check' && it.checkKey) manualCheckKey = it.checkKey === M.checkpointForMonth(profile.month) ? null : it.checkKey;
+        }
+        render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+    function openSearch() {
+      const mask = document.getElementById('searchModal'), sheet = document.getElementById('searchSheet');
+      sheet.innerHTML = `<div class="search-head"><div class="search-bar-row"><div class="search-input-wrap"><span>🔍</span><input id="searchInput" type="search" class="search-input" placeholder="搜症状、食材、疾病、疫苗、双书…" value="${esc(searchState.query)}" autocomplete="off" /><button id="clearSearchBtn" class="search-clear" style="display:${searchState.query?'inline-flex':'none'};">×</button></div><button id="closeSearchBtn" class="ghost-btn">关闭</button></div><div class="search-cats">${SEARCH_CATS.map(([k,v]) => `<button class="pill-mini sr-cat ${searchState.cat === k ? 'active' : ''}" data-sc="${k}">${v}</button>`).join('')}</div><div class="search-meta-row"><span id="searchCount">热门速查</span><button id="srOnlyCur" class="pill-mini ${searchState.onlyCur ? 'active' : ''}" style="padding:2px 8px;font-size:11px;">仅第${profile.month}月</button></div></div><div id="searchResults" class="search-body"></div>`;
+      mask.classList.remove('hidden');
+      const inp = document.getElementById('searchInput');
+      inp.oninput = () => { searchState.query = inp.value; renderSearchResults(); };
+      document.getElementById('clearSearchBtn').onclick = () => { searchState.query = ''; inp.value = ''; renderSearchResults(); inp.focus(); };
+      document.getElementById('closeSearchBtn').onclick = closeSearch;
+      sheet.querySelectorAll('.sr-cat').forEach(b => b.onclick = () => { searchState.cat = b.dataset.sc; sheet.querySelectorAll('.sr-cat').forEach(x => x.classList.toggle('active', x === b)); renderSearchResults(); });
+      document.getElementById('srOnlyCur').onclick = function() { searchState.onlyCur = !searchState.onlyCur; this.classList.toggle('active', searchState.onlyCur); renderSearchResults(); };
+      mask.onclick = e => { if (e.target === mask) closeSearch(); };
+      renderSearchResults(); setTimeout(() => inp.focus(), 40);
+    }
+    function closeSearch() { document.getElementById('searchModal').classList.add('hidden'); }
+
+    // ==================== 顶栏 ====================
+    function renderTopBar() {
+      const m = getMonthObj(profile.month), am = actualMonthOf(profile);
+      const top = document.getElementById('topBar');
+      if (currentView === 'home') {
+        top.classList.add('hidden');
+        return;
+      }
+      top.classList.remove('hidden');
+      let sub = '';
+      if (currentView === 'feed') {
+        sub = `<div class="seg-bar" style="grid-template-columns:repeat(2,1fr);">${[['plan','奶量与食谱'],['foods','排敏食材表']].map(([k,v]) => `<button class="seg-btn ft-btn ${feedTab === k ? 'active' : ''}" data-ft="${k}">${v}</button>`).join('')}</div>`;
+      } else if (currentView === 'health') {
+        sub = `<div class="seg-bar" style="grid-template-columns:repeat(3,1fr);">${[['red','急症漫画'],['fever','发烧与算药'],['care','常见病药箱']].map(([k,v]) => `<button class="seg-btn ht-btn ${healthTab === k ? 'active' : ''}" data-ht="${k}">${v}</button>`).join('')}</div>`;
+      } else if (currentView === 'grow') {
+        sub = `<div class="seg-bar" style="grid-template-columns:repeat(3,1fr);">${[['track','生长与疫苗'],['psych','心理与测评'],['check','发育自查']].map(([k,v]) => `<button class="seg-btn grt-btn ${growTab === k ? 'active' : ''}" data-grt="${k}">${v}</button>`).join('')}</div>`;
+      }
+      const premTxt = (profile.isPremature && am !== m.id) ? ` · 矫正(实际${am}月)` : '';
+      const nameStr = (profile.name && profile.name !== '宝宝') ? `${esc(profile.name)} · ` : '';
+      top.innerHTML = `<div class="topbar-row">
+        <div class="topbar-title-wrap">
+          <h1>${nameStr}第 ${m.id} 个月</h1>
+          <span class="topbar-sub">${esc(m.stage)}${premTxt} · ${esc(milkLabelOf(profile.milkMode))} · ${esc(prepLabelOf(profile.foodPrep))}</span>
+        </div>
+        <div class="topbar-actions">
+          <button id="openSearchBtn" class="icon-btn" aria-label="搜索">${ico('search', 18)}</button>
+          <button id="openPickerBtn" class="icon-btn" aria-label="设置">${ico('settings', 18)}</button>
+        </div>
+      </div>${sub}`;
+      top.querySelector('#openSearchBtn').onclick = openSearch;
+      top.querySelector('#openPickerBtn').onclick = () => openModal('pick');
+      top.querySelectorAll('.ft-btn').forEach(b => b.onclick = () => { feedTab = b.dataset.ft; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+      top.querySelectorAll('.ht-btn').forEach(b => b.onclick = () => { healthTab = b.dataset.ht; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+      top.querySelectorAll('.grt-btn').forEach(b => b.onclick = () => { growTab = b.dataset.grt; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    }
+
+    // ==================== 1. 今日首页（暖色名片头卡 + 搜索条 + 进度仪表盘 + 8宫格） ====================
+    function renderHome() {
+      const m = getMonthObj(profile.month), am = actualMonthOf(profile);
+      const tStr = todayStr();
+      const dayLogs = (curRec.logs || []).filter(l => l.date === tStr);
+      const milkMl = dayLogs.filter(l => l.type === 'milk' && l.ml).reduce((s, l) => s + Number(l.ml), 0);
+      const feedCnt = dayLogs.filter(l => l.type === 'milk').length;
+      const wetCnt = dayLogs.filter(l => l.type === 'diaper' && l.kind !== 'hard').length;
+      const sleepMin = dayLogs.filter(l => l.type === 'sleep').reduce((s, l) => s + (Number(l.durMin) || 0), 0);
+      const vdDone = (curRec.vdDates || []).includes(tStr);
+
+      const milkTarget = m.id <= 2 ? 600 : m.id <= 5 ? 800 : m.id <= 8 ? 700 : m.id <= 12 ? 600 : m.id <= 24 ? 450 : 350;
+      const milkPct = Math.min(100, Math.round((milkMl / milkTarget) * 100));
+      const sleepPct = Math.min(100, Math.round((sleepMin / (Number(m.sleep || 12) * 60)) * 100));
+
+      const allMilk = (curRec.logs || []).filter(l => l.type === 'milk').sort((a, b) => b.ts - a.ts);
+      const lastBottle = allMilk.find(l => Number(l.ml) > 0);
+      const lastMl = lastBottle ? Number(lastBottle.ml) : 0;
+      const sinceMilk = allMilk.length ? fmtDurMin((Date.now() - allMilk[0].ts) / 60000) : '未记';
+      const allSleep = (curRec.logs || []).filter(l => l.type === 'sleep').sort((a, b) => (b.endTs || b.ts) - (a.endTs || a.ts));
+      const awakeTxt = curRec.activeSleep ? `小睡中` : (allSleep.length ? `已醒 ${fmtDurMin((Date.now() - (allSleep[0].endTs || allSleep[0].ts)) / 60000)}` : `清醒参考 ${m.wake}`);
+
+      const premTxt = (profile.isPremature && am !== m.id) ? ` · 矫正(实际${am}月)` : '';
+      const nameStr = (profile.name && profile.name !== '宝宝') ? `${esc(profile.name)} · ` : '';
+      const targetYear = m.id < 12 ? 1 : m.id < 24 ? 2 : m.id < 36 ? 3 : 0;
+      const cdTxt = targetYear ? `距${targetYear}岁${targetYear * 12 - m.id}月` : '满3岁啦';
+
+      const activeTimers = [
+        curRec.activeFeed ? `<div class="timer-bar"><span>亲喂(${curRec.activeFeed.side==='L'?'左':'右'}) ${fmtDurMin((Date.now()-curRec.activeFeed.startTs)/60000)}</span><button id="homeStopFeed" class="quick-btn pri" style="min-height:30px;padding:0 12px;font-size:12px;">结束</button></div>` : '',
+        curRec.activeSleep ? `<div class="timer-bar"><span>小睡中 ${fmtDurMin((Date.now()-curRec.activeSleep.startTs)/60000)}</span><button id="homeStopSleep" class="quick-btn pri" style="min-height:30px;padding:0 12px;font-size:12px;">醒来</button></div>` : ''
+      ].join('');
+
+      const tools = [
+        ['food_plan', '辅食食谱', 't-1'],
+        ['food_track', '排敏打卡', 't-2'],
+        ['fever', '发烧算药', 't-3'],
+        ['who', '生长曲线', 't-4'],
+        ['vax', '疫苗清单', 't-5'],
+        ['sos', '哭闹急救', 't-6'],
+        ['psych', '心理双书', 't-7'],
+        ['red', '急症漫画', 't-8']
+      ];
+
+      return `
+        <header class="baby-hero">
+          <div class="baby-avatar">${ico('baby', 24)}</div>
+          <div class="baby-hero-info">
+            <div class="baby-hero-title">
+              <h1>${nameStr}第 ${m.id} 个月</h1>
+              <span class="baby-cd-badge">${cdTxt}</span>
+            </div>
+            <span class="baby-hero-sub">${esc(m.stage)}${premTxt} · ${esc(milkLabelOf(profile.milkMode))} · ${esc(prepLabelOf(profile.foodPrep))}</span>
+          </div>
+          <button id="homeSettingsBtn" class="icon-btn" aria-label="设置与档案">${ico('settings', 18)}</button>
+        </header>
+
+        <button id="homeSearchBar" class="search-pill" aria-label="站内搜索">
+          ${ico('search', 16)}
+          <span class="search-pill-txt">搜发烧、${profile.foodPrep==='commercial'?'强化铁米粉':'米油'}、红屁股、五联…</span>
+        </button>
+
+        <section class="card">
+          <div class="hero-kpi">
+            <button class="kpi-tile kpi-milk open-sh" data-sh="milk"><span class="kpi-plus">+</span><span class="k-num">${milkMl > 0 ? milkMl : feedCnt}</span><span class="k-lbl">${milkMl > 0 ? 'ml' : '次喂奶'}</span><span class="kpi-prog"><span class="kpi-prog-fill" style="width:${milkMl > 0 ? Math.max(8, milkPct) : 0}%;background:#fb923c;display:block;"></span></span></button>
+            <button class="kpi-tile kpi-sleep open-sh" data-sh="sleep"><span class="kpi-plus">+</span><span class="k-num">${(sleepMin / 60).toFixed(1)}h</span><span class="k-lbl">睡眠/${m.sleep}h</span><span class="kpi-prog"><span class="kpi-prog-fill" style="width:${sleepMin > 0 ? Math.max(8, sleepPct) : 0}%;background:#3b82f6;display:block;"></span></span></button>
+            <button class="kpi-tile kpi-diaper open-sh" data-sh="diaper"><span class="kpi-plus">+</span><span class="k-num">${wetCnt}片</span><span class="k-lbl">湿尿布</span><span class="kpi-prog"><span class="kpi-prog-fill" style="width:${Math.min(100, wetCnt * 16)}%;background:#06b6d4;display:block;"></span></span></button>
+            <button class="kpi-tile ${vdDone ? 'done' : 'kpi-vd'}" id="homeVdBtn"><span class="k-num" style="font-size:13px;">${vdDone ? '✓ 已补' : '补 VD'}</span><span class="k-lbl">连打 ${calcVdStreak()}天</span></button>
+          </div>
+          ${activeTimers}
+          <div class="status-strip">
+            <span>距上次喂奶 ${sinceMilk} · ${awakeTxt}</span>
+            <button class="text-link open-sh" data-sh="timeline">明细(${dayLogs.length}) ›</button>
+          </div>
+          <div class="home-act-row">
+            ${lastMl > 0 ? `<button id="repeatLastMilkBtn" class="qlog-btn pri" data-ml="${lastMl}">${ico('bolt', 15)} 复刻上一顿 +${lastMl}ml</button>` : `<button class="qlog-btn pri open-sh" data-sh="quick_log">${ico('plus', 15)} 快速记一笔</button>`}
+            <button class="qlog-btn soft-temp open-sh" data-sh="fever_log">${ico('temp', 15)} 记体温</button>
+          </div>
+        </section>
+
+        <section class="card" style="padding:12px 10px;">
+          <div class="tool-grid">${tools.map(([k, lbl, tc]) => `<button class="tool-item" data-tool="${k}"><span class="tool-ico ${tc}">${ico(k, 22)}</span><span class="tool-lbl">${lbl}</span></button>`).join('')}</div>
+        </section>
+
+        <section class="card">
+          <div class="row-between"><h2 class="section-title">本月重点（第 ${m.id} 月）</h2><span class="tag tag-info">${esc(m.psychTag)}</span></div>
+          <div class="metric-grid">
+            <div class="soft-box" style="padding:8px 10px;"><span class="desc" style="font-size:11px;">推荐睡眠</span><strong style="font-size:13px;">${m.sleep}h · 清醒 ${m.wake}</strong></div>
+            <div class="soft-box" style="padding:8px 10px;"><span class="desc" style="font-size:11px;">发育标志</span><strong style="font-size:12.5px;">${m.milestone}</strong></div>
+          </div>
+          <p class="voice-bubble">${m.babyVoice}</p>
+          <div class="chip-list" style="gap:6px;">
+            ${m.issues.map((it, idx) => `<details class="acc"><summary><span class="issue-sum-left"><span class="issue-num">${idx + 1}</span><span>${it.q}</span></span><span class="chev">▾</span></summary><div class="acc-body"><p class="body-text"><strong>原因：</strong>${it.why}</p><p class="body-text"><strong style="color:var(--primary);">做法：</strong>${it.todo}</p></div></details>`).join('')}
+            <details class="acc"><summary><span class="issue-sum-left"><span class="issue-num" style="background:var(--info-soft);color:var(--info);">辨</span><span>常见误区 vs 科学解析</span></span><span class="chev">▾</span></summary><div class="acc-body"><div class="myth-vs-grid"><div class="alert-err" style="padding:8px 10px;"><p class="body-text" style="font-size:12.5px;"><strong style="color:var(--err);">误区：</strong>${m.myth}</p></div><div class="alert-ok" style="padding:8px 10px;"><p class="body-text" style="font-size:12.5px;"><strong style="color:var(--ok);">科学：</strong>${m.science}</p></div><div class="alert-pri" style="padding:8px 10px;"><p class="body-text" style="font-size:12.5px;"><strong style="color:var(--primary);">示范：</strong>${m.action}</p></div></div></div></details>
+          </div>
+        </section>
+      `;
+    }
+
+    // ==================== 2. 喂养（2 子 Tab，合并卡片） ====================
+    function renderFeed() {
+      const m = profile.month, prep = profile.foodPrep, milkMode = profile.milkMode;
+      const milkLabel = milkLabelOf(milkMode), prepLabel = prepLabelOf(prep);
+      const plan = F.getPlanForMonth(m, prep);
+      if (feedTab === 'plan') {
+        const mp = F.getMilkPlan(m, milkMode);
+        const rules = F.FEED_RULES.filter(r => M.inMonth(r, m) && (!r.prep || r.prep === 'all' || r.prep === prep));
+        return `
+          <section class="card">
+            <div class="row-between"><h2 class="section-title">奶量指南</h2><span class="tag tag-info">${esc(milkLabel)} · ${esc(mp.label)}</span></div>
+            <div class="metric-grid">
+              <div class="soft-box"><span class="desc" style="font-size:11px;">每日参考</span><strong style="color:var(--primary);font-size:13px;">${esc(mp.daily)}</strong></div>
+              <div class="soft-box"><span class="desc" style="font-size:11px;">频次 / 顿数</span><strong style="font-size:13px;">${esc(mp.freq)}</strong></div>
+            </div>
+            <p class="body-text" style="font-size:12.5px;"><strong>单顿：</strong>${esc(mp.perFeed)} · <strong>判断：</strong>${esc(mp.check)}</p>
+            ${mp.showWeightCalc ? `<details class="acc"><summary><span>按体重估算奶量（0–6月可选）</span><span class="chev">▾</span></summary><div class="acc-body"><div style="display:flex;align-items:center;gap:8px;"><input id="milkWeightInput" type="number" step="0.1" min="2" max="15" inputmode="decimal" placeholder="kg" class="weight-input" value="${esc(profile.weight || '')}" /><span id="weightCalcRes" class="desc">${calcWeightText(profile.weight)}</span></div></div></details>` : ''}
+            <p class="locked-note">已锁定：${esc(milkLabel)} · ${esc(prepLabel)}（右上角 ⚙️ 可调整）</p>
+          </section>
+
+          <section class="card">
+            <div class="row-between"><h2 class="section-title">${esc(plan.title)}</h2><span class="tag tag-ok">${esc(plan.prepBadge)}</span></div>
+            <div class="soft-box">
+              <p class="body-text" style="font-size:12.5px;"><strong>餐次：</strong>${plan.meals}</p>
+              <p class="body-text" style="font-size:12.5px;"><strong>性状：</strong>${plan.texture}</p>
+              ${plan.portions ? `<p class="body-text" style="font-size:12.5px;"><strong>克重：</strong>${esc(plan.portions)}</p>` : ''}
+            </div>
+            <p class="desc">${plan.tip}</p>
+          </section>
+
+          <section class="card">
+            <div class="seg-bar" style="grid-template-columns:repeat(3,1fr);margin-top:0;">
+              ${[['week','一周食谱'],['day','一日作息'],['rules','喂养红线']].map(([k,v]) => `<button class="seg-btn psub-btn ${planSub === k ? 'active' : ''}" data-ps="${k}">${v}</button>`).join('')}
+            </div>
+            ${planSub === 'week' ? `<div class="meal-table">${plan.week.map(([k,v]) => `<div class="meal-row"><span class="meal-key">${esc(k)}</span><span>${esc(v)}</span></div>`).join('')}</div>`
+            : planSub === 'day' ? `<div class="meal-table">${plan.schedule.map(([k,v]) => `<div class="meal-row"><span class="meal-key">${esc(k)}</span><span>${esc(v)}</span></div>`).join('')}</div>`
+            : `<div class="chip-list">${rules.map(r => `<div class="${r.tag==='err'?'alert-err':r.tag==='warn'?'alert-warn':r.tag==='info'?'alert-info':'alert-ok'}"><p class="sub-title" style="color:${r.tag==='err'?'var(--err)':r.tag==='warn'?'var(--warn)':r.tag==='info'?'var(--info)':'var(--ok)'};">${esc(r.title)}</p><p class="body-text" style="font-size:12.5px;margin-top:3px;">${esc(r.text)}</p></div>`).join('')}</div>`}
+          </section>
+        `;
+      }
+
+      if (m < 6) {
+        return `<section class="card"><h2 class="section-title">排敏食材表（满 6 月龄开启）</h2><div class="alert-info"><p class="body-text">当前第 ${m} 月为纯奶期，暂不加辅食。先在「奶量与食谱」里查看准备信号。</p></div><button id="goPlanBtn" class="primary-btn">回到奶量与食谱</button></section>`;
+      }
+      const avail = [...F.getFoodsForMonth(m, prep), ...(curRec.customFoods || [])];
+      const safeC = avail.filter(f => foodStatus[f.id] === 2).length;
+      const watchC = avail.filter(f => foodStatus[f.id] === 1).length;
+      const badC = avail.filter(f => foodStatus[f.id] === 3).length;
+      const filtered = foodCatFilter === '全部' ? avail : avail.filter(f => f.cat === foodCatFilter);
+      return `
+        <section class="card" style="gap:9px;">
+          <div class="row-between">
+            <div style="display:flex;align-items:center;gap:6px;"><h2 class="section-title">排敏表</h2><span class="tag tag-ok">✓${safeC}/${avail.length} · ⏳${watchC} · !${badC}</span></div>
+            <div style="display:flex;gap:6px;"><button id="openCustomFoodBtn" class="pill-mini" style="border-color:var(--primary);color:var(--primary);">+ 添加</button><button id="resetFoods" class="ghost-btn">清空</button></div>
+          </div>
+          <div class="search-cats">${['全部', ...F.FOOD_CATS].map(c => `<button class="pill-mini food-cat-btn ${foodCatFilter === c ? 'active' : ''}" data-fcat="${c}">${esc(c)}</button>`).join('')}</div>
+          <div class="food-list">
+            ${filtered.map(f => {
+              const meta = (curRec.foodMeta && curRec.foodMeta[f.id]) || { status: 0, startDate: '', note: '' };
+              const st = meta.status || 0;
+              const rowCls = st === 1 ? 'row-watch' : st === 2 ? 'row-ok' : st === 3 ? 'row-bad' : '';
+              const btnCls = st === 1 ? 'st-watch' : st === 2 ? 'st-ok' : st === 3 ? 'st-bad' : '';
+              const label = st === 1 ? '⏳ 观察中' : st === 2 ? '✓ 安全' : st === 3 ? '⚠️ 过敏' : '未试';
+              const tipTxt = prep === 'commercial' ? (f.cTip || f.tip || '') : (f.tip || '');
+              const dayNum = (st === 1 && meta.startDate) ? daysSince(meta.startDate) : 0;
+              const isOpen = expandedFoodId === f.id;
+              const guide = isOpen && F.getFoodGuide ? F.getFoodGuide(f, prep) : null;
+              return `<article class="food-card ${rowCls}">
+                <div class="food-top">
+                  <div class="food-head-info">
+                    <div class="food-name-row">
+                      <span class="food-name">${esc(f.name)}</span>
+                      <span class="food-meta">${f.isCustom?'自定':f.minM+'月+'}${f.allergen?' <span class="allergy-dot">敏</span>':''}</span>
+                      ${dayNum > 0 ? `<span class="day-badge ${dayNum>=3?'ready':''}">${dayNum>=3?`满${dayNum}天✓`:`第${dayNum}/3天`}</span>` : ''}
+                    </div>
+                  </div>
+                  <button class="st-btn ${btnCls}" data-fid="${f.id}">${label}</button>
+                </div>
+                <p class="food-tip">${esc(tipTxt)}${meta.note?` · <strong style="color:var(--primary);">备注:${esc(meta.note)}</strong>`:''}</p>
+                <div class="food-foot">
+                  <button class="food-expand-btn" data-feid="${f.id}">${isOpen?'收起做法 ▲':'查看做法 / 切法 / 备注 ▾'}</button>
+                  <span class="food-meta">${esc(f.cat)}</span>
+                </div>
+                ${isOpen && guide ? `<div class="food-detail-panel">
+                  <div class="soft-box" style="padding:8px 10px;"><p class="sub-title" style="color:var(--primary);font-size:12px;">${prep==='commercial'?'成品冲调/卫生':'自制做法步骤'}</p><ol class="step-list" style="font-size:12px;">${guide.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div>
+                  <div class="soft-box" style="padding:8px 10px;"><p class="sub-title" style="color:var(--ok);font-size:12px;">分月龄防呛切法</p><div style="font-size:12px;">${guide.cuts.map(c=>`<div>• ${esc(c)}</div>`).join('')}</div></div>
+                  <div class="form-grid-2">
+                    <div><label class="field-lbl">开始排敏日期</label><input type="date" class="mini-input food-date-in" data-fid="${f.id}" value="${esc(meta.startDate||'')}" /></div>
+                    <div><label class="field-lbl">过敏/喜好备注</label><input type="text" class="mini-input food-note-in" data-fid="${f.id}" value="${esc(meta.note||'')}" placeholder="如：嘴周微红" maxlength="40" /></div>
+                  </div>
+                  ${f.isCustom?`<button class="ghost-btn del-custom-food" data-fid="${f.id}" style="color:var(--err);align-self:flex-end;">删除自定义食材</button>`:''}
+                </div>` : ''}
+              </article>`;
+            }).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    // ==================== 3. 护病（3 子 Tab，全折叠） ====================
+    function getFeverAdvice(m) {
+      if (m < 3) return { cls:'alert-err', col:'var(--err)', title:'＜3 月龄 ≥38.0℃：立刻去急诊！', body:'勿先自行喂退烧药掩盖病情，路途勿捂厚被。' };
+      if (feverMood === 'bad') return { cls:'alert-err', col:'var(--err)', title:'精神萎靡：尽快就医评估', body: m < 6 ? '3–5 月仅可遵医嘱用单一对乙酰氨基酚（禁布洛芬）。' : '按体重二选一退烧药，并尽快就医面诊。' };
+      if (m < 6) return { cls:'alert-warn', col:'var(--warn)', title:`第 ${m} 月精神尚可：重在舒适度`, body:'不适时按体重用单一对乙酰氨基酚（禁布洛芬），超 24–48h 不退就医。' };
+      return { cls:'alert-ok', col:'var(--ok)', title:`第 ${m} 月精神尚可：居家对症护理`, body:'按体重二选一对乙酰/布洛芬（不常规交替），禁酒精捂汗冰敷。' };
+    }
+
+    function renderHealth() {
+      const m = profile.month, am = actualMonthOf(profile);
+      if (healthTab === 'red') {
+        const flags = M.RED_FLAGS.filter(r => M.inMonth(r, m));
+        const choke = M.SKIN_GI_CARDS.find(c => M.inMonth(c, m) && c.diagramKey);
+        lastRedItems = [];
+        let chokeHtml = '';
+        if (choke) {
+          const ci = lastRedItems.push({ title: choke.title, care: choke.care, avoid: choke.avoid, diagramKey: choke.diagramKey, isChoke: true }) - 1;
+          chokeHtml = `<button class="choke-banner red-card-btn" data-ri="${ci}">
+            <div class="choke-thumb">${renderComicThumb(choke.diagramKey, choke.title)}</div>
+            <div class="choke-body">
+              <span class="choke-title">⚡ 置顶急救 · ${esc(choke.title)}</span>
+              <span class="choke-desc">${esc(choke.care)}</span>
+              <span style="font-size:11px;font-weight:700;color:var(--err);">查看完整图文步骤 ›</span>
+            </div>
+          </button>`;
+        }
+        const gridHtml = `<div class="comic-grid">${flags.map((r, i) => {
+          const ri = lastRedItems.push({ title: r.title, desc: r.desc, diagramKey: r.diagramKey, isChoke: false }) - 1;
+          return `<button class="comic-card red-card-btn" data-ri="${ri}">
+            <div class="comic-thumb">${renderComicThumb(r.diagramKey, r.title)}<span class="comic-num">${i + 1}</span></div>
+            <span class="comic-card-title">${esc(r.title)}</span>
+            <span class="comic-card-foot">看漫画与处理 ›</span>
+          </button>`;
+        }).join('')}</div>`;
+        return `<div class="alert-warn" style="padding:8px 12px;font-size:12px;"><strong style="color:var(--warn);">免责声明：</strong>科普不能替代面诊；直觉不对劲立刻就医或打 120。点击任意卡片看大图与步骤。</div>${chokeHtml}${gridHtml}`;
+      }
+      if (healthTab === 'fever') {
+        const adv = getFeverAdvice(am), lw = latestWeight();
+        const dose = G.calcFeverDose ? G.calcFeverDose(lw, am, selFeverMed) : null;
+        const flogs = (curRec.feverLogs || []).slice().sort((a, b) => b.ts - a.ts);
+        const lastMed = flogs.find(x => x.medKey);
+        let intervalHtml = '';
+        if (lastMed) {
+          const mi = (G.FEVER_MEDS || []).find(x => x.key === lastMed.medKey);
+          const hrs = (Date.now() - lastMed.ts) / 3600000, minH = mi ? mi.intervalH : 4, ok = hrs >= minH;
+          intervalHtml = `<div class="${ok?'alert-ok':'alert-err'}" style="padding:8px 10px;font-size:12px;"><strong>距上次喂药 ${fmtDurMin(hrs*60)}</strong>（${esc(lastMed.medName)} ${esc(lastMed.ml)}ml）· ${ok?`已满 ${minH}h 间隔`:`未满 ${minH}h 勿重复！`}</div>`;
+        }
+        const pts = flogs.slice(0, 12).reverse();
+        const fevSvg = pts.length >= 2 ? (() => {
+          const W=340,H=120,pL=32,pR=12,pT=12,pB=20,minT=36.2,maxT=Math.max(40,Math.ceil(Math.max(...pts.map(x=>Number(x.temp)))*2)/2);
+          const sx=i=>pL+(i/(pts.length-1))*(W-pL-pR), sy=t=>pT+(H-pT-pB)-((t-minT)/(maxT-minT))*(H-pT-pB), y385=sy(38.5);
+          return `<div class="svg-wrap"><svg viewBox="0 0 ${W} ${H}"><line x1="${pL}" y1="${y385.toFixed(1)}" x2="${W-pR}" y2="${y385.toFixed(1)}" stroke="var(--err)" stroke-dasharray="4 3" opacity="0.7"/><text x="${pL-4}" y="${(y385+3).toFixed(1)}" text-anchor="end" fill="var(--err)" font-size="9">38.5</text><polyline points="${pts.map((x,i)=>`${sx(i).toFixed(1)},${sy(Number(x.temp)).toFixed(1)}`).join(' ')}" fill="none" stroke="var(--primary)" stroke-width="2.2"/>${pts.map((x,i)=>`<circle cx="${sx(i).toFixed(1)}" cy="${sy(Number(x.temp)).toFixed(1)}" r="${x.medKey?4.6:3.2}" fill="${x.medKey?'var(--err)':'var(--primary)'}"/>`).join('')}<text x="${pL}" y="${H-5}" fill="var(--muted)" font-size="8.5">${fmtDateTime(pts[0].ts)}</text><text x="${W-pR}" y="${H-5}" text-anchor="end" fill="var(--muted)" font-size="8.5">${fmtDateTime(pts[pts.length-1].ts)}</text></svg></div>`;
+        })() : '';
+        return `
+          <section class="card">
+            <div class="row-between"><h2 class="section-title">发热状态（实际 ${am} 月）</h2><span class="tag">${am<3?'＜3月':am<6?'3–5月':am<12?'6–11月':'1–3岁'}</span></div>
+            <div class="seg-bar" style="grid-template-columns:1fr 1fr;margin-top:0;">
+              <button class="seg-btn fever-mood ${feverMood==='ok'?'active':''}" data-fm="ok">精神/吃喝尚可</button>
+              <button class="seg-btn fever-mood ${feverMood==='bad'?'active':''}" data-fm="bad">萎靡/拒奶/不适</button>
+            </div>
+            <div class="${adv.cls}"><p class="sub-title" style="color:${adv.col};">${adv.title}</p><p class="body-text" style="font-size:12.5px;margin-top:3px;">${adv.body}</p></div>
+          </section>
+          <section class="card">
+            <div class="row-between"><h3 class="section-title">退烧药体重换算</h3><span class="tag tag-warn">核对瓶身浓度</span></div>
+            <div class="form-grid-2">
+              <input id="fevWeightIn" type="number" step="0.1" min="2" max="40" inputmode="decimal" class="mini-input" value="${esc(lw)}" placeholder="体重 kg" />
+              <select id="fevMedSel" class="mini-select">${(G.FEVER_MEDS||[]).map(x=>`<option value="${x.key}" ${selFeverMed===x.key?'selected':''}>${esc(x.name)}</option>`).join('')}</select>
+            </div>
+            <div id="fevDoseBox">${!dose?'':dose.blocked?`<div class="alert-err"><p class="body-text" style="color:var(--err);font-weight:700;font-size:12.5px;">${esc(dose.reason)}</p></div>`:dose.needWeight?`<p class="desc">请输入体重 (kg) 自动换算。</p>`:`<div class="alert-ok"><p class="sub-title" style="color:var(--ok);">参考单次：${dose.mlLo}–${dose.mlHi} ml（${dose.mgLo}–${dose.mgHi} mg）</p><p class="desc" style="font-size:11.5px;margin-top:2px;">${esc(dose.med.spec)} · ${esc(dose.med.intervalTxt)}</p></div>`}</div>
+          </section>
+          <section class="card">
+            <div class="row-between"><h3 class="section-title">体温与用药时间轴</h3><button class="pill-mini open-sh" data-sh="fever_log" style="border-color:var(--primary);color:var(--primary);">+ 记体温</button></div>
+            ${intervalHtml}${fevSvg}
+            ${flogs.length ? `<div class="chip-list">${flogs.slice(0,8).map(x=>`<div class="log-row"><div class="log-left"><strong>${x.temp}℃ · 精神${esc(x.mood)}${x.medName?` · 💊${esc(x.medName)}${esc(x.ml)}ml`:''}</strong><span class="log-time">${fmtDateTime(x.ts)} · ${esc(x.site)}</span></div><button class="del-x del-fev-btn" data-fid="${x.id}">×</button></div>`).join('')}</div>` : `<div class="empty-state"><div class="empty-ico">${ico('empty_temp', 20)}</div><p class="desc">暂无体温记录，发热时记下可生成曲线给医生看。</p><button class="pill-mini open-sh" data-sh="fever_log" style="border-color:var(--primary);color:var(--primary);">＋ 记第一次体温</button></div>`}
+          </section>
+        `;
+      }
+      // care: 常见病与药箱（全部默认折叠）
+      const breath = M.FEVER_COLD_CARDS.filter(c => M.inMonth(c, m));
+      const skin = M.SKIN_GI_CARDS.filter(c => M.inMonth(c, m));
+      const kit = M.MEDICINE_KIT.filter(x => M.inMonth(x, m));
+      const bans = M.MED_BANS.filter(x => M.inMonth(x, m));
+      return `<section class="card">
+        <div class="seg-bar" style="grid-template-columns:repeat(3,1fr);margin-top:0;">
+          ${[['breath',`呼吸发热(${breath.length})`],['skin',`皮肤肠胃(${skin.length})`],['med','药箱禁区']].map(([k,v]) => `<button class="seg-btn csub-btn ${careSub===k?'active':''}" data-cs="${k}">${v}</button>`).join('')}
+        </div>
+        ${careSub === 'med' ? `<div class="chip-list">${kit.map(x=>`<div class="soft-box"><p class="sub-title" style="color:var(--primary);">${esc(x.name)}</p><p class="desc">${esc(x.note)}</p></div>`).join('')}<div class="alert-err"><p class="sub-title" style="color:var(--err);margin-bottom:4px;">本月用药红牌禁区</p>${bans.map((b,i)=>`<p class="body-text" style="font-size:12.5px;">${i+1}. ${esc(b.text)}</p>`).join('')}</div></div>`
+        : `<div class="chip-list">${(careSub==='breath'?breath:skin).map((c,i)=>`<details class="acc"><summary><span>${i+1}. ${esc(c.title)}</span><span class="chev">▾</span></summary><div class="acc-body">${renderComic(c.diagramKey,c.title)}<p class="body-text"><strong>症状：</strong>${esc(c.sym)}</p><p class="body-text"><strong style="color:var(--ok);">护理：</strong>${esc(c.care)}</p><p class="body-text"><strong style="color:var(--warn);">就医：</strong>${esc(c.doc)}</p><p class="body-text"><strong style="color:var(--err);">避坑：</strong>${esc(c.avoid)}</p></div></details>`).join('')}</div>`}
+      </section>`;
+    }
+
+    // ==================== 4. 成长（生长与疫苗 | 心理与测评 | 发育自查） ====================
+    function renderTemperament() {
+      const totalQ = M.TEMP_QUIZ.length;
+      if (tempState.mode === 'intro') return `<section class="card"><h2 class="section-title">婴儿/幼儿气质测评</h2><p class="desc">基于托马斯 & 切斯气质理论 5 大维度，10 题约 1 分钟完成，生成第 ${profile.month} 月专属养育处方。</p><button id="startTempBtn" class="primary-btn">开始测评 →</button></section>`;
+      if (tempState.mode === 'quiz') {
+        const idx = tempState.step, q = M.TEMP_QUIZ[idx], ch = tempState.answers[idx], pct = Math.round((idx + 1) / totalQ * 100);
+        return `<section class="card"><div class="row-between"><span class="tag mono">${idx+1}/${totalQ}</span><span class="desc">${pct}%</span></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:var(--primary);"></div></div><h3 class="section-title">${q.q}</h3><div class="chip-list">${q.opts.map(o=>`<button class="opt-btn ${ch===o.score?'selected':''}" data-score="${o.score}">${o.label}</button>`).join('')}</div><div class="btn-row"><button id="prevTempBtn" class="secondary-btn" ${idx===0?'disabled':''}>上一题</button><button id="nextTempBtn" class="primary-btn" ${ch==null?'disabled':''}>${idx===totalQ-1?'看报告':'下一题'}</button></div></section>`;
+      }
+      const r = tempState.result || M.classifyTemp(tempState.answers), prof = M.TEMP_PROFILES[r.type], sKey = M.stageKey(profile.month);
+      return `<section class="card"><div class="row-between"><h2 class="section-title">气质报告</h2><span class="tag mono">${r.total}/30</span></div><div class="${prof.bg}"><p class="sub-title" style="color:${prof.color};">${prof.badge}</p><p class="body-text" style="font-size:12.5px;margin-top:4px;">${prof.summary}</p></div>${M.TEMP_DIMS.map(d=>`<div class="dim-row"><div class="row-between" style="font-size:12px;"><strong>${d.name}</strong><span class="mono desc">${r.pcts[d.key]}%</span></div><div class="bar-track"><div class="bar-fill" style="width:${Math.max(8,r.pcts[d.key])}%;background:var(--chart-2);"></div></div><div class="dim-labels"><span>${d.low}</span><span>${d.high}</span></div></div>`).join('')}<div class="alert-ok"><p class="body-text" style="font-size:12.5px;">${prof.tips[sKey]}</p></div><button id="retakeTempBtn" class="secondary-btn">重新测评</button></section>`;
+    }
+
+    function renderGrow() {
+      const m = profile.month, am = actualMonthOf(profile);
+      if (growTab === 'track') {
+        const g = profile.gender === 'girl' ? 'girl' : 'boy';
+        const records = (curRec.growth || []).slice().sort((a, b) => Number(b.month) - Number(a.month));
+        const latestRec = records.find(r => r[whoMetric] != null && r[whoMetric] !== '');
+        const pctEst = (latestRec && G.estimatePercentile) ? G.estimatePercentile(g, whoMetric, latestRec.month, latestRec[whoMetric]) : null;
+        const doneSet = new Set(curRec.vaccines || []), allVax = G.VACCINES || [];
+        const filteredVax = allVax.filter(v => vaxFilter === 'all' ? true : vaxFilter === 'free' ? v.free : !v.free);
+        const dueNow = allVax.filter(v => !doneSet.has(v.id) && v.month <= am && v.month >= Math.max(0, am - 1));
+        return `<section class="card">
+          <div class="seg-bar" style="grid-template-columns:1fr 1fr;margin-top:0;">
+            <button class="seg-btn tsub-btn ${trackSub==='who'?'active':''}" data-ts="who">WHO 生长曲线</button>
+            <button class="seg-btn tsub-btn ${trackSub==='vax'?'active':''}" data-ts="vax">疫苗清单(${allVax.filter(v=>doneSet.has(v.id)).length}/${allVax.length})</button>
+          </div>
+          ${trackSub === 'who' ? `
+            <div class="row-between">
+              <div class="wrap-row">${[['weight','体重'],['height','身长'],['head','头围']].map(([k,v])=>`<button class="pill-mini who-m-btn ${whoMetric===k?'active':''}" data-wm="${k}">${v}</button>`).join('')}</div>
+              <button class="pill-mini open-sh" data-sh="growth_add" style="border-color:var(--primary);color:var(--primary);">+ 记体检</button>
+            </div>
+            <div class="svg-wrap">${G.renderWhoSvg ? G.renderWhoSvg(g, whoMetric, curRec.growth || [], m) : ''}</div>
+            ${pctEst ? `<div class="${pctEst.tagCls}"><p class="sub-title" style="color:${pctEst.col};">最新 ${latestRec.month} 月：${latestRec[whoMetric]} · 约 ${pctEst.band}</p><p class="desc" style="margin-top:2px;">${esc(pctEst.note)}</p></div>` : `<div class="empty-state"><div class="empty-ico">${ico('empty_chart', 20)}</div><p class="desc">还没录入体检数据，描点后自动对比 WHO 百分位曲线。</p><button class="pill-mini open-sh" data-sh="growth_add" style="border-color:var(--primary);color:var(--primary);">＋ 录入第一次体检</button></div>`}
+            ${records.length ? `<div class="chip-list">${records.map(r=>`<div class="log-row"><div class="log-left"><strong>${r.month}月：${r.weight?r.weight+'kg ':''}${r.height?r.height+'cm ':''}${r.head?'头'+r.head+'cm':''}</strong><span class="log-time">${esc(r.date||'')}</span></div><button class="del-x del-growth-btn" data-gid="${r.id}">×</button></div>`).join('')}</div>` : ''}
+          ` : `
+            ${dueNow.length ? `<div class="alert-warn" style="padding:8px 10px;font-size:12px;"><strong style="color:var(--warn);">近期关注(按实际${am}月)：</strong>${dueNow.map(v=>v.name).join('；')}</div>` : `<div class="alert-ok" style="padding:8px 10px;font-size:12px;color:var(--ok);">当前月龄疫苗已全部勾选！</div>`}
+            <div class="wrap-row">${[['all','全部'],['free','免费'],['paid','自费']].map(([k,v])=>`<button class="pill-mini vax-f-btn ${vaxFilter===k?'active':''}" data-vf="${k}">${v}</button>`).join('')}</div>
+            <div class="chip-list">${filteredVax.map(v=>{const on=doneSet.has(v.id);return `<label class="vax-row ${on?'checked':''}"><input type="checkbox" class="vax-cb" data-vid="${v.id}" ${on?'checked':''}/><div style="flex:1;min-width:0;"><div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;"><strong style="font-size:12.5px;">${esc(v.ageLabel)} · ${esc(v.name)}</strong><span class="${v.free?'free-tag':'paid-tag'}">${v.free?'免费':'自费'}</span></div><p class="desc" style="font-size:11.5px;">${esc(v.note)}</p></div></label>`;}).join('')}</div>
+            <details class="acc"><summary><span>接种前后护理贴士</span><span class="chev">▾</span></summary><div class="acc-body"><ol class="step-list">${(G.VACCINE_CARE_TIPS||[]).map(t=>`<li>${esc(t)}</li>`).join('')}</ol></div></details>
+          `}
+        </section>`;
+      }
+
+      if (growTab === 'psych') {
+        const lessons = showAllPsych ? M.PSYCH_LESSONS : M.PSYCH_LESSONS.filter(x => M.inMonth(x, m));
+        const exps = showAllPsych ? M.EXPERIMENTS : M.EXPERIMENTS.filter(x => M.inMonth(x, m));
+        const cuiCards = showAllPsych ? M.BOOKS_DATA.cui.cards : M.BOOKS_DATA.cui.cards.filter(x => M.inMonth(x, m));
+        const whiteStages = showAllPsych ? M.BOOKS_DATA.white.stages : M.BOOKS_DATA.white.stages.filter(x => M.inMonth(x, m));
+        const attachItems = M.ATTACH_QUIZ.filter(q => M.inMonth(q, m));
+        const aIds = new Set(attachItems.map(i => i.id)), aDone = [...attachSet].filter(id => aIds.has(id)).length;
+        return `<div class="seg-bar" style="grid-template-columns:repeat(3,1fr);margin-top:0;">${[['focus','心理与双书'],['temp','气质测评'],['attach','依恋自测']].map(([k,v])=>`<button class="seg-btn psub2-btn ${psychSub===k?'active':''}" data-ps2="${k}">${v}</button>`).join('')}</div>
+          ${psychSub === 'temp' ? renderTemperament() : psychSub === 'attach' ? `<section class="card"><div class="row-between"><h2 class="section-title">依恋回应自测</h2><span class="tag mono">${aDone}/${attachItems.length}</span></div><div class="bar-track"><div class="bar-fill" style="width:${attachItems.length?Math.round(aDone/attachItems.length*100):0}%;background:var(--ok);"></div></div><div class="chip-list">${attachItems.map(q=>{const on=attachSet.has(q.id);return `<label class="check-row ${on?'checked':''}"><input type="checkbox" class="quiz-cb" data-qid="${q.id}" ${on?'checked':''}/><span>${q.text}</span></label>`;}).join('')}</div><button id="clearAttach" class="ghost-btn" style="align-self:flex-end;">重置</button></section>` : `
+          <section class="card" style="gap:7px;"><h3 class="section-title">📘 《崔玉涛育儿百科》本月精选</h3>${cuiCards.map(c=>`<details class="acc"><summary><span>${c.title}</span><span class="chev">▾</span></summary><div class="acc-body"><p class="body-text">${c.body}</p>${c.distinguish?`<div class="dist-grid">${c.distinguish.map(([k,v])=>`<div class="dist-box"><strong style="color:var(--primary);">${esc(k)}：</strong>${esc(v)}</div>`).join('')}</div>`:''}${c.steps?`<ol class="step-list">${c.steps.map(st=>`<li>${esc(st)}</li>`).join('')}</ol>`:''}</div></details>`).join('')}</section>
+          <section class="card" style="gap:7px;"><h3 class="section-title">📗 《从出生到三岁》本月阶段</h3>${whiteStages.map(s=>`<details class="acc"><summary><span style="color:var(--info);">${s.tag}</span><span class="chev">▾</span></summary><div class="acc-body"><p class="body-text">${s.desc}</p>${s.steps?`<ol class="step-list">${s.steps.map(st=>`<li>${esc(st)}</li>`).join('')}</ol>`:''}</div></details>`).join('')}</section>
+          <section class="card" style="gap:7px;"><h3 class="section-title">🧠 心理规律与经典实验</h3>${lessons.map(l=>`<details class="acc"><summary><span>${l.title}</span><span class="chev">▾</span></summary><div class="acc-body"><p class="body-text"><strong>${l.summary}</strong></p><p class="body-text">${l.detail}</p></div></details>`).join('')}${exps.map(e=>`<details class="acc"><summary><span>实验：${e.title}</span><span class="chev">▾</span></summary><div class="acc-body"><p class="body-text"><strong>发现：</strong>${e.finding}</p><p class="body-text"><strong style="color:var(--ok);">启示：</strong>${e.lesson}</p></div></details>`).join('')}</section>
+          <button id="toggleAllPsychBtn" class="ghost-btn" style="align-self:center;padding:6px 14px;">${showAllPsych?`收起，仅看第 ${m} 月`:'展开 0–3 岁全部阶段'}</button>`}`;
+      }
+
+      // check: 发育里程碑
+      const autoKey = M.checkpointForMonth(m), activeKey = manualCheckKey || autoKey;
+      const cp = M.CHECKPOINTS[activeKey], set = getCheckedSet(activeKey), n = set.size, total = cp.items.length;
+      return `<section class="card">
+        <div class="row-between"><div><h2 class="section-title">${cp.label}龄发育里程碑</h2><span class="desc">${activeKey===autoKey?`按第 ${m} 月自动匹配`:'手动查看节点'}</span></div><span class="tag mono">${n}/${total}</span></div>
+        ${cp.note ? `<div class="alert-info"><p class="body-text" style="font-size:12.5px;">${esc(cp.note)}</p></div>` : ''}
+        <div class="bar-track"><div class="bar-fill" style="width:${Math.round(n/total*100)}%;background:var(--ok);"></div></div>
+        <div class="chip-list">${cp.items.map(it=>{const on=set.has(it.id);return `<label class="check-row ${on?'checked':''}"><input type="checkbox" class="ms-cb" data-ckey="${activeKey}" data-mid="${it.id}" ${on?'checked':''}/><span>${esc(it.text)}</span></label>`;}).join('')}</div>
+        <div class="alert-err" style="padding:8px 10px;font-size:12px;"><strong style="color:var(--err);">红线：</strong>已学会技能若突然倒退丢失，请尽快评估。</div>
+        <button id="clearMs" class="ghost-btn" style="align-self:flex-end;">清空勾选</button>
+      </section>
+      <details class="acc"><summary><span>查看其他月龄儿保节点</span><span class="chev">▾</span></summary><div class="acc-body"><div class="wrap-row">${CP_KEYS.map(k=>`<button class="pill-mini cm-btn ${activeKey===k?'active':''}" data-cm="${k}">${M.CHECKPOINTS[k].label}</button>`).join('')}</div></div></details>`;
+    }
+
+    // ==================== 总渲染与事件绑定 ====================
+    function render() {
+      const shell = document.getElementById('shell'), topBar = document.getElementById('topBar'), bottomNav = document.getElementById('bottomNav'), main = document.getElementById('appMain');
+      if (!profile || !profile.month) {
+        shell.classList.add('no-nav'); topBar.classList.add('hidden'); bottomNav.classList.add('hidden');
+        main.innerHTML = renderSetupContent(false); bindSetupHandlers(main, false); return;
+      }
+      shell.classList.remove('no-nav'); topBar.classList.remove('hidden'); bottomNav.classList.remove('hidden');
+      bottomNav.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === currentView));
+      renderTopBar();
+      main.innerHTML = currentView === 'home' ? renderHome() : currentView === 'feed' ? renderFeed() : currentView === 'health' ? renderHealth() : renderGrow();
+
+      // 通用抽屉触发 & 8宫格导航
+      main.querySelectorAll('.open-sh').forEach(b => b.onclick = () => openSheet(b.dataset.sh));
+      main.querySelectorAll('.tool-item').forEach(b => b.onclick = () => {
+        const k = b.dataset.tool;
+        if (k === 'food_plan') { currentView = 'feed'; feedTab = 'plan'; }
+        else if (k === 'food_track') { currentView = 'feed'; feedTab = 'foods'; }
+        else if (k === 'fever') { currentView = 'health'; healthTab = 'fever'; }
+        else if (k === 'who') { currentView = 'grow'; growTab = 'track'; trackSub = 'who'; }
+        else if (k === 'vax') { currentView = 'grow'; growTab = 'track'; trackSub = 'vax'; }
+        else if (k === 'sos') { openSheet('sos'); return; }
+        else if (k === 'psych') { currentView = 'grow'; growTab = 'psych'; psychSub = 'focus'; }
+        else if (k === 'red') { currentView = 'health'; healthTab = 'red'; }
+        render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      // 今日页名片头卡、搜索条、复刻上一顿、快捷 VD 与结束计时
+      const hsb = document.getElementById('homeSearchBar'); if (hsb) hsb.onclick = openSearch;
+      const hst = document.getElementById('homeSettingsBtn'); if (hst) hst.onclick = () => openModal('pick');
+      const rlm = document.getElementById('repeatLastMilkBtn');
+      if (rlm) rlm.onclick = () => { const ml = Number(rlm.dataset.ml); if (ml > 0) { addLogEntry({ type: 'milk', ml }); render(); showToast(`已复刻记录 +${ml} ml ✓`); } };
+      main.querySelectorAll('.red-card-btn').forEach(b => b.onclick = () => { const it = lastRedItems[Number(b.dataset.ri)]; if (it) openSheet('red_detail', it); });
+      const hv = document.getElementById('homeVdBtn');
+      if (hv) hv.onclick = () => { const t = todayStr(), s = new Set(curRec.vdDates || []); if (s.has(t)) s.delete(t); else s.add(t); curRec.vdDates = [...s]; saveAll(); render(); showToast(s.has(t) ? '已打卡补充 VD ✓' : '已取消 VD 打卡'); };
+      const hsf = document.getElementById('homeStopFeed');
+      if (hsf) hsf.onclick = () => { const af = curRec.activeFeed; if (!af) return; const d = Math.max(1, Math.round((Date.now()-af.startTs)/60000)); curRec.activeFeed = null; addLogEntry({ ts:af.startTs, type:'milk', side:af.side, durMin:d }); render(); showToast(`已记亲喂 ${d} 分钟`); };
+      const hss = document.getElementById('homeStopSleep');
+      if (hss) hss.onclick = () => { const sl = curRec.activeSleep; if (!sl) return; const d = Math.max(5, Math.round((Date.now()-sl.startTs)/60000)); curRec.activeSleep = null; addLogEntry({ ts:sl.startTs, endTs:Date.now(), type:'sleep', durMin:d }); render(); showToast(`已记睡眠 ${fmtDurMin(d)}`); };
+
+      // 喂养页
+      main.querySelectorAll('.psub-btn').forEach(b => b.onclick = () => { planSub = b.dataset.ps; render(); });
+      const gpb = document.getElementById('goPlanBtn'); if (gpb) gpb.onclick = () => { feedTab = 'plan'; render(); };
+      const mwi = document.getElementById('milkWeightInput');
+      if (mwi) mwi.oninput = () => { profile.weight = mwi.value; saveProfile(); const r = document.getElementById('weightCalcRes'); if (r) r.innerHTML = calcWeightText(profile.weight); };
+      const ocf = document.getElementById('openCustomFoodBtn'); if (ocf) ocf.onclick = () => openSheet('custom_food');
+      main.querySelectorAll('.food-cat-btn').forEach(b => b.onclick = () => { foodCatFilter = b.dataset.fcat; render(); });
+      main.querySelectorAll('.food-expand-btn').forEach(b => b.onclick = () => { expandedFoodId = expandedFoodId === b.dataset.feid ? null : b.dataset.feid; render(); });
+      main.querySelectorAll('.food-date-in').forEach(inp => inp.onchange = () => { const fid = inp.dataset.fid; if (!curRec.foodMeta) curRec.foodMeta = {}; curRec.foodMeta[fid] = { ...(curRec.foodMeta[fid]||{status:0,note:''}), startDate: inp.value }; saveAll(); render(); });
+      main.querySelectorAll('.food-note-in').forEach(inp => inp.oninput = () => { const fid = inp.dataset.fid; if (!curRec.foodMeta) curRec.foodMeta = {}; curRec.foodMeta[fid] = { ...(curRec.foodMeta[fid]||{status:0,startDate:''}), note: inp.value }; saveAll(); });
+      main.querySelectorAll('.del-custom-food').forEach(b => b.onclick = () => { const fid = b.dataset.fid; curRec.customFoods = (curRec.customFoods||[]).filter(x=>x.id!==fid); if (curRec.foodMeta) delete curRec.foodMeta[fid]; delete foodStatus[fid]; expandedFoodId = null; saveAll(); render(); });
+      main.querySelectorAll('.st-btn').forEach(b => b.onclick = () => { setFoodStatus(b.dataset.fid, ((foodStatus[b.dataset.fid]||0)+1)%4); render(); });
+      const rf = document.getElementById('resetFoods'); if (rf) rf.onclick = () => { curRec.foodMeta = {}; foodStatus = {}; saveAll(); render(); };
+
+      // 护病页
+      main.querySelectorAll('.fever-mood').forEach(b => b.onclick = () => { feverMood = b.dataset.fm; render(); });
+      const fwi = document.getElementById('fevWeightIn');
+      if (fwi) fwi.oninput = () => {
+        profile.weight = fwi.value; saveAll();
+        const box = document.getElementById('fevDoseBox');
+        if (box && G.calcFeverDose) {
+          const d = G.calcFeverDose(fwi.value, actualMonthOf(profile), selFeverMed);
+          box.innerHTML = d.blocked ? `<div class="alert-err"><p class="body-text" style="color:var(--err);font-weight:700;font-size:12.5px;">${esc(d.reason)}</p></div>` : d.needWeight ? `<p class="desc">请输入体重 (kg) 自动换算。</p>` : `<div class="alert-ok"><p class="sub-title" style="color:var(--ok);">参考单次：${d.mlLo}–${d.mlHi} ml（${d.mgLo}–${d.mgHi} mg）</p><p class="desc" style="font-size:11.5px;margin-top:2px;">${esc(d.med.spec)} · ${esc(d.med.intervalTxt)}</p></div>`;
+        }
+      };
+      const fms = document.getElementById('fevMedSel'); if (fms) fms.onchange = () => { selFeverMed = fms.value; render(); };
+      main.querySelectorAll('.del-fev-btn').forEach(b => b.onclick = () => { curRec.feverLogs = (curRec.feverLogs||[]).filter(x=>x.id!==b.dataset.fid); saveAll(); render(); });
+      main.querySelectorAll('.csub-btn').forEach(b => b.onclick = () => { careSub = b.dataset.cs; render(); });
+      main.querySelectorAll('.comic-img').forEach(img => img.onclick = () => openLightbox(img.dataset.zoom, img.dataset.alt));
+
+      // 成长页
+      main.querySelectorAll('.tsub-btn').forEach(b => b.onclick = () => { trackSub = b.dataset.ts; render(); });
+      main.querySelectorAll('.who-m-btn').forEach(b => b.onclick = () => { whoMetric = b.dataset.wm; render(); });
+      main.querySelectorAll('.del-growth-btn').forEach(b => b.onclick = () => { curRec.growth = (curRec.growth||[]).filter(x=>x.id!==b.dataset.gid); saveAll(); render(); });
+      main.querySelectorAll('.vax-f-btn').forEach(b => b.onclick = () => { vaxFilter = b.dataset.vf; render(); });
+      main.querySelectorAll('.vax-cb').forEach(cb => cb.onchange = () => { const s = new Set(curRec.vaccines||[]); if (cb.checked) s.add(cb.dataset.vid); else s.delete(cb.dataset.vid); curRec.vaccines = [...s]; saveAll(); render(); });
+      main.querySelectorAll('.psub2-btn').forEach(b => b.onclick = () => { psychSub = b.dataset.ps2; render(); });
+      const st = document.getElementById('startTempBtn'); if (st) st.onclick = () => { tempState.mode = 'quiz'; tempState.step = 0; render(); };
+      main.querySelectorAll('.opt-btn').forEach(b => b.onclick = () => { tempState.answers[tempState.step] = Number(b.dataset.score); if (tempState.step < M.TEMP_QUIZ.length - 1) setTimeout(() => { tempState.step++; render(); }, 130); else render(); });
+      const ptb = document.getElementById('prevTempBtn'); if (ptb) ptb.onclick = () => { if (tempState.step > 0) { tempState.step--; render(); } };
+      const ntb = document.getElementById('nextTempBtn'); if (ntb) ntb.onclick = () => { if (tempState.answers[tempState.step] == null) return; if (tempState.step < M.TEMP_QUIZ.length - 1) { tempState.step++; render(); } else { tempState.result = M.classifyTemp(tempState.answers); tempState.mode = 'result'; saveTemp(); render(); } };
+      const rtb = document.getElementById('retakeTempBtn'); if (rtb) rtb.onclick = () => { tempState = { answers: [], result: null, step: 0, mode: 'quiz' }; saveTemp(); render(); };
+      main.querySelectorAll('.quiz-cb').forEach(cb => cb.onchange = () => { if (cb.checked) attachSet.add(cb.dataset.qid); else attachSet.delete(cb.dataset.qid); saveAttach(); render(); });
+      const ca = document.getElementById('clearAttach'); if (ca) ca.onclick = () => { attachSet.clear(); saveAttach(); render(); };
+      const tap = document.getElementById('toggleAllPsychBtn'); if (tap) tap.onclick = () => { showAllPsych = !showAllPsych; render(); };
+      main.querySelectorAll('.ms-cb').forEach(cb => cb.onchange = () => { const k = cb.dataset.ckey, s = getCheckedSet(k); if (cb.checked) s.add(cb.dataset.mid); else s.delete(cb.dataset.mid); checkedMap[k] = [...s]; saveCheck(); render(); });
+      const cmBtn = document.getElementById('clearMs'); if (cmBtn) cmBtn.onclick = () => { checkedMap[manualCheckKey || M.checkpointForMonth(profile.month)] = []; saveCheck(); render(); };
+      main.querySelectorAll('.cm-btn').forEach(b => b.onclick = () => { manualCheckKey = b.dataset.cm === M.checkpointForMonth(profile.month) ? null : b.dataset.cm; render(); });
+    }
+
+    document.getElementById('lightboxClose').onclick = closeLightbox;
+    document.getElementById('imgLightbox').onclick = e => { if (e.target.id === 'imgLightbox') closeLightbox(); };
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeSearch(); closeLightbox(); closeSheet(); closeModal(); } });
+    document.querySelectorAll('.nav-btn').forEach(b => b.onclick = () => { currentView = b.dataset.view; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); }); }
+    render();
+  </script>
+</body>
+</html>
