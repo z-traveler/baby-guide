@@ -684,7 +684,7 @@
       .diary-tabs strong { font-size:12px; }
     }
   </style>
-  <link rel="stylesheet" href="./daily.css?v=17">
+  <link rel="stylesheet" href="./daily.css?v=18">
 </head>
 <body>
   <div id="shell" class="app-shell">
@@ -719,7 +719,7 @@
   <script src="./data-feeding.js?v=6"></script>
   <script src="./data-diagrams.js"></script>
   <script src="./data-growth.js?v=9"></script>
-  <script src="./daily.js?v=17"></script>
+  <script src="./daily.js?v=18"></script>
   <script>
     const MONTHS = window.APP_MONTHS || [];
     const M = window.APP_MODULES || {};
@@ -893,6 +893,7 @@
     let pickerGroup = (profile && groupOf(profile.month)) || (draft.month && groupOf(draft.month)) || 'y1';
     let currentView = 'home'; // home | feed | health | grow
     let feedTab = 'plan'; // plan | milk | foods | day | rules
+    let calculatorOpen=false;
     let healthTab = 'red'; // red | fever | care
     let careSub = 'breath'; // breath | skin | med
     let growTab = 'month'; // month | who | vax | check | psych
@@ -1027,6 +1028,7 @@
     function solidFields(date,recent) {
       const mine=curRec.mealPlans[date];
       const courses=(mine||mealForDate(date).suggestion).split('\n').map(splitLine);
+      const preferred=courses.length&&courses.every((c,i)=>plannedAmount(curRec.mealWeights?.[date]?.[i],c.items).unit==='ml')?'ml':'g';
       const planned=new Set(),flagged=flaggedFoods();
       function option(food,compact=false) {
         return `<button type="button" data-food="${esc(food)}" aria-pressed="false">${compact?'':dishIcon(food)}<span>${esc(food)}${flagged.has(foodKey(food))?' · 已标过敏':''}</span></button>`;
@@ -1036,7 +1038,7 @@
         if(!foods.length) return '';
         foods.forEach(food=>planned.add(food));
         return `${courses.length>1||label?`<div class="desc">${esc(label||'第 '+(i+1)+' 餐')}</div>`:''}
-          <div class="dish-grid dishes-${foods.length}">${foods.map(food=>option(food)).join('')}</div>`;
+          <div class="dish-grid dishes-${foods.length}" data-planned-unit="${plannedAmount(curRec.mealWeights?.[date]?.[i],items).unit}">${foods.map(food=>option(food)).join('')}</div>`;
       }).join('');
       const extra=recent.filter(food=>food&&!planned.has(food));
       return `<section class="dish-panel">
@@ -1049,7 +1051,7 @@
       </section>
       <section class="total-panel">
         <div class="row-between"><b>这餐总量 <small>选填</small></b>
-          <div class="total-units">${['g','ml','勺'].map((u,i)=>`<label><input type="radio" name="unit" value="${u}" ${i?'':'checked'}><span>${u}</span></label>`).join('')}</div>
+          <div class="total-units">${['g','ml','勺'].map((u,i)=>`<label><input type="radio" name="unit" value="${u}" ${u===preferred?'checked':''}><span>${u}</span></label>`).join('')}</div>
         </div>
         <div class="total-control">
           <button type="button" data-adjust="-1" aria-label="减少总量">−</button>
@@ -1062,7 +1064,7 @@
 
     function bindSolidForm(form) {
       const {food,amount,unit}=form.elements;
-      let reaction='';
+      let reaction='',unitChosen=false;
       form.querySelectorAll('[data-reaction]').forEach(btn=>btn.onclick=()=>{
         reaction=reaction===btn.dataset.reaction?'':btn.dataset.reaction;
         form.querySelectorAll('[data-reaction]').forEach(b=>b.classList.toggle('active',reaction===b.dataset.reaction));
@@ -1079,7 +1081,12 @@
       }
       opts.forEach(btn=>btn.onclick=()=>{
         const name=btn.dataset.food;
-        if(selected.has(name)) selected.delete(name); else selected.add(name);
+        if(selected.has(name)) selected.delete(name);
+        else {
+          const plannedUnit=btn.closest('[data-planned-unit]')?.dataset.plannedUnit;
+          if(!unitChosen&&!selected.size&&!amount.value&&plannedUnit){unit.value=plannedUnit;presets();}
+          selected.add(name);
+        }
         update();
       });
       function presets() {
@@ -1090,7 +1097,7 @@
       }
       presets();
       food.oninput=amount.oninput=update;
-      form.querySelectorAll('[name=unit]').forEach(r=>r.onchange=()=>{amount.value='';presets();});
+      form.querySelectorAll('[name=unit]').forEach(r=>r.onchange=()=>{unitChosen=true;amount.value='';presets();});
       form.addEventListener('click',e=>{
         const btn=e.target.closest('[data-grams],[data-adjust]');
         if(!btn) return;
@@ -1286,7 +1293,7 @@
           <div id="planMeals" aria-label="餐次"></div>
           <div class="planner-body">
             <section class="plan-summary">
-              <div class="row-between"><h3>这餐已选 <span id="planCount"></span></h3><label class="plan-total">总量 <input id="planWeight" type="number" inputmode="decimal" min="0.01" step="any" placeholder="选填" aria-label="这餐计划总重量"> g</label></div>
+              <div class="row-between"><h3>这餐已选 <span id="planCount"></span></h3><div class="plan-total"><label for="planWeight">总量</label><input id="planWeight" type="number" inputmode="decimal" min="0.01" step="any" placeholder="选填" aria-label="这餐计划总量"><div class="total-units" id="planUnits">${['g','ml'].map(u=>`<label><input type="radio" name="planUnit" value="${u}"><span>${u}</span></label>`).join('')}</div></div></div>
               <div id="planChosen"></div>
             </section>
             <div class="row-between"><h3>选食材 <small id="foodTotal" class="desc"></small></h3><button id="writeMenu">手动编辑</button></div>
@@ -1377,9 +1384,9 @@
             <div class="alert-err"><p class="body-text" style="font-size:12px;"><strong style="color:var(--err);">红线：</strong>${s.safety}</p></div>
           </div>`;
         }
-        html = `<div class="row-between"><h2 class="section-title">😢 哭闹/情绪急救（第 ${m.id} 月）</h2><button class="ghost-btn sh-close">关闭</button></div>
+        html = `<div class="row-between"><h2 class="section-title">哭闹安抚 · 第 ${m.id} 月</h2><button class="ghost-btn sh-close">关闭</button></div>
           <div class="card" style="gap:8px;"><div class="row-between"><p class="sub-title">勾选宝宝当前表现</p><button id="shResetCry" class="ghost-btn">重置</button></div>
-            <div class="chip-list">${syms.map(s => { const on = selectedSymptoms.has(s.id); return `<button class="chip-btn sh-sym ${on ? 'active' : ''}" data-sid="${s.id}"><span>${s.label}</span><span>${on ? '✓' : '+'}</span></button>`; }).join('')}</div>
+            <div class="cry-choices">${syms.map(s => { const on = selectedSymptoms.has(s.id); return `<button class="chip-btn sh-sym ${on ? 'active' : ''}" data-sid="${s.id}"><span>${s.label}</span><span>${on ? '✓' : '+'}</span></button>`; }).join('')}</div>
             ${tips.map(([t, d, cls, col]) => `<div class="${cls}"><p class="sub-title" style="color:${col};">${t}</p><p class="body-text" style="font-size:12.5px;margin-top:3px;">${d}</p></div>`).join('')}
           </div>
           ${fiveS}
@@ -1721,8 +1728,8 @@
       top.classList.remove('hidden');
       const tabs = {
         feed:[['plan',m.id<7?'安排':'食谱'],['milk','奶量'],['foods','图鉴'],['day','作息'],['rules','提醒']],
-        health:[['red','急救'],['fever','发热'],['care','常见病'],['sos','哭闹']],
-        grow:[['month','月龄'],['who','曲线'],['vax','疫苗'],['check','自查'],['psych','心理']]
+        health:[['red','急救'],['fever','体温'],['care','常见病'],['sos','哭闹']],
+        grow:[['month','总览'],['who','曲线'],['vax','疫苗'],['check','自查'],['psych','心理']]
       }[currentView];
       const active = {feed:feedTab,health:healthTab,grow:growTab}[currentView];
       const sub = `<div class="seg-bar" style="grid-template-columns:repeat(${tabs.length},1fr)">${tabs.map(([key,label]) =>
@@ -1747,7 +1754,7 @@
         if (key === 'sos') return openSheet('sos');
         if (currentView === 'feed') {feedTab = key;expandedFoodId=null;}
         if (currentView === 'health') healthTab = key;
-        if (currentView === 'grow') { growTab = key; guideMonth = null; }
+        if (currentView === 'grow') { growTab = key; guideMonth = null; if(key==='check')manualCheckKey=null; }
         render(); window.scrollTo(0,0);
       });
     }
@@ -1814,12 +1821,19 @@
     }
 
     function renderMonthGuide(m) {
-      return `<section class="card">
-          <div class="row-between"><h2 class="section-title">第 ${m.id} 月重点</h2><span class="tag tag-info">${esc(m.psychTag)}</span></div>
-          <div class="metric-grid">
-            <div class="soft-box" style="padding:8px 10px;"><span class="desc" style="font-size:11px;">推荐睡眠</span><strong style="font-size:13px;">${m.sleep}h · 清醒 ${m.wake}</strong></div>
-            <div class="soft-box" style="padding:8px 10px;"><span class="desc" style="font-size:11px;">发育标志</span><strong style="font-size:12.5px;">${m.milestone}</strong></div>
+      return `<section class="card month-lead">
+          <div class="row-between"><h2 class="section-title">月龄指南</h2>
+            <select id="readMonth" aria-label="浏览月龄">${MONTHS.map(v=>`<option value="${v.id}" ${v.id===m.id?'selected':''}>第 ${v.id} 个月${profile.month===v.id?' · 当前':''}</option>`).join('')}</select>
           </div>
+          <div class="phase"><div class="row-between"><b>${esc(m.psychTag)}</b>${ico('baby',28)}</div>
+            <p>${esc(m.subtitle||m.milestone)}</p>
+            <div class="phase-facts"><div>睡眠参考<strong>${esc(m.sleep)} h</strong></div><div>清醒时长<strong>${esc(m.wake)}</strong></div></div>
+          </div>
+          <div><span class="desc">发育观察</span><p class="sub-title">${esc(m.milestone)}</p></div>
+        </section>
+        ${m.id===profile.month?growthOverview():''}
+        <section class="card guide-issues">
+          <div class="row-between"><h2 class="section-title">第 ${m.id} 月常见问题</h2>${m.id===profile.month?'<button class="text-link" data-grow="psych">心理与陪伴 ›</button>':''}</div>
           <details class="acc"><summary>宝宝想说的话<span class="chev">▾</span></summary><p class="voice-bubble">${m.babyVoice}</p></details>
           <div class="chip-list" style="gap:6px;">
             ${m.issues.map((it, idx) => `<details class="acc"><summary><span class="issue-sum-left"><span class="issue-num">${idx + 1}</span><span>${it.q}</span></span><span class="chev">▾</span></summary><div class="acc-body"><p class="body-text"><strong>原因：</strong>${it.why}</p><p class="body-text"><strong style="color:var(--primary);">做法：</strong>${it.todo}</p></div></details>`).join('')}
@@ -1863,21 +1877,26 @@
       return Array.from({length:7}, (_,i)=>todayStr(monday+i));
     }
     function shortDate(date) { return date.slice(5).replace('-', '/'); }
-    function mealWeight(items) {
-      const grams=items.filter(item=>!mealNote(item)).map(item=>parts(item)[1].match(/^(\d+(?:\.\d+)?)\s*(?:克|g)$/i));
-      if(!grams.length||grams.some(g=>!g)) return '';
-      return Number(grams.reduce((sum,g)=>sum+Number(g[1]),0).toFixed(3));
+    // Earlier versions saved plain numbers in grams. Never convert mass to volume.
+    function plannedAmount(saved,items) {
+      if(saved!=null) return typeof saved==='object'?{amount:saved.amount||'',unit:saved.unit==='ml'?'ml':'g'}:{amount:saved,unit:'g'};
+      const values=items.filter(item=>!mealNote(item)).map(item=>parts(item)[1].match(/^(\d+(?:\.\d+)?)\s*(克|g|ml|毫升)$/i));
+      if(values.length&&values.every(Boolean)){
+        const units=new Set(values.map(v=>/ml|毫升/i.test(v[2])?'ml':'g'));
+        if(units.size===1)return {amount:Number(values.reduce((s,v)=>s+Number(v[1]),0).toFixed(3)),unit:[...units][0]};
+      }
+      return {amount:'',unit:'g'};
     }
     function menuSummary(text,date,custom) {
       const meals=text.split('\n').filter(s=>s.trim()).map(splitLine);
       return meals.map(({label,items},i)=>{
         const foods=items.filter(item=>!mealNote(item)).map(item=>parts(item)[0]);
         const notes=items.filter(mealNote);
-        const grams=curRec.mealWeights?.[date]?.[i]??mealWeight(items);
+        const {amount,unit}=plannedAmount(curRec.mealWeights?.[date]?.[i],items);
         const badge=custom&&!i?'<em>自定</em>':'';
         const title=label||(meals.length>1?'第 '+(i+1)+' 餐':'');
         const head=(badge||title)?`<div style="margin-bottom:4px;">${badge}${title?`<span>${esc(title)}</span>`:''}</div>`:'';
-        return `<div class="menu-line"><div style="flex:1;min-width:0;">${head}<div class="dish-pills">${foods.map(food=>`<span class="dish-chip ${dishTone(food)}">${esc(food)}</span>`).join('')}</div>${notes.map(note=>`<small class="${/过敏|排敏/.test(note)?'caution':''}">${esc(note)}</small>`).join('')}</div>${grams?`<strong>总量 ${esc(grams)} g</strong>`:`<button class="text-link unset" data-weight-index="${i}">＋ 总量</button>`}</div>`;
+        return `<div class="menu-line"><div style="flex:1;min-width:0;">${head}<div class="dish-pills">${foods.map(food=>`<span class="dish-chip ${dishTone(food)}">${esc(food)}</span>`).join('')}</div>${notes.map(note=>`<small class="${/过敏|排敏/.test(note)?'caution':''}">${esc(note)}</small>`).join('')}</div>${amount?`<strong>总量 ${esc(amount)} ${unit}</strong>`:`<button class="text-link unset" data-weight-index="${i}">＋ 总量</button>`}</div>`;
       }).join('');
     }
     function bindMealPicker(sheet, payload, mine) {
@@ -1923,6 +1942,8 @@
       let group=cats[0], active=0, lines, swap=-1;
       const icons={'本周':'📆','主食':'🍚','肉蛋豆':'🥚','蔬菜':'🥦','水果':'🍎','用油':'💧','我的':'⭐','鱼虾':'🐟','奶类':'🥛','其他':'🥣'};
       const buttons=(list,key,current)=>list.map((name,i)=>`<button data-${key}="${i}" aria-pressed="${current===i}">${key==='category'?`<span aria-hidden="true">${icons[name]||'🥣'}</span>`:''}${esc(name)}</button>`).join('');
+      const units=sheet.querySelectorAll('[name="planUnit"]');
+      units.forEach(btn=>btn.onchange=()=>{lines[active].unit=btn.value;input.dataset.restore='';});
       weight.oninput=()=>{
         input.dataset.restore='';
         lines[active].weight=weight.validity.valid&&weight.value?Number(weight.value):'';
@@ -1943,6 +1964,7 @@
         const count=items.filter(item=>!mealNote(item)).length;
         el('planCount').textContent=count+' 种';
         weight.value=lines[active].weight||'';
+        units.forEach(btn=>btn.checked=btn.value===(lines[active].unit||'g'));
         el('planChosen').innerHTML=items.map((item,i)=>{
           if(mealNote(item)) {
             return `<div class="picked-food note"><span>备注 · ${esc(item)}</span><button data-drop="${i}" aria-label="移除备注">×</button></div>`;
@@ -1989,7 +2011,10 @@
         lines=value.split('\n').map((line,i)=>{
           const row=splitLine(line);
           const same=previousLines?.[i];
-          row.weight=weights[i]??(manual&&same?.label===row.label?same.weight:undefined)??mealWeight(row.items);
+          const prev=manual&&same?.label===row.label?same:null;
+          const value=plannedAmount(weights[i],row.items);
+          row.weight=prev?.weight??value.amount;
+          row.unit=prev?.unit||value.unit;
           if(!manual) row.items=row.items.map(item=>mealNote(item)?item:parts(item)[0]);
           return row;
         });
@@ -2008,7 +2033,7 @@
       if(payload.addFood&&!lines[0].items.some(item=>foodKey(item)===foodKey(payload.addFood))){
         lines[0].items.push(payload.addFood);draw();
       }
-      return ()=>lines.filter(l=>l.items.length).map(l=>l.weight||'');
+      return ()=>lines.filter(l=>l.items.length).map(l=>l.unit==='ml'?{amount:l.weight||'',unit:'ml'}:l.weight||'');
     }
 
     function mealForDate(date) {
@@ -2137,15 +2162,26 @@
             </div>
           </button>`;
         }
+        const signalGroups={breath:'呼吸',lethargy:'精神',seizure:'抽搐',vomit_stool:'呕吐血便',dehydration:'脱水',head_fall:'摔伤',purpura:'皮疹过敏',temp_u3:'体温'};
+        const categories=[...new Set(flags.map(f=>signalGroups[f.diagramKey]))];
         const gridHtml = `<div class="comic-grid">${flags.map((r, i) => {
           const ri = lastRedItems.push({ title: r.title, desc: r.desc, diagramKey: r.diagramKey, isChoke: false }) - 1;
-          return `<button class="comic-card red-card-btn" data-ri="${ri}">
+          return `<button class="comic-card red-card-btn" data-signal="${signalGroups[r.diagramKey]}" data-ri="${ri}">
             <div class="comic-thumb">${renderComicThumb(r.diagramKey, r.title)}<span class="comic-num">${i + 1}</span></div>
             <span class="comic-card-title">${esc(r.title)}</span>
 
           </button>`;
         }).join('')}</div>`;
-        return `<div class="alert-err"><strong style="color:var(--err)">情况紧急，立即拨打 120</strong><p class="desc">科普不能替代面诊，感觉不对请立即就医。</p></div>${chokeHtml}<div class="row-between"><h2 class="section-title">急症信号</h2><span class="desc">点图看处理步骤</span></div>${gridHtml}`;
+        return `<section class="card urgent-first">
+          <div class="urgent-head"><div><h2>紧急求助</h2><span>情况紧急请立即拨打</span></div>
+            <a href="tel:120" aria-label="拨打急救电话 120"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 3h4l2 5-3 2q2 5 7 7l2-3 5 2v4q0 2-4 1Q5 18 3 7q-1-4 1-4Z"/></svg>120</a></div>
+          ${chokeHtml}
+        </section>
+        <section class="card signal-panel">
+          <div class="row-between"><h2 class="section-title">急症信号</h2><span class="desc">点漫画看处理步骤</span></div>
+          <div class="signal-tabs">${['all',...categories].map(c=>`<button data-urgent="${c}" aria-pressed="${c==='all'}">${c==='all'?'全部':c}</button>`).join('')}</div>
+          ${gridHtml}<div class="desc">科普不能替代面诊，感觉不对请立即就医。</div>
+        </section>${careActions()}`;
       }
       if (healthTab === 'fever') {
         const adv = getFeverAdvice(am), lw = latestWeight();
@@ -2160,33 +2196,36 @@
         }
         const pts = flogs.slice(0, 12).reverse();
         const fevSvg = pts.length >= 2 ? (() => {
-          const W=340,H=120,pL=32,pR=12,pT=12,pB=20,minT=36.2,maxT=Math.max(40,Math.ceil(Math.max(...pts.map(x=>Number(x.temp)))*2)/2);
+          const W=340,H=120,pL=32,pR=12,pT=12,pB=20,minT=Math.min(36.2,...pts.map(x=>Number(x.temp))),maxT=Math.max(40,Math.ceil(Math.max(...pts.map(x=>Number(x.temp)))*2)/2);
           const sx=i=>pL+(i/(pts.length-1))*(W-pL-pR), sy=t=>pT+(H-pT-pB)-((t-minT)/(maxT-minT))*(H-pT-pB), y385=sy(38.5);
           return `<div class="svg-wrap"><svg viewBox="0 0 ${W} ${H}"><line x1="${pL}" y1="${y385.toFixed(1)}" x2="${W-pR}" y2="${y385.toFixed(1)}" stroke="var(--err)" stroke-dasharray="4 3" opacity="0.7"/><text x="${pL-4}" y="${(y385+3).toFixed(1)}" text-anchor="end" fill="var(--err)" font-size="9">38.5</text><polyline points="${pts.map((x,i)=>`${sx(i).toFixed(1)},${sy(Number(x.temp)).toFixed(1)}`).join(' ')}" fill="none" stroke="var(--primary)" stroke-width="2.2"/>${pts.map((x,i)=>`<circle cx="${sx(i).toFixed(1)}" cy="${sy(Number(x.temp)).toFixed(1)}" r="${x.medKey?4.6:3.2}" fill="${x.medKey?'var(--err)':'var(--primary)'}"/>`).join('')}<text x="${pL}" y="${H-5}" fill="var(--muted)" font-size="8.5">${fmtDateTime(pts[0].ts)}</text><text x="${W-pR}" y="${H-5}" text-anchor="end" fill="var(--muted)" font-size="8.5">${fmtDateTime(pts[pts.length-1].ts)}</text></svg></div>`;
         })() : '';
+        const feverHistory=flogs.length ? `<div class="chip-list">${flogs.slice(0,8).map(x=>`<div class="log-row"><div class="log-left"><strong>${esc(x.temp)}℃ · ${esc(x.mood)}${x.medName?` · ${esc(x.medName)} ${esc(x.ml)} ml`:''}</strong><span class="log-time">${fmtDateTime(x.ts)} · ${esc(x.site)}</span></div><button class="del-x del-fev-btn" aria-label="删除记录" data-fid="${esc(x.id)}">×</button></div>`).join('')}</div>` : '<p class="desc">记录两次体温后显示趋势图。</p>';
         return `
-          <section class="card">
-            <div class="row-between"><h2 class="section-title">发热状态</h2><span class="tag">实际 ${am} 月</span></div>
-            <div class="row-between"><div>${flogs.length ? `<strong style="font-size:20px">${esc(flogs[0].temp)} ℃</strong> <span class="desc">${esc(flogs[0].site)} · ${fmtDateTime(flogs[0].ts)}</span>` : '<span class="desc">暂无体温记录</span>'}</div><button class="diary-open open-sh" data-sh="fever_log">＋ 记体温</button></div>
-            <div class="seg-bar" style="grid-template-columns:1fr 1fr;margin-top:0;">
+          <section class="card fever-focus">
+            <div class="row-between"><h2 class="section-title">最近体温</h2><span class="tag">实际 ${am} 月</span></div>
+            <div class="row-between read-temp"><div>${flogs.length ? `<strong style="font-size:20px">${esc(flogs[0].temp)} ℃</strong> <span class="desc">${esc(flogs[0].site)} · ${fmtDateTime(flogs[0].ts)}</span>` : '<span class="desc">暂无体温记录</span>'}</div><button class="diary-open open-sh" data-sh="fever_log">＋ 记体温</button></div>
+            ${intervalHtml}
+            <div class="row-between"><strong>当前表现</strong><button class="text-link" data-health="red">查看急症 ›</button></div>
+            <div class="state-switch">
               <button class="seg-btn fever-mood ${feverMood==='ok'?'active':''}" data-fm="ok">精神/吃喝尚可</button>
               <button class="seg-btn fever-mood ${feverMood==='bad'?'active':''}" data-fm="bad">萎靡/拒奶/不适</button>
             </div>
             <div class="${adv.cls}"><p class="sub-title" style="color:${adv.col};">${adv.title}</p><p class="body-text" style="font-size:12.5px;margin-top:3px;">${adv.body}</p></div>
           </section>
-          <section class="card">
-            <div class="row-between"><h3 class="section-title">退烧药体重换算</h3><span class="tag tag-warn">核对瓶身浓度</span></div>
+          <section class="card fever-history">
+            <h3 class="section-title">体温与用药记录</h3>
+            ${fevSvg}
+            ${feverHistory}
+          </section>
+          <details class="card overview calculator" ${calculatorOpen?'open':''}><summary>退烧药体重换算 <span>⌄</span></summary><div class="calc-inner">
+            <div class="row-between"><h3 class="section-title">体重与药品</h3><span class="tag tag-warn">核对瓶身浓度</span></div>
             <div class="form-grid-2">
               <label><span class="field-lbl">体重（kg）</span><input id="fevWeightIn" type="number" step="0.1" min="2" max="40" inputmode="decimal" class="mini-input" value="${esc(lw)}" placeholder="体重 kg" /></label>
               <label><span class="field-lbl">药品及规格</span><select id="fevMedSel" class="mini-select">${(G.FEVER_MEDS||[]).map(x=>`<option value="${x.key}" ${selFeverMed===x.key?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
             </div>
             <div id="fevDoseBox">${!dose?'':dose.blocked?`<div class="alert-err"><p class="body-text" style="color:var(--err);font-weight:700;font-size:12.5px;">${esc(dose.reason)}</p></div>`:dose.needWeight?`<p class="desc">请输入体重 (kg) 自动换算。</p>`:`<div class="alert-ok"><p class="sub-title" style="color:var(--ok);">参考单次：${dose.mlLo}–${dose.mlHi} ml（${dose.mgLo}–${dose.mgHi} mg）</p><p class="desc" style="font-size:11.5px;margin-top:2px;">${esc(dose.med.spec)} · ${esc(dose.med.intervalTxt)}</p></div>`}</div>
-          </section>
-          <section class="card">
-            <h3 class="section-title">体温与用药记录</h3>
-            ${intervalHtml}${fevSvg}
-            ${flogs.length ? `<div class="chip-list">${flogs.slice(0,8).map(x=>`<div class="log-row"><div class="log-left"><strong>${x.temp}℃ · 精神${esc(x.mood)}${x.medName?` · 💊${esc(x.medName)}${esc(x.ml)}ml`:''}</strong><span class="log-time">${fmtDateTime(x.ts)} · ${esc(x.site)}</span></div><button class="del-x del-fev-btn" data-fid="${x.id}">×</button></div>`).join('')}</div>` : `<p class="desc">记录两次体温后显示趋势图。</p>`}
-          </section>
+          </div></details>
         `;
       }
       // care: 常见病与药箱（全部默认折叠）
@@ -2194,12 +2233,13 @@
       const skin = M.SKIN_GI_CARDS.filter(c => M.inMonth(c, m));
       const kit = M.MEDICINE_KIT.filter(x => M.inMonth(x, m));
       const bans = M.MED_BANS.filter(x => M.inMonth(x, m));
-      return `<section class="card">
-        <div class="seg-bar" style="grid-template-columns:repeat(3,1fr);margin-top:0;">
-          ${[['breath',`呼吸发热(${breath.length})`],['skin',`皮肤肠胃(${skin.length})`],['med','药箱禁区']].map(([k,v]) => `<button class="seg-btn csub-btn ${careSub===k?'active':''}" data-cs="${k}">${v}</button>`).join('')}
+      return `<section class="card care-library">
+        <div class="row-between"><h2 class="section-title">护理手册</h2><button class="text-link" data-health="red">急救入口 ›</button></div>
+        <div class="care-cats">
+          ${[['breath',`呼吸发热`],['skin',`皮肤肠胃`],['med','药箱禁区']].map(([k,v]) => `<button class="csub-btn ${careSub===k?'active':''}" data-cs="${k}">${ico(k==='breath'?'fever':k==='skin'?'baby':'vitamin',21)}${v}</button>`).join('')}
         </div>
         ${careSub === 'med' ? `<div class="chip-list"><h3 class="section-title">用药禁忌</h3>${bans.map(b=>`<p class="body-text alert-err">${esc(b.text)}</p>`).join('')}<h3 class="section-title">常备药品与用品</h3>${kit.map(x=>`<div class="soft-box"><p class="sub-title">${esc(x.name)}</p><p class="desc">${esc(x.note)}</p></div>`).join('')}</div>`
-        : `<div class="chip-list">${(careSub==='breath'?breath:skin).map((c,i)=>`<details class="acc"><summary><span>${i+1}. ${esc(c.title)}</span><span class="chev">▾</span></summary><div class="acc-body care-detail">
+        : `<input id="careSearch" type="search" class="mini-input" placeholder="在本分类中搜索症状" aria-label="搜索本分类"><p id="noCareHits" class="desc" hidden>没有匹配项，试试其他分类。</p><div class="chip-list symptom-list">${(careSub==='breath'?breath:skin).map((c,i)=>`<details class="acc"><summary><span>${esc(c.title)}</span><span class="chev">▾</span></summary><div class="acc-body care-detail">
               <p class="body-text alert-warn"><strong>何时就医</strong>${esc(c.doc)}</p>
               <p class="body-text"><strong>常见症状</strong>${esc(c.sym)}</p>
               <p class="body-text"><strong>怎么护理</strong>${esc(c.care)}</p>
@@ -2221,8 +2261,9 @@
     }
 
     function renderVaccineList(am, allVax, doneSet) {
-      const filters = [['recent','近期'],['polio','脊灰'],['free','免费'],['paid','自费'],['all','全部']];
+      const filters = [['recent','近期'],['recorded','已接种'],['polio','脊灰'],['free','免费'],['paid','自费'],['all','全部']];
       const list = allVax.filter(v=>{
+        if (vaxFilter==='recorded') return doneSet.has(v.id);
         if (vaxFilter==='recent') return v.month<=am && v.through>=am-1;
         if (vaxFilter==='polio') return v.overlap.some(key=>key.startsWith('polio'));
         if (vaxFilter==='free') return v.fee!=='自费';
@@ -2259,7 +2300,7 @@
               ${v.note?`<span class="desc">${esc(v.note)}</span>`:''}
               ${matches.length?`<span class="vax-warning">已记${matches.map(r=>esc(r.name)).join('、')}，可能重叠，请核对。</span>`:''}
             </span></label>`;
-        }).join(''):'<p class="desc">近期没有列出的项目，可查看「全部」。</p>'}</div>
+        }).join(''):`<p class="desc">${vaxFilter==='recorded'?'暂无接种记录。':'没有匹配的项目，可查看「全部」。'}</p>`}</div>
         <details class="acc"><summary>接种程序参考来源<span class="chev">▾</span></summary>
           <div class="acc-body">
             <a href="https://www.ndcpa.gov.cn/jbkzzx/c100014/common/content/content_2073005020766703616.html">国家疾控局 · 儿童免疫程序（2026 年版）</a>
@@ -2280,18 +2321,18 @@
       }
       if (growTab === 'who' || growTab === 'vax') {
         const g = profile.gender === 'girl' ? 'girl' : 'boy';
-        const records = (curRec.growth || []).slice().sort((a, b) => Number(b.month) - Number(a.month));
+        const records = recentMeasurements();
         const latestRec = records.find(r => r[whoMetric] != null && r[whoMetric] !== '');
         const pctEst = (latestRec && G.estimatePercentile) ? G.estimatePercentile(g, whoMetric, latestRec.month, latestRec[whoMetric]) : null;
         const doneSet = new Set(curRec.vaccines || []), allVax = G.VACCINES || [];
-        return `<section class="card">
+        return `${growTab==='vax'?appointmentCard():''}<section class="card ${growTab==='who'?'growth-curve':'vax-book'}">
           <h2 class="section-title">${growTab==='who'?'WHO 生长曲线':`疫苗清单 · 已记录 ${allVax.filter(v=>doneSet.has(v.id)).length} 项`}</h2>
           ${growTab === 'who' ? `
             <div class="row-between">
               <div class="wrap-row">${[['weight','体重'],['height','身长'],['head','头围']].map(([k,v])=>`<button class="pill-mini who-m-btn ${whoMetric===k?'active':''}" data-wm="${k}">${v}</button>`).join('')}</div>
-              <button class="pill-mini open-sh" data-sh="growth_add" style="border-color:var(--primary);color:var(--primary);">+ 记体检</button>
+              <button class="text-link open-sh" data-sh="growth_add">＋ 记体检</button>
             </div>
-            ${latestRec ? `<div class="row-between"><div><span class="desc">最近一次 · ${esc(latestRec.month)} 月</span><div style="font-size:22px;font-weight:750">${esc(latestRec[whoMetric])} ${whoMetric==='weight'?'kg':'cm'}</div></div>${pctEst?`<span class="tag">约 ${esc(pctEst.band)}</span>`:''}</div>` : '<p class="desc">点击「记体检」，在曲线上查看宝宝的测量值。</p>'}
+            ${latestRec ? `<div class="row-between latest-measure"><div><span class="desc">最近一次 · ${esc(latestRec.month)} 月</span><div style="font-size:22px;font-weight:750">${esc(latestRec[whoMetric])} ${whoMetric==='weight'?'kg':'cm'}</div></div>${pctEst?`<span class="tag">约 ${esc(pctEst.band)}</span>`:''}</div>` : '<p class="desc">点击「记体检」，在曲线上查看宝宝的测量值。</p>'}
             <div class="svg-wrap">${G.renderWhoSvg ? G.renderWhoSvg(g, whoMetric, curRec.growth || [], m) : ''}</div>
             ${pctEst ? `<p class="desc">${esc(pctEst.note)}</p>` : ''}
             ${records.length ? `<h3 class="sub-title">体检记录</h3><div class="chip-list">${records.map(r=>`<div class="log-row"><div class="log-left"><strong>${esc(r.month)} 月 · ${[r.weight && '体重 '+r.weight+' kg',r.height && '身长 '+r.height+' cm',r.head && '头围 '+r.head+' cm'].filter(Boolean).map(esc).join(' · ')}</strong><span class="log-time">${esc(r.date||'')}</span></div><button class="del-x del-growth-btn" data-gid="${r.id}">×</button></div>`).join('')}</div>` : ''}
@@ -2309,7 +2350,7 @@
         const whiteStages = showAllPsych ? M.BOOKS_DATA.white.stages : M.BOOKS_DATA.white.stages.filter(x => M.inMonth(x, m));
         const attachItems = M.ATTACH_QUIZ.filter(q => M.inMonth(q, m));
         const aIds = new Set(attachItems.map(i => i.id)), aDone = [...attachSet].filter(id => aIds.has(id)).length;
-        return `<div class="seg-bar" style="grid-template-columns:repeat(3,1fr);margin-top:0;">${[['focus','心理与双书'],['temp','气质测评'],['attach','依恋自测']].map(([k,v])=>`<button class="seg-btn psub2-btn ${psychSub===k?'active':''}" data-ps2="${k}">${v}</button>`).join('')}</div>
+        return `<section class="card psych-top"><h2 class="section-title">心理与陪伴</h2><div class="state-switch">${[['focus','亲子阅读'],['temp','气质测评'],['attach','依恋自测']].map(([k,v])=>`<button class="seg-btn psub2-btn ${psychSub===k?'active':''}" data-ps2="${k}" aria-pressed="${psychSub===k}">${v}</button>`).join('')}</div></section>
           ${psychSub === 'temp' ? renderTemperament() : psychSub === 'attach' ? `<section class="card"><div class="row-between"><h2 class="section-title">依恋回应自测</h2><span class="tag mono">${aDone}/${attachItems.length}</span></div><div class="bar-track"><div class="bar-fill" style="width:${attachItems.length?Math.round(aDone/attachItems.length*100):0}%;background:var(--ok);"></div></div><div class="chip-list">${attachItems.map(q=>{const on=attachSet.has(q.id);return `<label class="check-row ${on?'checked':''}"><input type="checkbox" class="quiz-cb" data-qid="${q.id}" ${on?'checked':''}/><span>${q.text}</span></label>`;}).join('')}</div><button id="clearAttach" class="ghost-btn" style="align-self:flex-end;">重置</button></section>` : `
           <section class="card" style="gap:7px;"><h3 class="section-title">📘 《崔玉涛育儿百科》本月精选</h3>${cuiCards.map(c=>`<details class="acc"><summary><span>${c.title}</span><span class="chev">▾</span></summary><div class="acc-body"><p class="body-text">${c.body}</p>${c.distinguish?`<div class="dist-grid">${c.distinguish.map(([k,v])=>`<div class="dist-box"><strong style="color:var(--primary);">${esc(k)}：</strong>${esc(v)}</div>`).join('')}</div>`:''}${c.steps?`<ol class="step-list">${c.steps.map(st=>`<li>${esc(st)}</li>`).join('')}</ol>`:''}</div></details>`).join('')}</section>
           <section class="card" style="gap:7px;"><h3 class="section-title">📗 《从出生到三岁》本月阶段</h3>${whiteStages.map(s=>`<details class="acc"><summary><span style="color:var(--info);">${s.tag}</span><span class="chev">▾</span></summary><div class="acc-body"><p class="body-text">${s.desc}</p>${s.steps?`<ol class="step-list">${s.steps.map(st=>`<li>${esc(st)}</li>`).join('')}</ol>`:''}</div></details>`).join('')}</section>
@@ -2320,18 +2361,17 @@
       // check: 发育里程碑
       const autoKey = M.checkpointForMonth(m), activeKey = manualCheckKey || autoKey;
       const cp = M.CHECKPOINTS[activeKey], set = getCheckedSet(activeKey), n = set.size, total = cp.items.length;
-      return `<section class="card">
+      return `<section class="card milestones">
         <div class="row-between"><div><h2 class="section-title">${cp.label}龄发育里程碑</h2><span class="desc">${activeKey===autoKey?`按第 ${m} 月自动匹配`:'手动查看节点'}</span></div><span class="tag mono">${n}/${total}</span></div>
+        <div class="milestone-tabs">${CP_KEYS.map(k=>`<button class="cm-btn" data-cm="${k}" aria-pressed="${activeKey===k}">${M.CHECKPOINTS[k].label}</button>`).join('')}</div>
         ${cp.note ? `<div class="alert-info"><p class="body-text" style="font-size:12.5px;">${esc(cp.note)}</p></div>` : ''}
         <div class="bar-track"><div class="bar-fill" style="width:${Math.round(n/total*100)}%;background:var(--ok);"></div></div>
         <div class="chip-list">${cp.items.map(it=>{const on=set.has(it.id);return `<label class="check-row ${on?'checked':''}"><input type="checkbox" class="ms-cb" data-ckey="${activeKey}" data-mid="${it.id}" ${on?'checked':''}/><span>${esc(it.text)}</span></label>`;}).join('')}</div>
         <div class="alert-err" style="padding:8px 10px;font-size:12px;"><strong style="color:var(--err);">红线：</strong>已学会技能若突然倒退丢失，请尽快评估。</div>
         <button id="clearMs" class="ghost-btn" style="align-self:flex-end;">清空勾选</button>
-      </section>
-      <details class="acc"><summary><span>查看其他月龄儿保节点</span><span class="chev">▾</span></summary><div class="acc-body"><div class="wrap-row">${CP_KEYS.map(k=>`<button class="pill-mini cm-btn ${activeKey===k?'active':''}" data-cm="${k}">${M.CHECKPOINTS[k].label}</button>`).join('')}</div></div></details>`;
+      </section>`;
     }
 
-    // ==================== 总渲染与事件绑定 ====================
     function render() {
       const shell = document.getElementById('shell'), topBar = document.getElementById('topBar'), bottomNav = document.getElementById('bottomNav'), main = document.getElementById('appMain');
       if (!profile || !profile.month) {
@@ -2344,6 +2384,7 @@
       main.innerHTML = currentView === 'home' ? renderHome() : currentView === 'feed' ? renderFeed() : currentView === 'health' ? renderHealth() : renderGrow();
 
       bindLinked(main);
+      bindCareGrowth(main);
       main.querySelectorAll('.open-sh').forEach(b => b.onclick = () => {
         if (b.dataset.sh === 'temps') {
           currentView = 'health'; healthTab = 'fever'; render(); window.scrollTo(0,0);
@@ -2378,6 +2419,8 @@
       main.querySelectorAll('.del-custom-food').forEach(b => b.onclick = () => { if(!confirm('删除这项自定义食材？历史记录会保留。'))return; const fid = b.dataset.fid; curRec.customFoods = (curRec.customFoods||[]).filter(x=>x.id!==fid); if (curRec.foodMeta) delete curRec.foodMeta[fid]; delete foodStatus[fid]; expandedFoodId = null; saveAll(); render(); });
       const rf = document.getElementById('resetFoods'); if (rf) rf.onclick = () => { if(!confirm('清空排敏标记与备注？进食记录会保留。'))return; curRec.foodMeta = {}; foodStatus = {}; saveAll(); render(); };
 
+      const calculator=main.querySelector('.calculator');
+      if(calculator) calculator.ontoggle=()=>{if(calculator.isConnected)calculatorOpen=calculator.open;};
       // 护病页
       main.querySelectorAll('.fever-mood').forEach(b => b.onclick = () => { feverMood = b.dataset.fm; render(); });
       const fwi = document.getElementById('fevWeightIn');
@@ -2412,6 +2455,8 @@
       const tap = document.getElementById('toggleAllPsychBtn'); if (tap) tap.onclick = () => { showAllPsych = !showAllPsych; render(); };
       main.querySelectorAll('.ms-cb').forEach(cb => cb.onchange = () => { const k = cb.dataset.ckey, s = getCheckedSet(k); if (cb.checked) s.add(cb.dataset.mid); else s.delete(cb.dataset.mid); checkedMap[k] = [...s]; saveCheck(); render(); });
       const cmBtn = document.getElementById('clearMs'); if (cmBtn) cmBtn.onclick = () => { checkedMap[manualCheckKey || M.checkpointForMonth(profile.month)] = []; saveCheck(); render(); };
+      const milestoneTab=main.querySelector('.milestone-tabs [aria-pressed=true]');
+      if(milestoneTab)milestoneTab.parentElement.scrollLeft=milestoneTab.offsetLeft-milestoneTab.parentElement.clientWidth/2+milestoneTab.offsetWidth/2;
       main.querySelectorAll('.cm-btn').forEach(b => b.onclick = () => { manualCheckKey = b.dataset.cm === M.checkpointForMonth(profile.month) ? null : b.dataset.cm; render(); });
     }
 

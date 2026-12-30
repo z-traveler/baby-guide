@@ -97,3 +97,89 @@ details.overview {display:block}
 .atlas-info button:disabled {opacity:.45}
 .milk-focus strong {white-space:nowrap;font-size:clamp(17px,5vw,22px)}
 @media(max-width:360px){.milk-focus button{padding:10px 7px}.milk-focus button svg{display:none}}
+
+/* Meal units and the care / growth sections */
+.plan-summary>.row-between {flex-wrap:wrap;gap:4px}
+.plan-total {display:flex;align-items:center;gap:5px}
+.plan-total input#planWeight {width:58px}
+#planUnits {background:var(--card);border:1px solid var(--border)}
+#planUnits input:checked+span {background:var(--primary-soft);color:var(--accent-ink)}
+#planUnits span {width:33px}
+#appMain[data-screen=health] [hidden],#appMain[data-screen=grow] [hidden] {display:none!important}
+[data-screen=health] .card,[data-screen=grow] .card {gap:12px}
+.urgent-first {background:linear-gradient(135deg,var(--err-soft),var(--card));border-color:var(--err-border)}
+.urgent-head,.urgent-head a,.phase-facts,.care-shortcuts button,.care-cats button,.grow-links button {display:flex;align-items:center}
+.urgent-head {justify-content:space-between;gap:8px}
+.urgent-head h2 {font-size:20px;line-height:1.3;margin:0 0 3px}
+.urgent-head span,.phase-facts div,.grow-links span,.care-shortcuts span,.visit-card small {font-size:12px;color:var(--soft-ink)}
+.urgent-head a {gap:8px;color:white;background:#c73539;text-decoration:none;font-weight:750;font-size:22px;border-radius:16px;padding:8px 19px}
+.urgent-first .choke-banner {background:var(--card);padding:10px;border:1px solid var(--err-border);border-radius:15px}
+.urgent-first .choke-title {font-size:14px;color:var(--text);line-height:1.5}
+.urgent-first .choke-thumb {width:84px;height:56px;background:var(--soft)}
+.urgent-first .choke-thumb img {object-fit:contain}
+.signal-tabs,.milestone-tabs {position:relative;display:flex;gap:6px;overflow:auto;scrollbar-width:none}
+.signal-tabs button,.milestone-tabs button {white-space:nowrap;flex:1;border:none;background:var(--soft);color:var(--soft-ink);border-radius:11px;font-weight:600;font-size:13px;min-height:36px;padding:0 8px}
+.signal-tabs [aria-pressed=true] {color:var(--err);background:var(--err-soft)}
+.signal-panel .comic-card {padding:0 0 10px;box-shadow:none;border-radius:14px;overflow:hidden;gap:8px;background:var(--card)}
+.signal-panel .comic-thumb {border:0;border-radius:0}
+.signal-panel .comic-num {background:var(--card);color:var(--accent-ink);border:none}
+.signal-panel .comic-card-title {padding:0 9px;font-size:13px;line-height:1.5;text-align:left}
+.care-shortcuts,.care-cats,.measure-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.care-shortcuts button,.care-cats button,.grow-links button,.measure-grid button {background:var(--card);border:1px solid var(--border);border-radius:16px;padding:12px 3px;color:var(--text);font-size:14px}
+.care-shortcuts button,.care-cats button,.grow-links button {flex-direction:column;gap:5px}
+.care-cats button {background:var(--soft);border:1px solid transparent;font-size:13px}
+.care-cats .active {color:var(--accent-ink);background:var(--primary-soft);border-color:var(--primary-border);font-weight:700}
+#careSearch {font-size:16px}
+#careSearch::placeholder {font-size:13px}
+.read-temp,.latest-measure {padding:14px;border-radius:15px;background:linear-gradient(115deg,var(--primary-soft),var(--bg));gap:6px}
+.read-temp strong {display:block;font-size:25px!important}
+.read-temp button {background:var(--primary-grad);font-size:14px;padding:10px 12px;color:white;white-space:nowrap}
+.fever-focus .fever-mood {padding:8px 2px;font-size:13px}
+.calc-inner,.visit-card form {display:grid;gap:10px}
+.calc-inner label,.visit-card label {min-width:0}
+.calculator summary {font-size:15px}
+.phase {background:linear-gradient(130deg,var(--foam),var(--ok-soft));padding:16px;border-radius:17px;color:var(--leaf)}
+.phase b {font-size:20px}
+.phase p {font-size:14px;margin:6px 0 14px;line-height:1.6;color:var(--text)}
+.phase-facts {border-top:1px solid var(--ok-border);padding-top:12px;gap:12px}
+.phase-facts div {flex:1}
+.phase-facts strong {display:block;color:var(--leaf);font-size:16px}
+#readMonth {padding:8px 10px;font-size:13px;font-weight:600;border:0;background:var(--soft);border-radius:11px;color:var(--text)}
+.growth-stats .row-between:last-child {margin:-6px 0 -9px}
+.measure-grid button {background:var(--soft);border:none;padding:12px 4px;text-align:center}
+.measure-grid span,.measure-grid small {font-size:12px;color:var(--soft-ink);font-weight:500}
+.measure-grid strong {font-size:18px;display:block;margin-top:4px}
+.grow-links {display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.grow-links button {padding:14px;align-items:flex-start;text-align:left;position:relative;background:linear-gradient(145deg,var(--foam),var(--card))}
+.grow-links button+button {background:linear-gradient(145deg,var(--info-soft),var(--card))}
+.grow-links button:after {content:'›';position:absolute;right:14px;top:7px;font-size:20px;color:var(--muted)}
+.grow-links strong {font-size:16px}
+.grow-links small {color:var(--soft-ink)}
+.grow-links i {display:block;border-radius:8px;height:6px;background:var(--ok-border);width:100%;margin-top:5px}
+.grow-links i i {background:var(--ok);margin:0}
+.latest-measure,.visit-card {background:linear-gradient(125deg,var(--info-soft),var(--card))}
+.visit-card>strong {font-size:20px}
+.visit-card>span {overflow-wrap:anywhere}
+.vax-book .vax-filters {grid-template-columns:repeat(3,1fr);gap:6px}
+.vax-book .vax-filters button {border-radius:11px}
+.milestone-tabs button {padding:0 13px}
+.milestone-tabs [aria-pressed=true] {color:var(--leaf);background:var(--foam)}
+.milestones .bar-fill {background:var(--ok)}
+[data-screen=grow] .check-row.checked {background:var(--foam);color:var(--leaf);border-color:var(--ok-border)}
+@media(max-width:360px){
+ .plan-summary {padding-inline:8px}
+ #planUnits span {width:29px}
+ .plan-total {gap:3px}
+ .plan-total input#planWeight {width:49px}
+ .care-shortcuts span {font-size:11px}
+ .signal-tabs button {font-size:12px;padding:0 5px}
+ .read-temp {padding:10px}
+ .measure-grid strong {font-size:16px}
+ .grow-links button {padding:11px}
+}
+
+.signal-tabs {display:grid;grid-template-columns:repeat(4,1fr)}
+.signal-tabs button {padding:0 3px}
+.cry-choices {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cry-choices button {padding:10px;font-size:13px}
+@media(max-width:360px){.signal-tabs button {font-size:12px}}

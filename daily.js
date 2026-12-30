@@ -226,3 +226,78 @@ function bindLinked(main){
   on('[data-filter]',b=>{atlasState=b.dataset.filter;foodCatFilter='全部';atlasQuery='';render();});
   update();
 }
+
+// Care and growth overview cards share the same records as their detail views.
+function recentMeasurements(){
+  return [...curRec.growth].reverse().sort((a,b)=>Number(b.month)-Number(a.month)||String(b.date||'').localeCompare(String(a.date||'')));
+}
+function growthOverview(){
+  const latest=recentMeasurements()[0];
+  const key=M.checkpointForMonth(profile.month), cp=M.CHECKPOINTS[key];
+  const checked=getCheckedSet(key);
+  const count=cp.items.filter(item=>checked.has(item.id)).length;
+  const shots=G.VACCINES.filter(v=>curRec.vaccines.includes(v.id)).length;
+  const visit=curRec.nextVisit;
+  return `<section class="card growth-stats">
+    <div class="row-between"><h2 class="section-title">最近体检</h2><button class="open-sh text-link" data-sh="growth_add">＋ 记体检</button></div>
+    <div class="measure-grid">${[['weight','体重','kg'],['height','身长','cm'],['head','头围','cm']].map(([k,label,unit])=>`<button data-metric="${k}"><span>${label} ›</span><strong>${esc(latest?.[k]||'—')} <small>${unit}</small></strong></button>`).join('')}</div>
+    <div class="row-between"><span class="desc">${latest?esc(latest.date||'')+' · '+esc(latest.month)+' 月龄':'记录测量值后查看变化'}</span><button class="text-link" data-grow="who">生长曲线 ›</button></div>
+    </section>
+    <div class="grow-links">
+      <button data-grow="check">${ico('food_track',22)}<strong>发育自查</strong><span>${esc(cp.label)}龄 · 已勾 ${count}/${cp.items.length}</span><i><i style="width:${100*count/cp.items.length}%"></i></i></button>
+      <button data-grow="vax">${ico('vax',22)}<strong>疫苗记录</strong><span>已记录 ${shots} 项</span><small>${visit?'预约 '+esc(visit.date):'填写预约 ›'}</small></button>
+    </div>`;
+}
+function appointmentCard(){
+  const visit=curRec.nextVisit;
+  return `<section class="card visit-card">
+    <div class="row-between"><h2 class="section-title">接种预约</h2><small>个人备忘</small></div>
+    ${visit?`<strong>${esc(visit.date)} ${esc(visit.time||'')}</strong><span>${esc(visit.note||'')}</span>`:''}
+    <details class="acc"><summary>${visit?'修改预约':'＋ 填写下次预约'}<span>⌄</span></summary><form class="acc-body" id="visitForm">
+      <div class="form-grid-2"><label class="field-lbl">日期<input type="date" name="date" class="mini-input" required value="${esc(visit?.date||'')}"></label><label class="field-lbl">时间（选填）<input type="time" name="time" class="mini-input" value="${esc(visit?.time||'')}"></label></div>
+      <input name="note" class="mini-input" maxlength="80" aria-label="预约备注" placeholder="疫苗名称、门诊等（选填）" value="${esc(visit?.note||'')}">
+      <p class="desc">只在本机保存，不会向门诊提交预约。</p><button class="primary-btn">保存备忘</button>
+      ${visit?'<button type="button" id="removeVisit" class="ghost-btn">移除备忘</button>':''}
+    </form></details>
+  </section>`;
+}
+function careActions(){
+  const last=[...curRec.feverLogs].sort((a,b)=>b.ts-a.ts)[0];
+  return `<div class="care-shortcuts">
+    <button data-health="fever">${ico('fever',22)}<b>体温记录</b><span>${last?esc(last.temp)+' ℃ · '+shortDate(localDate(new Date(last.ts))):'查看趋势'}</span></button>
+    <button data-health="care">${ico('empty_log',22)}<b>常见病</b><span>查护理方法</span></button>
+    <button class="open-sh" data-sh="sos">${ico('sos',22)}<b>哭闹安抚</b><span>按表现查找</span></button>
+  </div>`;
+}
+function bindCareGrowth(main){
+  main.dataset.screen=currentView;
+  const jump=(tab)=>{render();window.scrollTo(0,0);};
+  main.querySelectorAll('[data-health]').forEach(b=>b.onclick=()=>{healthTab=b.dataset.health;careSub='breath';jump();});
+  main.querySelectorAll('[data-grow],[data-metric]').forEach(b=>b.onclick=()=>{
+    guideMonth=null;
+    growTab=b.dataset.grow||'who';
+    if(b.dataset.metric)whoMetric=b.dataset.metric;
+    if(growTab==='check')manualCheckKey=null;
+    if(growTab==='vax')vaxFilter='recent';
+    if(growTab==='psych')psychSub='focus';
+    jump();
+  });
+  const month=main.querySelector('#readMonth');
+  if(month)month.onchange=()=>{guideMonth=+month.value===profile.month?null:+month.value;jump();};
+  const visit=main.querySelector('#visitForm');
+  if(visit)visit.onsubmit=e=>{e.preventDefault();curRec.nextVisit=Object.fromEntries(new FormData(visit));saveAll();render();showToast('已保存预约备忘');};
+  const clear=main.querySelector('#removeVisit');
+  if(clear)clear.onclick=()=>{delete curRec.nextVisit;saveAll();render();};
+  const filters=main.querySelectorAll('[data-urgent]');
+  filters.forEach(b=>b.onclick=()=>{
+    filters.forEach(t=>t.setAttribute('aria-pressed',String(t===b)));
+    main.querySelectorAll('[data-signal]').forEach(card=>card.hidden=b.dataset.urgent!=='all'&&card.dataset.signal!==b.dataset.urgent);
+  });
+  const search=main.querySelector('#careSearch');
+  if(search)search.oninput=()=>{
+    const q=search.value.trim();
+    let hits=0;
+    main.querySelectorAll('.symptom-list details').forEach(card=>{card.hidden=!card.textContent.includes(q);if(!card.hidden)hits++;});
+    main.querySelector('#noCareHits').hidden=hits>0;
+  };
+}
