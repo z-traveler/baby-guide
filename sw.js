@@ -1,9 +1,10 @@
-const CACHE_NAME = 'baby-guide-v18';
+const CACHE_NAME = 'baby-guide-v19';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './daily.js?v=18',
-  './daily.css?v=18',
+  './img/care-guide.jpg',
+  './daily.js?v=19',
+  './daily.css?v=19',
   './data-months.js',
   './data-modules.js',
   './data-feeding.js?v=6',

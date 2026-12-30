@@ -684,7 +684,7 @@
       .diary-tabs strong { font-size:12px; }
     }
   </style>
-  <link rel="stylesheet" href="./daily.css?v=18">
+  <link rel="stylesheet" href="./daily.css?v=19">
 </head>
 <body>
   <div id="shell" class="app-shell">
@@ -719,7 +719,7 @@
   <script src="./data-feeding.js?v=6"></script>
   <script src="./data-diagrams.js"></script>
   <script src="./data-growth.js?v=9"></script>
-  <script src="./daily.js?v=18"></script>
+  <script src="./daily.js?v=19"></script>
   <script>
     const MONTHS = window.APP_MONTHS || [];
     const M = window.APP_MODULES || {};
@@ -1303,7 +1303,10 @@
             </div>
             <div class="food-browser"><div id="planCats" aria-label="食材分类"></div><div id="planFoods"></div></div>
           </div>
-          <div class="planner-foot"><button class="primary-btn" id="planSave">保存当天食谱</button></div>`;
+          <div class="planner-foot">
+            <div class="scope-row"><span>保存范围</span><div class="state-switch" id="planScope"><button data-scope="day">仅当天</button><button data-scope="week">整周</button></div></div>
+            <button class="primary-btn" id="planSave"></button>
+          </div>`;
       } else if (type === 'red_detail' && payload) {
         html = `<div class="row-between"><h2 class="section-title" style="color:var(--err);">${payload.isChoke ? '⚡ ' : ''}${esc(payload.title)}</h2><button class="ghost-btn sh-close">关闭</button></div>
           ${renderComic(payload.diagramKey, payload.title)}
@@ -1386,7 +1389,7 @@
         }
         html = `<div class="row-between"><h2 class="section-title">哭闹安抚 · 第 ${m.id} 月</h2><button class="ghost-btn sh-close">关闭</button></div>
           <div class="card" style="gap:8px;"><div class="row-between"><p class="sub-title">勾选宝宝当前表现</p><button id="shResetCry" class="ghost-btn">重置</button></div>
-            <div class="cry-choices">${syms.map(s => { const on = selectedSymptoms.has(s.id); return `<button class="chip-btn sh-sym ${on ? 'active' : ''}" data-sid="${s.id}"><span>${s.label}</span><span>${on ? '✓' : '+'}</span></button>`; }).join('')}</div>
+            <div class="cry-choices">${syms.map(s => { const on = selectedSymptoms.has(s.id); return `<button class="chip-btn sh-sym ${on ? 'active' : ''}" data-sid="${s.id}" aria-pressed="${on}" title="${esc(s.label)}">${cryChoice(s)}<span>${on ? '✓' : '+'}</span></button>`; }).join('')}</div>
             ${tips.map(([t, d, cls, col]) => `<div class="${cls}"><p class="sub-title" style="color:${col};">${t}</p><p class="body-text" style="font-size:12.5px;margin-top:3px;">${d}</p></div>`).join('')}
           </div>
           ${fiveS}
@@ -1405,17 +1408,35 @@
         const {date}=payload;
         const input=sheet.querySelector('#planText');
         const readWeights=bindMealPicker(sheet,payload,curRec.mealPlans[date]);
+        const week=weekOf(date);
+        const otherPlans=week.filter(d=>d!==date&&curRec.mealPlans[d]);
+        const scope=sheet.querySelector('#planScope');
+        let wholeWeek=false;
+        function setScope(all){
+          wholeWeek=all;
+          scope.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.scope==='week')===all)));
+          sheet.querySelector('#planSave').textContent=all?`保存整周 · ${shortDate(week[0])} – ${shortDate(week[6])}`:'保存当天食谱';
+        }
+        setScope(!otherPlans.length&&!curRec.mealPlans[date]);
+        scope.querySelectorAll('button').forEach(b=>b.onclick=()=>setScope(b.dataset.scope==='week'));
+        sheet.querySelector('#planSuggest')?.addEventListener('click',()=>setScope(false));
         function persist(value) {
+          if(wholeWeek&&otherPlans.length&&!confirm(`将更新这周七天的食谱，其中另有 ${otherPlans.length} 天已有计划。实际进食记录不会改变。继续吗？`))return;
           const before=curRec.mealPlans, previousWeights=curRec.mealWeights;
           curRec.mealWeights={...previousWeights};
-          if(value) curRec.mealWeights[date]=readWeights();
-          else delete curRec.mealWeights[date];
           curRec.mealPlans={...before};
-          if(value) curRec.mealPlans[date]=value;
-          else delete curRec.mealPlans[date];
+          for(const day of wholeWeek?week:[date]){
+            if(value){
+              curRec.mealPlans[day]=value;
+              curRec.mealWeights[day]=readWeights();
+            }else{
+              delete curRec.mealPlans[day];
+              delete curRec.mealWeights[day];
+            }
+          }
           saveAll();
           if(window.storageFailed) { curRec.mealPlans=before; curRec.mealWeights=previousWeights; return; }
-          closeSheet(); render(); showToast(value?'已保存 '+shortDate(date)+' 食谱':'已移除当天自定义食谱');
+          closeSheet(); render(); showToast(wholeWeek?(value?'已同步周一至周日':'已恢复整周建议'):value?'已保存 '+shortDate(date)+' 食谱':'已移除当天自定义食谱');
         }
         sheet.querySelector('#planSave').onclick=()=>{
           if(!sheet.querySelector('#planWeight').reportValidity()) return;
@@ -1423,7 +1444,7 @@
           persist(input.dataset.restore==='yes'?'':input.value.trim());
         };
         const reset=sheet.querySelector('#planReset');
-        if(reset) reset.onclick=()=>{if(confirm('移除这一天的自定义食谱？')) persist('');};
+        if(reset) reset.onclick=()=>{if(confirm('移除这一天的自定义食谱？')) { setScope(false);persist(''); }};
       }
       sheet.querySelectorAll('.comic-img').forEach(img => img.onclick = () => openLightbox(img.dataset.zoom, img.dataset.alt));
 
@@ -1697,6 +1718,8 @@
           if (it.sub === 'check' && it.checkKey) manualCheckKey = it.checkKey === M.checkpointForMonth(profile.month) ? null : it.checkKey;
         }
         render();
+        const illness=[...document.querySelectorAll('[data-illness]')].find(el=>el.dataset.illness===it.title);
+        if(illness){illness.open=true;illness.querySelector('summary').scrollIntoView({block:'center'});return;}
         const match = it.vaccineId && document.querySelector(`[data-vid="${it.vaccineId}"]`);
         if (match) match.closest('label').scrollIntoView({block:'center'});
         else window.scrollTo({top:0, behavior:'smooth'});
@@ -2122,12 +2145,7 @@
             ${m >= 7 ? `<details class="acc"><summary>${esc(plan.title)}<span class="chev">▾</span></summary><div class="acc-body"><p class="body-text">${esc(plan.tip)}</p></div></details>` : `<p class="desc">${esc(plan.tip)}</p>`}
           </section>
           ${m<7 ? `<section class="card"><h2 class="section-title">${esc(plan.weekTitle)}</h2>${renderWeek(plan,m)}</section>` : ''}`;
-        return `<section class="card">
-            <h2 class="section-title">${feedTab==='day'?'一日作息':'喂养注意事项'}</h2>
-            ${feedTab === 'day' ? `<div class="meal-table">${plan.schedule.map(([k,v]) => `<div class="meal-row"><span class="meal-key">${esc(k)}</span><span>${showAmounts(v)}</span></div>`).join('')}</div>`
-            : `<div class="chip-list">${rules.map(r => `<div class="${r.tag==='err'?'alert-err':r.tag==='warn'?'alert-warn':r.tag==='info'?'alert-info':'alert-ok'}"><p class="sub-title" style="color:${r.tag==='err'?'var(--err)':r.tag==='warn'?'var(--warn)':r.tag==='info'?'var(--info)':'var(--ok)'};">${esc(r.title)}</p><p class="body-text" style="font-size:12.5px;margin-top:3px;">${esc(r.text)}</p></div>`).join('')}</div>`}
-          </section>
-        `;
+        return feedTab==='day'?routineView(plan,m):reminderView(rules,m);
       }
 
       if (m < 6) {
@@ -2229,22 +2247,13 @@
         `;
       }
       // care: 常见病与药箱（全部默认折叠）
-      const breath = M.FEVER_COLD_CARDS.filter(c => M.inMonth(c, m));
-      const skin = M.SKIN_GI_CARDS.filter(c => M.inMonth(c, m));
+      const breath=M.FEVER_COLD_CARDS.filter(c=>M.inMonth(c,m));
+      const skin=M.SKIN_GI_CARDS.filter(c=>M.inMonth(c,m));
       const kit = M.MEDICINE_KIT.filter(x => M.inMonth(x, m));
       const bans = M.MED_BANS.filter(x => M.inMonth(x, m));
       return `<section class="card care-library">
         <div class="row-between"><h2 class="section-title">护理手册</h2><button class="text-link" data-health="red">急救入口 ›</button></div>
-        <div class="care-cats">
-          ${[['breath',`呼吸发热`],['skin',`皮肤肠胃`],['med','药箱禁区']].map(([k,v]) => `<button class="csub-btn ${careSub===k?'active':''}" data-cs="${k}">${ico(k==='breath'?'fever':k==='skin'?'baby':'vitamin',21)}${v}</button>`).join('')}
-        </div>
-        ${careSub === 'med' ? `<div class="chip-list"><h3 class="section-title">用药禁忌</h3>${bans.map(b=>`<p class="body-text alert-err">${esc(b.text)}</p>`).join('')}<h3 class="section-title">常备药品与用品</h3>${kit.map(x=>`<div class="soft-box"><p class="sub-title">${esc(x.name)}</p><p class="desc">${esc(x.note)}</p></div>`).join('')}</div>`
-        : `<input id="careSearch" type="search" class="mini-input" placeholder="在本分类中搜索症状" aria-label="搜索本分类"><p id="noCareHits" class="desc" hidden>没有匹配项，试试其他分类。</p><div class="chip-list symptom-list">${(careSub==='breath'?breath:skin).map((c,i)=>`<details class="acc"><summary><span>${esc(c.title)}</span><span class="chev">▾</span></summary><div class="acc-body care-detail">
-              <p class="body-text alert-warn"><strong>何时就医</strong>${esc(c.doc)}</p>
-              <p class="body-text"><strong>常见症状</strong>${esc(c.sym)}</p>
-              <p class="body-text"><strong>怎么护理</strong>${esc(c.care)}</p>
-              <p class="body-text alert-err"><strong>避免这些做法</strong>${esc(c.avoid)}</p>
-              ${renderComic(c.diagramKey,c.title)}</div></details>`).join('')}</div>`}
+        ${careBrowser(breath,skin,kit,bans)}
       </section>`;
     }
 

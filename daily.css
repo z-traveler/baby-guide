@@ -183,3 +183,37 @@ details.overview {display:block}
 .cry-choices {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .cry-choices button {padding:10px;font-size:13px}
 @media(max-width:360px){.signal-tabs button {font-size:12px}}
+
+.scope-row,.kit-title {display:flex;align-items:center;gap:10px}
+.scope-row {justify-content:space-between;font-size:14px;font-weight:650;margin-bottom:9px}
+#planScope {width:158px;margin:0;display:grid;grid-template-columns:1fr 1fr}
+#actionSheet #planScope button {padding:7px 0;font-size:13px;border-radius:10px;color:var(--muted)}
+#actionSheet #planScope button[aria-pressed=true] {background:var(--card);color:var(--accent-ink);box-shadow:0 2px 6px #78402a1a}
+.rhythm {margin-top:16px}
+.moment {display:grid;grid-template-columns:22% 36px 1fr;gap:10px;align-items:start;font-size:15px;position:relative;padding-bottom:22px}
+.moment:last-child {padding-bottom:0}
+.moment:not(:last-child)::before {content:"";position:absolute;left:calc(22% + 27px);width:2px;top:36px;bottom:0;background:var(--border)}
+.moment b {color:var(--muted);font-size:13px;text-align:right;padding-top:8px}
+.moment strong {display:block;padding-top:6px}
+.moment .desc {margin:3px 0 0;font-size:13px}
+.symbol {display:grid;place-items:center;border-radius:50%;width:36px;height:36px;flex:none;background:var(--primary-soft);color:var(--accent-ink)}
+.symbol.solid {background:#38bc9220;color:var(--ok)}
+.symbol.sleep,.symbol.baby {background:#9681e021;color:#9381cd}
+.symbol.bolt,.symbol.vitamin {background:#f6ac3022;color:var(--warn)}
+.symbol.red {background:#f75d6321;color:var(--err)}
+.cue summary,.symptom-list summary {gap:12px;justify-content:flex-start}
+.cue .chev,.symptom-list .chev {margin-left:auto}
+.care-library [hidden] {display:none!important}
+.care-thumb,.kit-title .care-art {width:58px;height:58px;flex:none;border-radius:15px;overflow:hidden}
+.care-thumb>* {width:100%;height:100%;object-fit:cover}
+.care-art {display:block;aspect-ratio:1;background:url('./img/care-guide.jpg') no-repeat;background-size:400% 400%}
+.symptom-list summary {padding:9px 12px 9px 9px}
+.symptom-list summary small {display:block;color:var(--muted);font-size:12px;font-weight:400;margin-top:3px}
+.care-detail figure {margin:10px 0;text-align:center;color:var(--muted);font-size:12px}
+.care-detail figure .care-art {width:min(100%,235px);border-radius:20px;margin:0 auto 7px}
+.care-detail a {color:var(--accent-ink)}
+
+.cry-label {display:grid;gap:6px;font-weight:600}
+.cry-label svg {color:var(--accent-ink)}
+.sh-sym.active .cry-label svg {color:inherit}
+.moment .desc {text-wrap:pretty}

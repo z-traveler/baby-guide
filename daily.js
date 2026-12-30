@@ -297,7 +297,68 @@ function bindCareGrowth(main){
   if(search)search.oninput=()=>{
     const q=search.value.trim();
     let hits=0;
-    main.querySelectorAll('.symptom-list details').forEach(card=>{card.hidden=!card.textContent.includes(q);if(!card.hidden)hits++;});
+    main.querySelectorAll('.symptom-list details').forEach(card=>{card.hidden=q?!card.textContent.toLowerCase().includes(q.toLowerCase().replace('幼儿急诊','幼儿急疹')):card.dataset.group!==careSub;if(!card.hidden)hits++;});
     main.querySelector('#noCareHits').hidden=hits>0;
   };
+}
+
+function routineSymbol(s){
+  if(/滴剂|维生素|补充|AD|D3/.test(s))return 'vitamin';
+  if(/辅食|餐|饭|粥|水果|主食|米糊|生熟|食物|过敏|致敏/.test(s))return 'solid';
+  if(/奶|乳/.test(s))return 'milk';
+  if(/睡|夜|醒/.test(s))return 'sleep';
+  return 'baby';
+}
+function routineView(plan,m){
+  return `<section class="card"><div class="row-between"><h2 class="section-title">参考作息</h2><button class="text-link open-sh" data-sh="timeline">${ico('calendar',16)} 记录日历 ›</button></div>
+  <div class="rhythm">${plan.schedule.map(([k,v])=>{
+    const kind=routineSymbol(v+k), cut=v.search(/[（(，：]/);
+    return `<div class="moment"><b>${esc(k)}</b><i class="symbol ${kind}">${ico(kind,19)}</i><div><strong>${showAmounts(cut>0?v.slice(0,cut):v)}</strong>${cut>0?`<p class="desc">${showAmounts(v.slice(cut).replace(/^（([^）]+)）$/,'$1').replace(/^[，：+ ]+/,''))}</p>`:''}</div></div>`;
+  }).join('')}</div></section>`;
+}
+function reminderView(rules,m){
+  return [['重点留意',['err','warn']],['日常喂养',['info','ok']]].map(([title,tags])=>{
+    const list=rules.filter(r=>tags.includes(r.tag));
+    return list.length?`<section class="card"><h2 class="section-title">${title}</h2><div class="chip-list">${list.map(r=>{
+      const kind=r.tag==='err'?'red':r.tag==='warn'?'bolt':routineSymbol(r.title);
+      return `<details class="acc cue"><summary><i class="symbol ${kind}">${ico(kind,19)}</i><span>${esc(r.title)}</span><span class="chev">▾</span></summary><div class="acc-body body-text">${esc(r.text)}</div></details>`;
+    }).join('')}</div></section>`:'';
+  }).join('');
+}
+
+function careArt(n,label){
+  return `<span class="care-art" role="img" aria-label="${esc(label)}示意图" style="background-position:${n%4*100/3}% ${Math.floor(n/4)*100/3}%"></span>`;
+}
+function illnessRow(c,group){
+  const n=group==='breath'?M.FEVER_COLD_CARDS.indexOf(c):8+M.SKIN_GI_CARDS.indexOf(c);
+  const label=n===5?'手足口病手掌':c.title;
+  const art=c.diagramKey?renderComicThumb(c.diagramKey,c.title):careArt(n,label);
+  const ref=n===1?'oral-thrush-mouth-thrush':n===2?'roseola':'';
+  const title=c.title.split('（');
+  return `<details class="acc" data-group="${group}" data-illness="${esc(c.title)}" ${group===careSub?'':'hidden'}>
+    <summary><span class="care-thumb">${art}</span><span>${esc(title[0])}${title[1]?`<small>${esc(title[1].replace('）',''))}</small>`:''}</span><span class="chev">▾</span></summary>
+    <div class="acc-body care-detail">
+    <p class="body-text alert-warn"><strong>何时就医</strong>${esc(c.doc)}</p>
+    ${c.diagramKey?renderComic(c.diagramKey,c.title):`<figure>${art}<figcaption>${n===5?'手足口病手掌示意':'科普示意图'} · 不能用于诊断${ref?` · <a href="https://www.nhs.uk/conditions/${ref}/" target="_blank" rel="noopener noreferrer">NHS 图文</a>`:''}</figcaption></figure>`}
+    <p class="body-text"><strong>常见症状</strong>${esc(c.sym)}</p>
+    <p class="body-text"><strong>怎么护理</strong>${esc(c.care)}</p>
+    <p class="body-text alert-err"><strong>避免这些做法</strong>${esc(c.avoid)}</p></div></details>`;
+}
+function careBrowser(breath,skin,kit,bans){
+  const tabs=[['breath','发热感染','fever'],['skin','皮肤肠胃','baby'],['med','家庭药箱','vitamin']];
+  return `<div class="care-cats">${tabs.map(([k,v,i])=>`<button class="csub-btn ${careSub===k?'active':''}" data-cs="${k}">${ico(i,21)}${v}</button>`).join('')}</div>`+
+    (careSub==='med'?`<div class="chip-list"><h3 class="section-title">${ico('red')} 用药禁忌</h3>${bans.map(b=>`<p class="body-text alert-err">${esc(b.text)}</p>`).join('')}
+    <h3 class="section-title kit-title">${careArt(15,'家庭药箱')}常备药品与用品</h3>${kit.map(x=>`<details class="acc"><summary>${esc(x.name)}<span class="chev">▾</span></summary><div class="acc-body body-text">${esc(x.note)}</div></details>`).join('')}</div>`
+    :`<input id="careSearch" type="search" class="mini-input" placeholder="跨分类搜症状，如白斑、出疹" aria-label="搜索常见病"><p id="noCareHits" class="desc" hidden>当前月龄暂无匹配，试试其他关键词。</p><div class="chip-list symptom-list">${breath.map(c=>illnessRow(c,'breath')).join('')}${skin.map(c=>illnessRow(c,'skin')).join('')}</div>`);
+}
+
+function cryChoice(s){
+  const [icon,text]=({
+    hungry:['milk','距上次喂奶较久'],gas:['baby','脸红蹬腿、肚子紧'],evening:['sleep','傍晚定时哭闹'],
+    putdown:['sleep','放床就醒'],tired:['sleep','揉眼哈欠、怕吵'],teeth:['baby','流口水、啃手抓耳'],
+    sep:['sos','分开或认生时哭'],skill:['who','夜里翻爬扶站卡住'],sleepreg:['sleep','突然拒睡或夜醒'],
+    sayno:['psych','总说不、想自己来'],hit:['bolt','打人咬人、抢玩具'],tantrum:['bolt','打滚或失控大哭'],
+    fear:['sleep','害怕或噩梦惊醒'],potty:['diaper','抗拒马桶、憋便'],school:['baby','放学后情绪爆发']
+  })[s.id]||['baby',s.label];
+  return `<span class="cry-label">${ico(icon,20)}${esc(text)}</span>`;
 }
