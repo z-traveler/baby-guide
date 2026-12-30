@@ -319,6 +319,18 @@
     .plan-copy em { font-style:normal; font-size:11px; color:var(--ok); background:var(--ok-soft); padding:2px 5px; border-radius:5px; margin-right:6px; }
     .plan-nav button { min-height:38px; font-size:13px; }
     .plan-nav button[data-week="0"] { color:var(--text); font-weight:700; }
+    .pick-tabs { display:flex; gap:6px; flex-wrap:wrap; }
+    .pick-tabs button { min-height:34px; font-size:13px; }
+    #planChosen { border:1px solid var(--border); border-radius:14px; background:var(--card); padding:4px 10px; max-height:26svh; overflow:auto; }
+    .picked-food { display:grid; grid-template-columns:1fr 90px 32px; gap:6px; align-items:center; font-size:14px; min-height:42px; overflow-wrap:anywhere; }
+    .picked-food + .picked-food { border-top:1px solid var(--border); }
+    .picked-food select,.picked-food button { color:var(--accent-ink); background:var(--primary-soft); border:none; border-radius:8px; padding:5px; min-height:32px; font-size:13px; }
+    .picked-food button { background:none; color:var(--muted); font-size:20px; }
+    #planFoods { display:flex; gap:6px; flex-wrap:wrap; max-height:22svh; overflow:auto; }
+    #planFoods button { background:var(--card); color:var(--text); border:1px solid var(--border); padding:8px 10px; border-radius:10px; font-size:13px; min-height:37px; overflow-wrap:anywhere; }
+    #planFoods button[aria-pressed=true] { color:var(--ok); background:var(--ok-soft); border-color:var(--ok); }
+    #planSave { position:sticky; bottom:0; }
+    #moreFoods summary { cursor:pointer; padding:6px 0; }
     #planText { padding:12px; font-size:16px; line-height:1.6; resize:vertical; }
     .week-list .meal-row[data-plan-row] { align-items:center; padding-block:6px; }
     .food-list { display: flex; flex-direction: column; gap: 8px; }
@@ -1021,9 +1033,14 @@
         const {date,day,suggestion,previous} = payload;
         const mine = curRec.mealPlans[date];
         html = `<div class="row-between"><h2 class="section-title">${shortDate(date)} ${day} · 编辑食谱</h2><button class="ghost-btn sh-close">取消</button></div>
-          <div class="row-between"><label for="planText" class="sub-title">我的安排</label><button class="text-link" id="planClear">清空输入</button></div>
-          <textarea id="planText" class="mini-input" rows="4" maxlength="600" placeholder="写下食材和分量（g / ml），多餐可换行">${esc(mine||suggestion)}</textarea>
-          ${suggestion?`<div id="planHint" class="soft-box ${mine && mine!==suggestion?'':'hidden'}"><div class="row-between"><b class="sub-title">月龄建议</b><button class="text-link" id="planSuggest">填入建议</button></div><div class="plan-copy">${showAmounts(suggestion)}</div></div>`:''}
+          <div class="row-between"><div class="pick-tabs" id="planMeals"></div><button class="text-link" id="planClear" style="flex:none">清空当天</button></div>
+          <div id="planChosen"></div>
+          <div id="planCats" class="pick-tabs"></div>
+          <div id="planFoods"></div>
+          <details id="moreFoods"><summary class="text-link">没找到？手动补充或修改</summary>
+            <textarea id="planText" class="mini-input" aria-label="手动编辑食谱" rows="3" placeholder="食材之间用 + 分开，多餐可换行"></textarea>
+          </details>
+          ${suggestion?'<button class="text-link" id="planSuggest">重新选用当天建议</button>':''}
           <div class="row-between ${previous||mine?'':'hidden'}">${previous?'<button class="text-link" id="planLast">沿用上周同一天</button>':''}${mine?`<button class="text-link" id="planReset">${suggestion?'恢复当天建议':'移除当天安排'}</button>`:''}</div>
           <button class="primary-btn" id="planSave">保存当天食谱</button>
           <p class="desc">计划保存在本机，不会自动记入实际进食记录。</p>`;
@@ -1123,14 +1140,9 @@
 
       if (type==='mealPlan') {
         sheet.scrollTop=0;
-        const {date,suggestion,previous}=payload;
+        const {date}=payload;
         const input=sheet.querySelector('#planText');
-        const hint=sheet.querySelector('#planHint');
-        input.oninput=()=>hint?.classList.toggle('hidden',input.value===suggestion);
-        for(const [id,value] of [['planClear',''],['planSuggest',suggestion],['planLast',previous]]) {
-          const btn=sheet.querySelector('#'+id);
-          if(btn) btn.onclick=()=>{input.value=value; input.oninput(); input.focus();};
-        }
+        bindMealPicker(sheet,payload,curRec.mealPlans[date]);
         function persist(value) {
           const before=curRec.mealPlans;
           curRec.mealPlans={...before};
@@ -1141,7 +1153,7 @@
           closeSheet(); render(); showToast(value?'已保存 '+shortDate(date)+' 食谱':'已移除当天自定义食谱');
         }
         sheet.querySelector('#planSave').onclick=()=>{
-          if(!input.value.trim()) return showToast('请输入食谱，暂不安排可填“休息”');
+          if(!input.value.trim()) return showToast('请先点选食材或手动补充');
           persist(input.value.trim());
         };
         const reset=sheet.querySelector('#planReset');
@@ -1620,6 +1632,105 @@
           ['蛋黄泥','½–1 个'], ['猪肝粉或泥','少许'], ['婴标猪肝粉','少许']
         ]);
     }
+    function bindMealPicker(sheet, payload, mine) {
+      const {suggestion,previous}=payload;
+      const el=id=>sheet.querySelector('#'+id);
+      const input=el('planText');
+      const month=profile.month, plan=F.getPlanForMonth(month,profile.foodPrep);
+      const amounts=month===7?mealAmounts(plan):new Map();
+      const groups=new Map();
+      function add(group,name) {
+        if(!name) return;
+        if(!groups.has(group)) groups.set(group,new Set());
+        groups.get(group).add(name);
+      }
+      if(month===7) {
+        for(const [,grain,protein,veg] of plan.week) {
+          add('主食',grain); add('肉蛋豆',protein); add('蔬果',veg);
+        }
+        add('用油','核桃油'); add('用油','亚麻籽油');
+      } else if(month>7) {
+        for(const [,menu] of plan.week) {
+          for(const dish of menu.replace(/[早午晚]：/g,'').split(/[+｜]/)) add('本周',dish.trim());
+        }
+      }
+      for(const food of [...F.getFoodsForMonth(month,profile.foodPrep),...curRec.customFoods]) {
+        if(foodStatus[food.id]===3) continue;
+        const group=food.isCustom?'我的':({'主食谷物':'主食','肉蛋水产豆':'肉蛋豆','蔬菜':'蔬果','水果':'蔬果'}[food.cat]||'其他');
+        const names=food.isCustom?[food.name]:food.name.split('/');
+        for(let name of names) {
+          if(!food.isCustom && month===7) {
+            name=name.replace(/^自制([大小]米糊)$/,'$1');
+            if(groups.get(group)?.has(name+'泥')) name+='泥';
+          }
+          add(group,name);
+        }
+      }
+      const splitLine=line=>{
+        const label=line.match(/^(早餐|午餐|晚餐|加餐|早|午|晚)[：:]/)?.[0]||'';
+        return {label,items:line.slice(label.length).split(/\s*\+\s*/).map(s=>s.trim()).filter(Boolean)};
+      };
+      const parts=item=>{
+        const match=item.match(/^(.+?)\s*((?:[\d½.]+(?:[–-][\d.]+)?\s*(?:g|ml|滴|个|片|勺)|少许))$/i);
+        return match?[match[1],match[2]]:[item,''];
+      };
+      let group=groups.keys().next().value, active=0, lines;
+      const buttons=(list,key,current)=>list.map((name,i)=>`<button class="pill-mini ${current===i?'active':''}" data-${key}="${i}" aria-pressed="${current===i}">${esc(name)}</button>`).join('');
+      function draw(write=true) {
+        if(write) input.value=lines.filter(l=>l.items.length).map(l=>l.label+l.items.join(' + ')).join('\n');
+        const items=lines[active].items;
+        el('planMeals').innerHTML=buttons(lines.map((l,i)=>l.label.slice(0,-1)||'第 '+(i+1)+' 餐'),'course',active)
+          +`<button class="pill-mini" id="addCourse">＋ 加一餐</button>`;
+        el('planChosen').innerHTML=items.map((item,i)=>{
+          if(/焯水$|后再吃$|可换半颗|已排敏/.test(item)) {
+            return `<div class="picked-food"><span style="grid-column:span 2" class="desc">备注 · ${esc(item)}</span><button data-drop="${i}" aria-label="移除备注">×</button></div>`;
+          }
+          const [name,amount]=parts(item);
+          const units=/核桃油|亚麻籽油/.test(name)?['1 滴','2 滴','3 滴']:['5 g','10 g','15 g','20 g','25 g','30 g','40 g','50 g','60 g','80 g','100 g','30 ml','60 ml','90 ml','120 ml','150 ml','½ 个','1 个'];
+          const choices=[...new Set(['',amount,amounts.get(name),...units].filter(v=>v!=null))];
+          return `<div class="picked-food"><span>${esc(name)}</span><select aria-label="${esc(name)}分量" data-portion="${i}">${choices.map(v=>`<option value="${esc(v)}" ${v===amount?'selected':''}>${esc(v||'选分量')}</option>`).join('')}</select><button data-drop="${i}" aria-label="移除${esc(name)}">×</button></div>`;
+        }).join('')||'<div class="desc">点下方食材加入这一餐</div>';
+        const cats=[...groups.keys()], foods=[...groups.get(group)];
+        el('planCats').innerHTML=buttons(cats,'category',cats.indexOf(group));
+        const index=name=>items.findIndex(item=>parts(item)[0]===name||item===name);
+        el('planFoods').innerHTML=foods.map((name,i)=>{
+          const on=index(name)>=0;
+          return `<button data-pick="${i}" aria-pressed="${on}">${on?'✓ ':''}${esc(name)}</button>`;
+        }).join('');
+        el('planSuggest')?.classList.toggle('hidden',input.value===suggestion);
+        const bind=(key,fn)=>sheet.querySelectorAll('[data-'+key+']').forEach(btn=>btn.onclick=()=>fn(+btn.dataset[key]));
+        bind('category',i=>{group=cats[i];draw(false);el('planFoods').scrollTop=0;});
+        bind('course',i=>{active=i;draw(false);});
+        el('addCourse').onclick=()=>{
+          if(!items.length) return showToast('请先选择这一餐的食材');
+          lines.push(splitLine(''));active=lines.length-1;draw(false);
+        };
+        bind('drop',i=>{items.splice(i,1);draw();});
+        bind('pick',i=>{
+          const name=foods[i],pos=index(name);
+          if(pos>=0) items.splice(pos,1);
+          else items.push([name,amounts.get(name)].filter(Boolean).join(' '));
+          draw();
+          if(pos<0) el('planChosen').scrollTop=el('planChosen').scrollHeight;
+        });
+        sheet.querySelectorAll('[data-portion]').forEach(sel=>sel.onchange=()=>{
+          const i=+sel.dataset.portion;
+          items[i]=[parts(items[i])[0],sel.value].filter(Boolean).join(' '); draw();
+        });
+      }
+      function loadText(value) {
+        if(input.value!==value) input.value=value;
+        lines=value.split('\n').map(splitLine);
+        active=0;draw(false);
+      }
+      input.oninput=()=>loadText(input.value);
+      for(const [id,value] of [['planClear',''],['planSuggest',suggestion],['planLast',previous]]) {
+        const btn=el(id);
+        if(btn) btn.onclick=()=>loadText(value);
+      }
+      loadText(mine||suggestion);
+    }
+
     function openMealEditor(date) {
       const day = '周'+'日一二三四五六'[new Date(date+'T12:00:00').getDay()];
       const plan = F.getPlanForMonth(profile.month,profile.foodPrep);
