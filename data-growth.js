@@ -203,37 +203,65 @@ window.APP_GROWTH = {
     </svg>`;
   },
 
-  VACCINES: [
-    { id: 'v_hepb1', month: 0, ageLabel: '出生', name: '乙肝疫苗 第 1 剂', free: true, dose: '1/3', note: '出生 24 小时内产科接种。' },
-    { id: 'v_bcg', month: 0, ageLabel: '出生', name: '卡介苗（预防结核）', free: true, dose: '1/1', note: '左臂三角肌；约 2–4 周会出现红肿小脓疱结痂，勿挑破挤压！' },
-    { id: 'v_hepb2', month: 1, ageLabel: '1 月', name: '乙肝疫苗 第 2 剂', free: true, dose: '2/3', note: '常规免费免疫规划。' },
-    { id: 'v_ipv1', month: 2, ageLabel: '2 月', name: '脊灰灭活疫苗（IPV）第 1 剂', free: true, dose: '1/4', note: '也可遵医嘱选择自费五联疫苗替代脊灰+百白破+Hib。' },
-    { id: 'v_rv1', month: 2, ageLabel: '2 月', name: '轮状病毒疫苗 第 1 剂（口服）', free: false, dose: '自费', note: '五价轮状首剂有严格时间窗（6–12 周龄内），别错过！' },
-    { id: 'v_pcv1', month: 2, ageLabel: '2 月', name: '13 价肺炎疫苗 第 1 剂', free: false, dose: '1/4', note: '预防侵袭性肺炎球菌感染，强烈推荐的自费疫苗之一。' },
-    { id: 'v_pent1', month: 2, ageLabel: '2 月', name: '五联疫苗 第 1 剂（可选替代）', free: false, dose: '1/4', note: '含白喉/破伤风/百日咳/脊灰/Hib，可少打 8 针。' },
-    { id: 'v_ipv2', month: 3, ageLabel: '3 月', name: '脊灰灭活疫苗（IPV）第 2 剂', free: true, dose: '2/4', note: '若已接种五联则无需重复。' },
-    { id: 'v_dtap1', month: 3, ageLabel: '3 月', name: '百白破疫苗 第 1 剂', free: true, dose: '1/4', note: '若已接种五联则无需重复；2025 后部分地区 2 月龄起按当地程序。' },
-    { id: 'v_bopv3', month: 4, ageLabel: '4 月', name: '脊灰减毒活疫苗 第 3 剂', free: true, dose: '3/4', note: '若走五联路线则无需单独口服。' },
-    { id: 'v_dtap2', month: 4, ageLabel: '4 月', name: '百白破疫苗 第 2 剂', free: true, dose: '2/4', note: '接种后留意低热与局部红肿。' },
-    { id: 'v_pcv2', month: 4, ageLabel: '4 月', name: '13 价肺炎疫苗 第 2 剂', free: false, dose: '2/4', note: '与上一剂至少间隔 4–8 周。' },
-    { id: 'v_dtap3', month: 5, ageLabel: '5 月', name: '百白破疫苗 第 3 剂', free: true, dose: '3/4', note: '完成基础免疫 3 剂。' },
-    { id: 'v_hepb3', month: 6, ageLabel: '6 月', name: '乙肝疫苗 第 3 剂', free: true, dose: '3/3', note: '完成乙肝全程 3 剂免疫。' },
-    { id: 'v_mena1', month: 6, ageLabel: '6 月', name: 'A 群流脑多糖疫苗 第 1 剂', free: true, dose: '1/2', note: '也可选自费 AC 结合流脑疫苗替代。' },
-    { id: 'v_pcv3', month: 6, ageLabel: '6 月', name: '13 价肺炎疫苗 第 3 剂', free: false, dose: '3/4', note: '基础针完成，第 4 剂在 12–15 月龄加强。' },
-    { id: 'v_flu1', month: 6, ageLabel: '6 月+', name: '流感疫苗（每年秋季接种）', free: false, dose: '年度', note: '首次接种满 6 月龄需打 2 剂（间隔 ≥4 周），之后每年 1 剂。' },
-    { id: 'v_ev71_1', month: 6, ageLabel: '6 月', name: '手足口病 EV71 疫苗 第 1 剂', free: false, dose: '1/2', note: '重点预防重症手足口，建议 1 岁前完成两剂。' },
-    { id: 'v_ev71_2', month: 7, ageLabel: '7 月', name: '手足口病 EV71 疫苗 第 2 剂', free: false, dose: '2/2', note: '与第 1 剂间隔至少 1 个月。' },
-    { id: 'v_mmr1', month: 8, ageLabel: '8 月', name: '麻腮风疫苗 第 1 剂', free: true, dose: '1/2', note: '接种后 5–12 天可能出现一过性低热或皮疹，属常见反应。' },
-    { id: 'v_je1', month: 8, ageLabel: '8 月', name: '乙脑减毒活疫苗 第 1 剂', free: true, dose: '1/2', note: '免费减毒 2 剂或自费灭活 4 剂二选一。' },
-    { id: 'v_mena2', month: 9, ageLabel: '9 月', name: 'A 群流脑多糖疫苗 第 2 剂', free: true, dose: '2/2', note: '与第 1 剂间隔 ≥3 个月。' },
-    { id: 'v_pcv4', month: 12, ageLabel: '12–15 月', name: '13 价肺炎疫苗 第 4 剂（加强）', free: false, dose: '4/4', note: '完成全程加强免疫。' },
-    { id: 'v_var1', month: 12, ageLabel: '12 月', name: '水痘疫苗 第 1 剂', free: false, dose: '1/2', note: '部分省市已纳入免费，建议按当地社区门诊通知。' },
-    { id: 'v_hepa', month: 18, ageLabel: '18 月', name: '甲肝减毒活疫苗（1 剂）', free: true, dose: '1/1', note: '若选自费甲肝灭活则需 2 剂（间隔 6 月）。' },
-    { id: 'v_mmr2', month: 18, ageLabel: '18 月', name: '麻腮风疫苗 第 2 剂', free: true, dose: '2/2', note: '完成麻腮风两剂免疫。' },
-    { id: 'v_dtap4', month: 18, ageLabel: '18 月', name: '百白破疫苗 第 4 剂（加强）', free: true, dose: '4/4', note: '若走五联路线，18 月打五联第 4 剂加强。' },
-    { id: 'v_je2', month: 24, ageLabel: '24 月', name: '乙脑减毒活疫苗 第 2 剂', free: true, dose: '2/2', note: '完成乙脑减毒两剂全程。' },
-    { id: 'v_menac', month: 36, ageLabel: '36 月', name: 'A+C 群流脑多糖疫苗 第 1 剂', free: true, dose: '1/2', note: '入园前重点核查疫苗本是否漏针！' }
-  ],
+  // ID 与本地接种记录绑定。overlap 标识可能重叠的抗原和剂次，仅提示核对，不推断免疫状态。
+  VACCINES: (() => {
+    const rows = [];
+    function add(id, month, name, fee, note, overlap = [], ageLabel = '', through = month) {
+      rows.push({id:'v_'+id, month, through, name, fee, note, overlap,
+        ageLabel:ageLabel || (month === 0 ? '出生' : month >= 36 ? month/12+' 岁' : month+' 月龄')});
+    }
+    const free = '免费', paid = '自费', local = '因地而异';
+    add('hepb1',0,'乙肝 第 1 剂',free,'出生后 24 小时内。');
+    add('bcg',0,'卡介苗',free,'出生时接种。');
+    add('hepb2',1,'乙肝 第 2 剂',free,'');
+    add('hepb3',6,'乙肝 第 3 剂',free,'');
+
+    add('ipv1',2,'脊灰 IPV 第 1 剂',free,'注射灭活疫苗。',['polio1']);
+    add('ipv2',3,'脊灰 IPV 第 2 剂',free,'注射灭活疫苗。',['polio2']);
+    add('bopv3',4,'脊灰 bOPV 第 3 剂',free,'口服减毒活疫苗。',['polio3']);
+    add('ipv3',4,'脊灰 IPV 第 3 剂',paid,'注射替代口服，部分地区免费。',['polio3']);
+    add('ipv4',18,'脊灰 IPV 第 4 剂',paid,'全程灭活方案可在 18 月龄或 4 岁加强，按产品及门诊安排择一。部分地区免费。',['polio4'],'18 月龄或 4 岁');
+    add('bopv4',48,'脊灰 bOPV 第 4 剂',free,'常规口服加强。已按程序完成 4 剂含 IPV 疫苗者无需再口服。',['polio4']);
+
+    [2,4,6,18,72].forEach((month,i) => {
+      const n = i+1;
+      add('dtap'+n,month,'百白破 第 '+n+' 剂',free,n===5?'6 岁加强，注意核对既往接种史。':'',['dtap'+n]);
+    });
+    [2,3,4,18].forEach((month,i)=>{
+      const n = i+1;
+      add('pent'+n,month,'五联 第 '+n+' 剂',paid,'含百白破、脊灰 IPV 和 Hib。',['dtap'+n,'polio'+n,'hib'+n]);
+      add('quad'+n,month,'四联 第 '+n+' 剂',paid,'含百白破和 Hib，不含脊灰。',['dtap'+n,'hib'+n]);
+      add('hib'+n,month,'Hib 单苗 第 '+n+' 剂',paid,'b 型流感嗜血杆菌疫苗。剂数随起始年龄和产品而变。',['hib'+n]);
+    });
+
+    add('rv1',1,'轮状病毒 第 1 剂',paid,'五价口服首剂为 6–12 周龄。其他产品程序不同。',[],'6–12 周龄',3);
+    add('rv2',2,'五价轮状病毒 第 2 剂',paid,'按首剂日期计算，不固定在某个月龄。',[],'距首剂 4–10 周',5);
+    add('rv3',3,'五价轮状病毒 第 3 剂',paid,'距第 2 剂 4–10 周，须在 32 周龄内完成。',[],'最晚 32 周龄',7);
+    [2,4,6,12].forEach((month,i)=>add('pcv'+(i+1),month,'13 价肺炎球菌疫苗 第 '+(i+1)+' 剂',paid,
+      i===3?'加强剂。':'婴儿期起种示例，按产品和起种年龄核对。',[],i===3?'12–15 月龄':'',i===3?15:month));
+    add('mena1',6,'A 群流脑多糖 第 1 剂',free,'',['men1']);
+    add('mena2',9,'A 群流脑多糖 第 2 剂',free,'与第 1 剂间隔至少 3 个月。',['men2']);
+    add('menac',36,'A+C 群流脑多糖 第 1 剂',free,'',['men3']);
+    add('menac2',72,'A+C 群流脑多糖 第 2 剂',free,'与上一剂至少间隔 3 年。',['men4']);
+    add('menc1',3,'流脑结合疫苗 · 基础免疫',paid,'AC 或 ACYW135 结合疫苗可有不同起种年龄和剂数。按门诊确认的基础免疫全程记录。',['men1','men2'],'按产品核对',9);
+    add('menc2',36,'流脑疫苗 · 自费加强选择',paid,'可咨询四价流脑疫苗，是否替代本次 A+C 群疫苗以门诊核定为准。',['men3']);
+    add('flu1',6,'流感疫苗 · 首剂',paid,'满 6 月龄可咨询。每年按当季通知接种，部分地区免费。',[],'6 月龄起');
+    add('flu2',7,'流感灭活疫苗 · 首次接种第 2 剂',paid,'首次接种需两剂时，间隔至少 4 周。',[],'首剂后至少 4 周');
+    add('ev71_1',6,'手足口病 EV71 第 1 剂',paid,'仅针对 EV71。');
+    add('ev71_2',7,'手足口病 EV71 第 2 剂',paid,'与第 1 剂间隔 1 个月。');
+    add('mmr1',8,'麻腮风 第 1 剂',free,'');
+    add('mmr2',18,'麻腮风 第 2 剂',free,'');
+    add('je1',8,'乙脑减毒活疫苗 第 1 剂',free,'减毒方案共 2 剂。',['je1','je2']);
+    add('je2',24,'乙脑减毒活疫苗 第 2 剂',free,'',['je3']);
+    [8,8,24,72].forEach((month,i)=>add('jei'+(i+1),month,'乙脑灭活疫苗 第 '+(i+1)+' 剂',local,
+      i===1?'与首剂间隔 7–10 天。':'灭活方案共 4 剂，与减毒方案择一。',['je'+(i+1)]));
+    add('var1',12,'水痘疫苗 第 1 剂',local,'部分地区免费，接种时间按当地安排。',[],'12–18 月龄',18);
+    add('var2',48,'水痘疫苗 第 2 剂',local,'此处以 4 岁为例，具体年龄按当地程序。');
+    add('hepa',18,'甲肝减毒活疫苗',free,'单剂方案。',['ha1','ha2']);
+    add('hai1',18,'甲肝灭活疫苗 第 1 剂',local,'灭活方案共 2 剂，与减毒方案择一。',['ha1']);
+    add('hai2',24,'甲肝灭活疫苗 第 2 剂',local,'与首剂至少间隔 6 个月，按门诊预约接种。',['ha2']);
+    return rows.sort((a,b)=>a.month-b.month || a.ageLabel.localeCompare(b.ageLabel,'zh-CN'));
+  })(),
 
   VACCINE_CARE_TIPS: [
     '接种后务必在门诊留观 30 分钟，无异常再离开。',

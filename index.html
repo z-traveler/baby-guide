@@ -381,11 +381,11 @@
       box-shadow: var(--shadow);
     }
     .comic-thumb {
-      width: 100%; aspect-ratio: 4 / 3; border-radius: 10px; overflow: hidden;
+      width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden;
       background: var(--soft); border: 1px solid var(--border); position: relative;
       display: flex; align-items: center; justify-content: center;
     }
-    .comic-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .comic-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
     .comic-thumb svg { width: 100%; height: 100%; display: block; }
     .comic-num {
       position: absolute; top: 5px; left: 5px; min-width: 20px; height: 20px; padding: 0 5px;
@@ -532,6 +532,15 @@
     .care-detail { display:grid; gap:10px; }
     .care-detail strong { display:block; font-size:12px; margin-bottom:2px; }
     .vax-row { background:var(--card); }
+    .vax-filters { display:grid; grid-template-columns:repeat(5,1fr); gap:4px; }
+    .vax-filters button { padding-inline:2px; }
+    .vax-info { display:grid; gap:3px; font-size:13px; }
+    .vax-info .desc, .vax-warning { font-size:12px; }
+    .vax-warning { color:var(--accent-ink); font-weight:600; }
+    .polio-guide { font-size:13px; gap:7px; }
+    .polio-guide b { display:inline-block; min-width:5.6em; color:var(--accent-ink); }
+    .acc-body a { color:var(--info); }
+    .acc-body p { margin:0; }
     .vax-row.checked { background:var(--soft); border-color:var(--border); color:var(--muted); }
     .group-heading { margin:8px 0 2px; font-size:13px; color:var(--accent-ink); }
     @media(max-width:370px) {
@@ -580,7 +589,7 @@
   <script src="./data-modules.js"></script>
   <script src="./data-feeding.js?v=6"></script>
   <script src="./data-diagrams.js"></script>
-  <script src="./data-growth.js"></script>
+  <script src="./data-growth.js?v=9"></script>
   <script>
     const MONTHS = window.APP_MONTHS || [];
     const M = window.APP_MODULES || {};
@@ -588,7 +597,7 @@
     const D = window.APP_DIAGRAMS || {};
     const G = window.APP_GROWTH || {};
     const CP_KEYS = ['2','4','6','9','12','15','18','24','30','36'];
-    const READY_COMICS = new Set(['temp_u3','breath','lethargy','seizure','purpura','vomit_stool','choke_u1','choke_1p']);
+    const READY_COMICS = new Set(['temp_u3','breath','lethargy','dehydration','seizure','purpura','vomit_stool','head_fall','choke_u1','choke_1p']);
 
     const STORE_PROFILES = 'baby_profiles_v4';
     const STORE_RECORDS = 'baby_records_v4';
@@ -1301,7 +1310,7 @@
       (M.EXPERIMENTS || []).forEach(e => idx.push({ cat:'grow', minM:e.minM||1, maxM:e.maxM||36, p:2, title:`实验：${e.title}`, text:`${e.setup} ${e.finding} ${e.lesson}`, view:'grow', sub:'psych', sub2:'focus', lbl:'心理实验' }));
       ((M.BOOKS_DATA && M.BOOKS_DATA.cui && M.BOOKS_DATA.cui.cards) || []).forEach(c => idx.push({ cat:'grow', minM:c.minM||1, maxM:c.maxM||36, p:4, title:`崔玉涛：${c.title}`, text:`${c.body} ${(c.steps||[]).join(' ')}`, view:'grow', sub:'psych', sub2:'focus', lbl:'崔玉涛' }));
       ((M.BOOKS_DATA && M.BOOKS_DATA.white && M.BOOKS_DATA.white.stages) || []).forEach(s => idx.push({ cat:'grow', minM:s.minM||1, maxM:s.maxM||36, p:3, title:`从出生到三岁：${s.tag}`, text:`${s.desc} ${(s.steps||[]).join(' ')}`, view:'grow', sub:'psych', sub2:'focus', lbl:'从出生到三岁' }));
-      (G.VACCINES || []).forEach(v => idx.push({ cat:'grow', minM:Math.max(1, v.month), maxM:Math.max(1, v.month), p:4, title:`疫苗：${v.name}`, text:`${v.ageLabel} · ${v.free?'免费':'自费'} · ${v.note}`, view:'grow', sub:'vax', lbl:'疫苗清单' }));
+      (G.VACCINES || []).forEach(v => idx.push({ cat:'grow', minM:Math.max(1, v.month), maxM:Math.max(1, v.through), p:4, title:`疫苗：${v.name}`, text:`${v.ageLabel} · ${v.fee} · ${v.note}`, vaccineId:v.id, view:'grow', sub:'vax', lbl:'疫苗清单' }));
       CP_KEYS.forEach(k => { const cp = M.CHECKPOINTS && M.CHECKPOINTS[k]; if (!cp) return; idx.push({ cat:'grow', minM:Number(k), maxM:Number(k), p:2, title:`${cp.label}龄发育自查`, text:(cp.items||[]).map(x=>x.text).join('；'), view:'grow', sub:'check', checkKey:k, lbl:'发育自查' }); });
       (M.SYMPTOMS || []).forEach(s => { const cm = M.CRY_MAP && M.CRY_MAP[s.id]; idx.push({ cat:'health', minM:s.minM||1, maxM:s.maxM||36, p:4, title:`哭闹：${s.label}`, text:cm?`${cm[0]} ${cm[1]}`:'', sheet:'sos', lbl:'哭闹急救' }); });
       (M.COPING_CARDS || []).forEach(c => idx.push({ cat:'health', minM:c.minM||1, maxM:c.maxM||36, p:4, title:`锦囊：${c.title}`, text:`${c.when} ${c.steps} ${c.line}`, sheet:'sos', lbl:'哭闹急救' }));
@@ -1361,7 +1370,10 @@
           if (it.sub === 'psych' && it.sub2) { psychSub = it.sub2; if (!it.inCur) showAllPsych = true; }
           if (it.sub === 'check' && it.checkKey) manualCheckKey = it.checkKey === M.checkpointForMonth(profile.month) ? null : it.checkKey;
         }
-        render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+        render();
+        const match = it.vaccineId && document.querySelector(`[data-vid="${it.vaccineId}"]`);
+        if (match) match.closest('label').scrollIntoView({block:'center'});
+        else window.scrollTo({top:0, behavior:'smooth'});
       });
     }
     function openSearch() {
@@ -1777,6 +1789,57 @@
       return `<section class="card"><div class="row-between"><h2 class="section-title">气质报告</h2><span class="tag mono">${r.total}/30</span></div><div class="${prof.bg}"><p class="sub-title" style="color:${prof.color};">${prof.badge}</p><p class="body-text" style="font-size:12.5px;margin-top:4px;">${prof.summary}</p></div>${M.TEMP_DIMS.map(d=>`<div class="dim-row"><div class="row-between" style="font-size:12px;"><strong>${d.name}</strong><span class="mono desc">${r.pcts[d.key]}%</span></div><div class="bar-track"><div class="bar-fill" style="width:${Math.max(8,r.pcts[d.key])}%;background:var(--chart-2);"></div></div><div class="dim-labels"><span>${d.low}</span><span>${d.high}</span></div></div>`).join('')}<div class="alert-ok"><p class="body-text" style="font-size:12.5px;">${prof.tips[sKey]}</p></div><button id="retakeTempBtn" class="secondary-btn">重新测评</button></section>`;
     }
 
+    function renderVaccineList(am, allVax, doneSet) {
+      const filters = [['recent','近期'],['polio','脊灰'],['free','免费'],['paid','自费'],['all','全部']];
+      const list = allVax.filter(v=>{
+        if (vaxFilter==='recent') return v.month<=am && v.through>=am-1;
+        if (vaxFilter==='polio') return v.overlap.some(key=>key.startsWith('polio'));
+        if (vaxFilter==='free') return v.fee!=='自费';
+        if (vaxFilter==='paid') return v.fee!=='免费';
+        return true;
+      });
+      const recorded = allVax.filter(v=>doneSet.has(v.id));
+      const polio = vaxFilter==='polio';
+      return `<div class="wrap-row vax-filters">${filters.map(([k,label])=>
+        `<button class="pill-mini vax-f-btn ${vaxFilter===k?'active':''}" data-vf="${k}" aria-pressed="${vaxFilter===k}">${label}</button>`).join('')}</div>
+        ${polio ? `<div class="soft-box polio-guide">
+          <strong>脊灰第 4 剂怎么查？</strong>
+          <div><b>常规免费</b>4 岁口服 bOPV</div>
+          <div><b>全程 IPV</b>18 月龄或 4 岁注射，通常自费</div>
+          <div><b>全程五联</b>18 月龄加强，已含 IPV</div>
+          <p class="desc">按程序完成 4 剂含 IPV 疫苗后，4 岁无需再口服。混合接种请带接种证让门诊核对。</p>
+        </div>` : ''}
+        <p class="desc">${vaxFilter==='recent'?`实际 ${am} 月龄 · 本月及上月。`:''}只勾接种证上的实际项目。替代方案不必全部接种，费用以当地为准。</p>
+        <details class="acc"><summary>联合疫苗和接种时间怎么读？<span class="chev">▾</span></summary>
+          <div class="acc-body">
+            <p>百白破单苗按 2、4、6、18 月龄和 6 岁列出。四联和五联按 2、3、4、18 月龄举例，两者都含百白破和 Hib，只有五联含脊灰。</p>
+            <p>乙脑、甲肝的减毒与灭活方案分别择一。标有「因地而异」的项目在两种费用筛选中都会显示。</p>
+            <p>清单以中国大陆常见程序为例，含 4 岁和 6 岁后续剂次。不同产品、起种年龄或补种时间可能不同，请按接种证和门诊预约安排。</p>
+          </div>
+        </details>
+        <div class="chip-list">${list.length ? list.map((v,i)=>{
+          const checked=doneSet.has(v.id);
+          const matches=recorded.filter(r=>r.id!==v.id && r.overlap.some(key=>v.overlap.includes(key)));
+          const heading = v.ageLabel!==list[i-1]?.ageLabel ? `<h3 class="group-heading">${esc(v.ageLabel)}</h3>` : '';
+          return `${heading}<label class="vax-row ${checked?'checked':''}">
+            <input type="checkbox" class="vax-cb" data-vid="${v.id}" ${checked?'checked':''}>
+            <span class="vax-info">
+              <strong>${esc(v.name)} <span class="${v.fee==='免费'?'free-tag':'paid-tag'}">${v.fee}</span></strong>
+              ${v.note?`<span class="desc">${esc(v.note)}</span>`:''}
+              ${matches.length?`<span class="vax-warning">已记${matches.map(r=>esc(r.name)).join('、')}，可能重叠，请核对。</span>`:''}
+            </span></label>`;
+        }).join(''):'<p class="desc">近期没有列出的项目，可查看「全部」。</p>'}</div>
+        <details class="acc"><summary>接种程序参考来源<span class="chev">▾</span></summary>
+          <div class="acc-body">
+            <a href="https://www.ndcpa.gov.cn/jbkzzx/c100014/common/content/content_2073005020766703616.html">国家疾控局 · 儿童免疫程序（2026 年版）</a>
+            <a href="https://zbcdc.zibo.gov.cn/art/2025/10/22/art_19936_2966857.html">淄博市疾控中心 · 三种脊灰方案</a>
+            <a href="https://cdc.fuzhou.gov.cn/zz/ddgz/jkjy/mygh/202501/t20250109_4959258.htm">福州市疾控中心 · 百白破和联合疫苗</a>
+            <a href="https://www.xuancheng.gov.cn/OpennessContent/show/3758615.html">宣城市卫健委 · 乙脑等接种程序</a>
+            <a href="https://www.linshu.gov.cn/info/4867/209652.htm">临沭县 · 非免疫规划疫苗示例</a>
+          </div>
+        </details>`;
+    }
+
     function renderGrow() {
       const m = profile.month, am = actualMonthOf(profile);
       if (growTab === 'month') {
@@ -1790,10 +1853,8 @@
         const latestRec = records.find(r => r[whoMetric] != null && r[whoMetric] !== '');
         const pctEst = (latestRec && G.estimatePercentile) ? G.estimatePercentile(g, whoMetric, latestRec.month, latestRec[whoMetric]) : null;
         const doneSet = new Set(curRec.vaccines || []), allVax = G.VACCINES || [];
-        const recentVax = allVax.filter(v => v.month <= am && v.month >= Math.max(0, am - 1));
-        const filteredVax = vaxFilter==='recent' ? recentVax : allVax.filter(v => vaxFilter === 'all' || v.free === (vaxFilter === 'free'));
         return `<section class="card">
-          <h2 class="section-title">${growTab==='who'?'WHO 生长曲线':`疫苗清单 · 已记录 ${allVax.filter(v=>doneSet.has(v.id)).length}/${allVax.length}`}</h2>
+          <h2 class="section-title">${growTab==='who'?'WHO 生长曲线':`疫苗清单 · 已记录 ${allVax.filter(v=>doneSet.has(v.id)).length} 项`}</h2>
           ${growTab === 'who' ? `
             <div class="row-between">
               <div class="wrap-row">${[['weight','体重'],['height','身长'],['head','头围']].map(([k,v])=>`<button class="pill-mini who-m-btn ${whoMetric===k?'active':''}" data-wm="${k}">${v}</button>`).join('')}</div>
@@ -1804,9 +1865,7 @@
             ${pctEst ? `<p class="desc">${esc(pctEst.note)}</p>` : ''}
             ${records.length ? `<h3 class="sub-title">体检记录</h3><div class="chip-list">${records.map(r=>`<div class="log-row"><div class="log-left"><strong>${esc(r.month)} 月 · ${[r.weight && '体重 '+r.weight+' kg',r.height && '身长 '+r.height+' cm',r.head && '头围 '+r.head+' cm'].filter(Boolean).map(esc).join(' · ')}</strong><span class="log-time">${esc(r.date||'')}</span></div><button class="del-x del-growth-btn" data-gid="${r.id}">×</button></div>`).join('')}</div>` : ''}
           ` : `
-            <div class="wrap-row">${[['recent','近期'],['all','全部'],['free','免费'],['paid','自费']].map(([k,v])=>`<button class="pill-mini vax-f-btn ${vaxFilter===k?'active':''}" data-vf="${k}">${v}</button>`).join('')}</div>
-            ${vaxFilter==='recent'?`<p class="desc">按实际 ${am} 月龄，显示本月和上月的项目${recentVax.length?'。':'。暂无项目，可切换到「全部」。'}</p>`:''}
-            <div class="chip-list">${filteredVax.map((v,i)=>{const on=doneSet.has(v.id);return `${v.ageLabel !== filteredVax[i-1]?.ageLabel ? `<h3 class="group-heading">${esc(v.ageLabel)}</h3>` : ''}<label class="vax-row ${on?'checked':''}"><input type="checkbox" class="vax-cb" data-vid="${v.id}" ${on?'checked':''}/><div style="flex:1;min-width:0;"><div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;"><strong style="font-size:12.5px;">${esc(v.name)}</strong><span class="${v.free?'free-tag':'paid-tag'}">${v.free?'免费':'自费'}</span></div><p class="desc" style="font-size:11.5px;">${esc(v.note)}</p></div></label>`;}).join('')}</div>
+            ${renderVaccineList(am,allVax,doneSet)}
             <details class="acc"><summary><span>接种前后护理贴士</span><span class="chev">▾</span></summary><div class="acc-body"><ol class="step-list">${(G.VACCINE_CARE_TIPS||[]).map(t=>`<li>${esc(t)}</li>`).join('')}</ol></div></details>
           `}
         </section>`;
