@@ -1,4 +1,4 @@
-const CACHE_NAME = 'baby-guide-v13';
+const CACHE_NAME = 'baby-guide-v14';
 const CORE_ASSETS = [
   './',
   './index.html',
