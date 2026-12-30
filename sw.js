@@ -1,4 +1,4 @@
-const CACHE_NAME = 'baby-guide-v6';
+const CACHE_NAME = 'baby-guide-v7';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -8,7 +8,7 @@ const CORE_ASSETS = [
   './data-diagrams.js',
   './data-growth.js',
   './manifest.json',
-  './icon.svg',
+  './img/manman.png',
   './img/med-temp-u3.jpg',
   './img/med-breath.jpg',
   './img/med-lethargy.jpg',

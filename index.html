@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="专属育儿助手" />
+  <meta name="apple-mobile-web-app-title" content="慢慢长大" />
   <meta name="color-scheme" content="light" />
   <meta id="themeColorMeta" name="theme-color" content="#fff5ec" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="./icon.svg" />
-  <title>0–3岁科学育儿助手</title>
+  <link rel="icon" href="./img/manman.png" type="image/png" />
+  <link rel="apple-touch-icon" href="./img/manman.png" />
+  <title>慢慢长大 · 宝宝的日常与成长</title>
   <style>
     :root {
       --bg: #fffaf5;
@@ -425,7 +425,7 @@
     .month-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
     .m-tile { min-height: 42px; border-radius: 11px; border: 1.5px solid var(--border); background: var(--soft); color: var(--text); font-size: 13.5px; font-weight: 600; cursor: pointer; }
     .m-tile.active { background: var(--primary); background: var(--primary-grad); border-color: transparent; color: #fff; }
-    .hero-emoji { font-size: 36px; line-height: 1; }
+    .setup-avatar { width:64px; height:64px; border-radius:50%; align-self:center; }
     .weight-input { width: 70px; min-height: 36px; border-radius: 8px; border: 1.5px solid var(--border); background: var(--card); color: var(--text); font-size: 13.5px; font-weight: 700; text-align: center; }
 
     /* 漫画网格与灯箱 */
@@ -572,6 +572,11 @@
     .diary-tabs button { background:var(--card); color:var(--text); border:1px solid var(--border); border-radius:12px; padding:9px 0; cursor:pointer; }
     .diary-tabs span { display:block; font-size:11px; color:var(--soft-ink); margin-bottom:3px; }
     .diary-tabs strong { font-size:14px; }
+    .diary-tabs [data-mode=solid] { background:var(--ok-soft); }
+    .diary-tabs [data-mode=milk] { background:var(--warn-soft); }
+    .diary-tabs [data-mode=diaper] { background:var(--info-soft); }
+    .diary-tabs [data-mode=vitamin] { background:var(--err-soft); }
+    #diaryForm { scroll-margin-bottom:calc(24px + env(safe-area-inset-bottom)); }
     #diaryForm [data-food] { max-width:100%; white-space:normal; word-break:break-all; }
     #diaryForm input, #diaryForm select { font-size:16px; }
     #diaryForm input::placeholder { font-size:13px; }
@@ -959,7 +964,7 @@
             }).join('')}
           </div>
         </div>
-        <div class="row-between"><strong>${date===today?'今天 · ':''}${month} 月 ${Number(date.slice(-2))} 日</strong><span class="desc">点下方项目记录</span></div>
+        <div class="row-between"><strong>${date===today?'今天 · ':''}${month} 月 ${Number(date.slice(-2))} 日</strong><button type="button" class="pill-mini" id="quickDiaper">尿布 ＋1</button></div>
         <div class="diary-tabs">${types.map((t,i)=>`<button data-mode="${t}" aria-pressed="${mode===t}"><span><i class="dot ${t}"></i>${labels[i]}</span><strong>${esc(counts[i])}</strong></button>`).join('')}</div>
         ${mode ? `<form id="diaryForm" class="card">
           ${fields[mode]}
@@ -974,6 +979,19 @@
 
     function bindDiary(sheet, date, mode) {
       const show = (date, mode='') => openSheet('timeline', {date, mode});
+      function saveEntry(entry) {
+        if (date !== todayStr()) {
+          entry.ts = new Date(date+'T23:59:59').getTime();
+          entry.backfill = true;
+        }
+        addLogEntry(entry, date);
+      }
+      const quickDiaper = sheet.querySelector('#quickDiaper');
+      quickDiaper.hidden = !!mode;
+      quickDiaper.onclick = () => {
+        saveEntry({type:'diaper', kind:'change'});
+        render(); show(date); showToast('已记一次换尿布');
+      };
       sheet.querySelectorAll('[data-date]').forEach(b => b.onclick = () => show(b.dataset.date));
       sheet.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => show(date, b.dataset.mode));
       sheet.querySelectorAll('[data-shift]').forEach(b => b.onclick = () => {
@@ -993,7 +1011,17 @@
         form.elements.food.value = b.dataset.food;
         form.elements.amount.focus();
       });
-      form.scrollIntoView({block:'nearest'});
+      function revealForm() {
+        if (!form.isConnected) return;
+        const view = window.visualViewport;
+        const bottom = Math.min(sheet.getBoundingClientRect().bottom,
+          view ? view.offsetTop + view.height : window.innerHeight);
+        const rect = form.getBoundingClientRect();
+        const space = rect.top - sheet.getBoundingClientRect().top - 12;
+        sheet.scrollTop += Math.max(0, Math.min(space, rect.bottom + 24 - bottom));
+      }
+      requestAnimationFrame(revealForm);
+      form.onfocusin = () => setTimeout(revealForm, 350);
       form.onsubmit = e => {
         e.preventDefault();
         const data = Object.fromEntries(new FormData(form));
@@ -1006,11 +1034,7 @@
           if (mode === 'solid' && !data.food.trim()) { form.elements.food.focus(); return; }
           const entry = mode === 'solid' ? {food:data.food.trim(),amount:Number(data.amount),unit:data.unit} :
             mode === 'milk' ? {ml:Number(data.ml)} : {kind:data.kind};
-          if (date !== todayStr()) {
-            entry.ts = new Date(date+'T23:59:59').getTime();
-            entry.backfill = true;
-          }
-          addLogEntry({type:mode,...entry}, date);
+          saveEntry({type:mode,...entry});
         }
         render(); show(date); showToast('已保存');
       };
@@ -1244,7 +1268,7 @@
       const prepModes = F.FOOD_PREP_MODES || [{key:'homemade',label:'自制辅食',desc:'现做可控油盐'},{key:'commercial',label:'成品辅食',desc:'国标省时便携'}];
       return `
         ${isModal ? `<div class="sheet-handle"></div><div class="row-between"><h2 class="section-title">宝宝档案与设置</h2><button id="closeModalBtn" class="ghost-btn">关闭</button></div>`
-        : `<div class="card" style="text-align:center;gap:6px;padding:20px 16px;"><div class="hero-emoji">👶</div><h1 style="margin:0;font-size:19px;">先设置宝宝档案与喂养方式</h1><p class="desc">选好后自动锁定月龄、奶量模式与辅食方案，随时可点右上角 ⚙️ 修改。</p></div>`}
+        : `<div class="card" style="text-align:center;gap:6px;padding:20px 16px;"><img class="setup-avatar" src="./img/manman.png" alt=""><h1 style="margin:0;font-size:21px;">慢慢长大</h1><p class="desc">先设置宝宝档案与喂养方式，之后可在设置中修改。</p></div>`}
         ${isModal ? `<div class="card" style="gap:8px;"><div class="row-between"><p class="sub-title">多宝切换</p>${store.babies.length > 1 ? `<button id="delBabyBtn" class="ghost-btn" style="color:var(--err);">删除当前</button>` : ''}</div>
           <div class="wrap-row">${store.babies.map(b => `<button class="pill-mini sw-baby-btn ${draft.id === b.id ? 'active' : ''}" data-bid="${esc(b.id)}">👶 ${esc(b.name)}</button>`).join('')}<button id="addBabyBtn" class="pill-mini">+ 添加档案</button></div></div>` : ''}
         <div class="card">
@@ -1493,13 +1517,13 @@
 
       return `
         <header class="baby-hero">
-          <div class="baby-avatar">${ico('baby', 24)}</div>
+          <img class="baby-avatar" src="./img/manman.png" alt="">
           <div class="baby-hero-info">
             <div class="baby-hero-title">
-              <h1>${nameStr}第 ${m.id} 个月</h1>
+              <h1>慢慢长大</h1>
               <span class="baby-cd-badge">${cdTxt}</span>
             </div>
-            <span class="baby-hero-sub">${esc(m.stage)}${premTxt}</span>
+            <span class="baby-hero-sub">${nameStr}第 ${m.id} 个月${premTxt} · ${esc(m.stage)}</span>
           </div>
           <button id="homeSettingsBtn" class="icon-btn" aria-label="设置与档案">${ico('settings', 18)}</button>
         </header>

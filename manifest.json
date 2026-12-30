@@ -1,6 +1,6 @@
 {
-  "name": "0–3岁科学育儿 × 喂养辅食 × 儿童心理",
-  "short_name": "专属育儿助手",
+  "name": "慢慢长大 · 宝宝的日常与成长",
+  "short_name": "慢慢长大",
   "description": "按月龄与喂养方式锁定的 0–36 个月科学育儿、辅食排敏、每日记录、WHO 生长曲线、疫苗与疾病急救离线指南。",
   "start_url": "./",
   "scope": "./",
@@ -10,10 +10,10 @@
   "lang": "zh-CN",
   "icons": [
     {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "./img/manman.png",
+      "sizes": "1254x1254",
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
