@@ -1,10 +1,11 @@
-const CACHE_NAME = 'baby-guide-v20';
+const CACHE_NAME = 'baby-guide-v22';
 const CORE_ASSETS = [
   './',
   './index.html',
   './img/care-guide.jpg',
   './daily.js?v=20',
-  './daily.css?v=20',
+  './daily.css?v=22',
+  './ask.js?v=2',
   './data-months.js',
   './data-modules.js',
   './data-feeding.js?v=6',
@@ -39,7 +40,7 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('fetch', event => {
-  if (event.request.method !== 'GET') return;
+  if (event.request.method !== 'GET'||new URL(event.request.url).origin!==self.location.origin) return;
   event.respondWith(
     fetch(event.request)
       .then(res => {
