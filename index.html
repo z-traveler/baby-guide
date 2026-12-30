@@ -684,7 +684,7 @@
       .diary-tabs strong { font-size:12px; }
     }
   </style>
-  <link rel="stylesheet" href="./daily.css?v=19">
+  <link rel="stylesheet" href="./daily.css?v=20">
 </head>
 <body>
   <div id="shell" class="app-shell">
@@ -719,7 +719,7 @@
   <script src="./data-feeding.js?v=6"></script>
   <script src="./data-diagrams.js"></script>
   <script src="./data-growth.js?v=9"></script>
-  <script src="./daily.js?v=19"></script>
+  <script src="./daily.js?v=20"></script>
   <script>
     const MONTHS = window.APP_MONTHS || [];
     const M = window.APP_MODULES || {};
@@ -1059,14 +1059,22 @@
           <button type="button" data-adjust="1" aria-label="增加总量">＋</button>
         </div>
         <div class="total-presets"></div>
-      </section><details class="feedback"><summary>这餐反馈 <small>选填</small></summary><div class="wrap-row">${['喜欢','一般','不爱吃','有异常'].map(s=>`<button type="button" class="pill-mini" data-reaction="${s}">${s}</button>`).join('')}</div><input class="mini-input" name="remark" maxlength="120" placeholder="备注这餐的情况" aria-label="整餐备注"></details>`;
+      </section><details class="feedback"><summary>口味与反应 <small>选填</small></summary><div class="wrap-row">${['喜欢','一般','不爱吃','有异常'].map(s=>`<button type="button" class="pill-mini" data-reaction="${s}">${s}</button>`).join('')}</div><div id="reactionTags" hidden><div class="wrap-row">${['皮疹','呕吐','腹泻','红肿','其他'].map(t=>`<button type="button" aria-pressed="false" class="pill-mini" data-symptom="${t}">${t}</button>`).join('')}</div><small>按整餐记录，不自动判定过敏。</small></div><input class="mini-input" name="remark" maxlength="120" placeholder="备注症状、出现时间等" aria-label="整餐备注"></details>`;
     }
 
     function bindSolidForm(form) {
       const {food,amount,unit}=form.elements;
       let reaction='',unitChosen=false;
+      const symptoms=new Set();
+      form.querySelectorAll('[data-symptom]').forEach(b=>b.onclick=()=>{
+        const s=b.dataset.symptom;
+        if(symptoms.has(s))symptoms.delete(s);else symptoms.add(s);
+        b.setAttribute('aria-pressed',String(symptoms.has(s)));
+        b.classList.toggle('active',symptoms.has(s));
+      });
       form.querySelectorAll('[data-reaction]').forEach(btn=>btn.onclick=()=>{
         reaction=reaction===btn.dataset.reaction?'':btn.dataset.reaction;
+        form.querySelector('#reactionTags').hidden=reaction!=='有异常';
         form.querySelectorAll('[data-reaction]').forEach(b=>b.classList.toggle('active',reaction===b.dataset.reaction));
       });
       const selected=new Set();
@@ -1111,7 +1119,7 @@
       return ()=>{
         const foods=names();
         if(!foods.length) { showToast('请选择或填写吃过的食物'); return; }
-        return {food:foods.join('、'),foods,reaction,remark:form.elements.remark.value.trim(),amount:Number(amount.value),unit:unit.value};
+        return {food:foods.join('、'),foods,reaction,symptoms:reaction==='有异常'?[...symptoms]:[],remark:form.elements.remark.value.trim(),amount:Number(amount.value),unit:unit.value};
       };
     }
 
@@ -1123,7 +1131,7 @@
     const diaperKinds = {pee:'湿尿布',yellow:'金黄软便',soft:'成形软便',watery:'稀水便',hard:'干硬便',change:'换尿布'};
     function logLabel(l) {
       if (l.type==='temp') return '体温 '+l.temp+' ℃';
-      if (l.type==='solid') return [solidLabel(l),l.reaction,l.remark].filter(Boolean).join(' · ');
+      if (l.type==='solid') return [solidLabel(l),l.reaction,l.symptoms?.join('、'),l.remark].filter(Boolean).join(' · ');
       if (l.type==='milk') return l.ml ? `瓶喂 ${l.ml} ml` : `亲喂 · ${l.side==='L'?'左':'右'}侧 ${l.durMin || 1} 分`;
       if (l.type==='sleep') return `睡眠 ${fmtDurMin(l.durMin || 0)}`;
       return diaperKinds[l.kind] || '尿布';
@@ -1142,7 +1150,7 @@
       const vitamin = supplementOn(date);
       const types = ['solid','milk','diaper','vitamin'];
       const labels = ['辅食','喂奶','尿布','AD / D3'];
-      const counts = [solids.length+' 次', ml ? ml+' ml' : milk.length+' 次',diapers+' 次',vitamin || '未记'];
+      const counts = [solidTotal(solids), ml ? ml+' ml' : milk.length+' 次',diapers+' 次',vitamin || '未记'];
       const marks = new Map();
       function mark(day, type) {
         if (!marks.has(day)) marks.set(day, new Set());
@@ -1168,7 +1176,7 @@
       </form>` : '';
       if (quick) return `<div class="row-between"><h2 class="section-title">${date===today?'记录':shortDate(date)+' 补记'}${label}</h2><button class="ghost-btn sh-close">取消</button></div>${form}`;
       return `<div class="row-between"><h2 class="section-title">记录日历</h2><button class="ghost-btn sh-close">关闭</button></div>
-        <div class="state-switch">${[['week','周历'],['month','月历'],['trend','近七天']].map(([k,v])=>`<button data-layout="${k}" aria-pressed="${layout===k}">${v}</button>`).join('')}</div>
+        <div class="state-switch">${[['week','周历'],['month','月历'],['trend','趋势']].map(([k,v])=>`<button data-layout="${k}" aria-pressed="${layout===k}">${v}</button>`).join('')}</div>
         ${layout==='month'?`<div class="calendar">
           <div class="row-between"><button class="ghost-btn" data-shift="-1" aria-label="上个月">‹</button>
           <strong>${year} 年 ${month} 月</strong><button class="pill-mini" data-date="${today}">今天</button>
@@ -1184,7 +1192,7 @@
           </div>
         </div>
         <div class="desc">本月有记录 ${monthDays.length} 天 · 辅食 ${curRec.logs.filter(l=>l.date.startsWith(prefix)&&l.type==='solid').length} 餐</div>
-        `:`<div class="calendar"><div class="row-between"><button class="ghost-btn" data-offset="-7" aria-label="上一周">‹</button><strong>${year} 年 ${month} 月</strong><button class="pill-mini" data-date="${today}">今天</button><button class="ghost-btn" data-offset="7" aria-label="下一周" ${weekOf(date).includes(today)&&layout==='week'||date===today?'disabled':''}>›</button></div>${layout==='trend'?chartWeek(date):dateStrip(weekOf(date),date,true,marks)}</div>`}
+        `:`<div class="calendar"><div class="row-between"><button class="ghost-btn" data-offset="-${layout==='trend'?trendDays:7}" aria-label="上一周期">‹</button><strong>${year} 年 ${month} 月</strong><button class="pill-mini" data-date="${today}">今天</button><button class="ghost-btn" data-offset="${layout==='trend'?trendDays:7}" aria-label="下一周期" ${weekOf(date).includes(today)&&layout==='week'||date===today?'disabled':''}>›</button></div>${layout==='trend'?chartWeek(date):dateStrip(weekOf(date),date,true,marks)}</div>`}
         <div class="row-between"><strong>${date===today?'今天 · ':''}${month} 月 ${Number(date.slice(-2))} 日</strong><button type="button" class="pill-mini" id="quickDiaper">尿布 ＋1</button></div>
         ${vitamin ? `<span class="desc">${esc(vitamin)} 已记${date===today?' · 连续 '+calcVdStreak()+' 天':''}</span>` : ''}
         <div class="diary-tabs">${types.map((t,i)=>`<button data-mode="${t}" aria-pressed="${mode===t}"><span><i class="dot ${t}"></i>${labels[i]}</span><strong>${esc(counts[i])}</strong></button>`).join('')}</div>
@@ -1203,6 +1211,7 @@
       sheet.querySelectorAll('[data-layout]').forEach(b=>b.onclick=()=>show(date,'',b.dataset.layout));
       sheet.querySelectorAll('[data-offset]').forEach(b=>b.onclick=()=>show(offsetDate(date,+b.dataset.offset)>todayStr()?todayStr():offsetDate(date,+b.dataset.offset)));
       sheet.querySelectorAll('[data-hist]').forEach(b=>b.onclick=()=>show(b.dataset.hist,'','week'));
+      sheet.querySelectorAll('[data-period]').forEach(b=>b.onclick=()=>{trendDays=Number(b.dataset.period);show(date,'','trend');});
       sheet.querySelectorAll('[data-chart]').forEach(b=>b.onclick=()=>{chartMode=b.dataset.chart;show(date,'','trend');});
       sheet.querySelectorAll('[data-history-food]').forEach(b=>b.onclick=()=>{
         const f=atlasEntries().find(entry=>entry.key===foodKey(b.dataset.historyFood)||entry.logs.some(l=>foodNames(l).includes(b.dataset.historyFood)&&entry.name===b.dataset.historyFood));
@@ -1277,7 +1286,9 @@
       const m = getMonthObj(profile.month);
       let html = '';
 
-      if (type === 'mealPlan') {
+      if(type==='smart') html=smartPreview(payload);
+      else if(type==='dashboard') html=dashboardSettings();
+      else if (type === 'mealPlan') {
         const {date,day,suggestion,previous} = payload;
         const mine = curRec.mealPlans[date];
         html = `<div class="planner-top">
@@ -1399,6 +1410,9 @@
       sheet.onclick=null;
       sheet.classList.toggle('planner',type==='mealPlan');
       sheet.innerHTML = `<div class="sheet-handle"></div>` + html;
+      if(type==='smart')bindSmart(sheet,payload);
+      if(type==='dashboard')bindDashboard(sheet);
+      if(type==='smart'||type==='dashboard'||type==='timeline')sheet.scrollTop=0;
       mask.classList.remove('hidden');
       mask.onclick = e => { if (e.target === mask) closeSheet(); };
       sheet.querySelectorAll('.sh-close').forEach(b => b.onclick = closeSheet);
@@ -1806,7 +1820,7 @@
         .sort((a,b)=>b.ts-a.ts).slice(0,3);
       const tiles = [
         ['milk','喂奶',milkMl ? milkMl+' ml' : feedCnt+' 次','milk'],
-        ...(m.id>=6 || solids.length ? [['solid','辅食',solids.length+' 次','timeline','solid']] : []),
+        ...(m.id>=6 || solids.length ? [['solid','辅食',solidTotal(solids),'timeline','solid']] : []),
         ['diaper','尿布',wetCnt+' 次','diaper'],
         ['sleep','睡眠',sleepMin ? fmtDurMin(sleepMin) : '0 分','sleep'],
         ['vitamin','AD/D3',vdDone ? '✓ '+supplementOn(tStr) : '未记','timeline','vitamin'],
@@ -2481,9 +2495,11 @@
     let lastDay = todayStr();
     function refreshDate() {
       if (!profile?.month || document.hidden) return;
+      const hint=document.querySelector('[data-next]');
+      if(hint&&+hint.dataset.next<Date.now())hint.remove();
       const elapsed=document.getElementById('milkElapsed');
       if(elapsed){
-        const last=curRec.logs.filter(l=>l.type==='milk').sort((a,b)=>b.ts-a.ts)[0];
+        const last=curRec.logs.filter(l=>l.type==='milk'&&!l.backfill&&l.ts<=Date.now()).sort((a,b)=>b.ts-a.ts)[0];
         if(last&&!last.backfill)elapsed.textContent=milkInterval(last.ts);
       }
       if(lastDay===todayStr())return;
