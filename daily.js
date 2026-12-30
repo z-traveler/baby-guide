@@ -1,0 +1,228 @@
+// UI shared by today's dashboard, meal plan, journal and food atlas.
+let planDay = '', atlasQuery = '', atlasState = '全部', chartMode = 'solid';
+function offsetDate(date,n) {
+  const d=new Date(date+'T12:00:00');
+  d.setDate(d.getDate()+n);
+  return localDate(d);
+}
+function weekOf(date) {
+  const start=(new Date(date+'T12:00:00').getDay()+6)%7;
+  return Array.from({length:7},(_,i)=>offsetDate(date,i-start));
+}
+function dateStrip(dates,selected,journal=false,marks=null) {
+  return `<div class="date-strip">${dates.map((d,i)=>{
+    const today=d===todayStr(), hit=journal?marks.has(d):curRec.mealPlans[d];
+    return `<button ${journal?'data-date':'data-day'}="${d}" aria-label="${d}" aria-pressed="${d===selected}" ${journal&&d>todayStr()?'disabled':''}><span>${today?'今':'一二三四五六日'[i]}</span><b>${Number(d.slice(-2))}</b><i class="${hit?'marked':''}"></i></button>`;
+  }).join('')}</div>`;
+}
+function foodNames(log) {
+  return (log.foods||log.items?.map(v=>v.food)||[log.food]).filter(Boolean);
+}
+function foodKey(raw) {
+  const name=String(raw).trim().replace(/^自制/,'').replace(/泥[罐袋]?$/,'');
+  return ({'猪肝粉/猪肝':'猪肝','猪瘦肉':'猪肉','熟蛋黄':'蛋黄','猪肝粉或':'猪肝','猪肝粉':'猪肝','婴标猪肝粉':'猪肝','燕麦糊':'燕麦','高铁米粉':'强化铁米粉','成品小米糊':'小米糊'})[name]||name;
+}
+function atlasEntries(){
+  const entries=[], byName=new Map();
+  function add(f,name,id) {
+    const key=foodKey(name);
+    if(!key) return;
+    const entry={...f,name,id,original:f,logs:[],key,aliases:new Set([name,key])};
+    entries.push(entry);
+    byName.set(key,entry);
+    return entry;
+  }
+  for(const f of [...F.getFoodsForMonth(profile.month,profile.foodPrep),...curRec.customFoods]) {
+    const names=f.isCustom||f.id==='f_liver'?[f.name]:f.name.split('/');
+    if(names.length>1 && curRec.foodMeta[f.id]) add(f,f.name,f.id);
+    names.forEach((name,i)=>add(f,name,names.length>1?f.id+'_'+i:f.id));
+    if(f.id==='f_liver') byName.set('猪肝',entries.at(-1));
+  }
+  for(const [id,meta] of Object.entries(curRec.foodMeta||{})){
+    if(id.startsWith('log_')&&meta.displayName&&!byName.has(foodKey(meta.displayName))) add({cat:'其他',fromLog:true},meta.displayName,id);
+  }
+  for(const log of curRec.logs.filter(l=>l.type==='solid').sort((a,b)=>b.ts-a.ts)){
+    for(const food of foodNames(log)) {
+      const key=foodKey(food);
+      if(!key) continue;
+      const entry=byName.get(key)||add({cat:'其他',fromLog:true},food,'log_'+encodeURIComponent(key));
+      entry.aliases.add(food);
+      if(entry.logs.at(-1)!==log) entry.logs.push(log);
+    }
+  }
+  entries.forEach(f=>{
+    f.days=new Set(f.logs.map(l=>l.date)).size;
+    f.status=foodStatus[f.id]||0;
+  });
+  return entries.sort((a,b)=>(b.logs[0]?.ts||0)-(a.logs[0]?.ts||0));
+}
+function atlasIcon(f){
+  const pair=[['南瓜','🎃'],['胡萝卜','🥕'],['西兰花','🥦'],['番茄','🍅'],['牛油果','🥑'],['香蕉','🍌'],['苹果','🍎'],['梨','🍐'],['蓝莓','🫐'],['草莓','🍓'],['蛋','🥚'],['鸡肉','🍗'],['牛肉','🥩'],['鱼','🐟'],['虾','🦐'],['土豆','🥔'],['红薯','🍠'],['面','🍜'],['花生','🥜'],['牛奶','🥛']];
+  return pair.find(([name])=>f.name.includes(name))?.[1]||({'主食谷物':'🍚','蔬菜':'🥬','水果':'🍊','肉蛋水产豆':'🍖'}[f.cat]||'🥣');
+}
+const atlasLabels=['未标记','观察中','已通过','过敏'];
+function atlasDetail(f){
+  const meta=curRec.foodMeta[f.id]||{}, id=esc(f.id);
+  const guide=!f.fromLog&&F.getFoodGuide?.(f.original,profile.foodPrep);
+  return `<section class="card atlas-info">
+    <div class="row-between"><button class="text-link" data-atlas="">‹ 食材图鉴</button><span class="desc">${esc(f.cat)}</span></div>
+    <div class="atlas-title"><span>${atlasIcon(f)}</span><div><h2>${esc(f.name)}</h2><small>${f.days?'吃过 '+f.days+' 天 · '+f.logs.length+' 餐':'还没有进食记录'}${f.allergen?' · 常见过敏原':''}</small></div></div>
+    <div class="btn-row"><button class="secondary-btn" data-add-plan="${esc(f.name)}" ${f.status===3?'disabled':''}>加入今日计划</button><button class="primary-btn" data-log-food="${esc(f.name)}">记一餐</button></div>
+    <h3>排敏标记</h3><div class="state-switch">${atlasLabels.map((name,i)=>`<button data-state="${i}" data-id="${id}" aria-pressed="${i===f.status}">${name}</button>`).join('')}</div>
+    <div class="desc">由家长手动标记，进食次数不会改变状态。</div>
+    <div class="form-grid-2"><label class="field-lbl">观察开始日期<input type="date" class="mini-input food-date-in" data-fid="${id}" value="${esc(meta.startDate||'')}"></label>
+    <label class="field-lbl">食材备注<input class="mini-input food-note-in" data-fid="${id}" placeholder="补充说明" maxlength="80" value="${esc(meta.note||'')}"></label></div>
+    ${guide?`<details class="acc"><summary>做法与切法 <span>⌄</span></summary><div class="acc-body">${esc((profile.foodPrep==='commercial'?f.cTip:'')||f.tip||'')}<ol class="step-list">${guide.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>${guide.cuts.map(s=>`<p>${esc(s)}</p>`).join('')}</div></details>`:''}
+    ${f.isCustom?`<button class="ghost-btn del-custom-food" data-fid="${id}">删除自定义食材</button>`:''}
+    </section><section class="card"><h2 class="section-title">进食时间线</h2>
+    ${f.logs.length?`<div class="desc">首次 ${f.logs.at(-1).date} · 最近 ${f.logs[0].date} · 分量和反馈按整餐显示</div>`:'<p class="desc">实际记录后，这里会按日期显示。</p>'}
+    ${f.logs.map(log=>`<button class="story" data-journal="${esc(log.date)}"><time>${shortDate(log.date)}<small>${log.backfill?'补记':fmtTime(log.ts)}</small></time><span>${esc(logLabel(log))}</span>›</button>`).join('')}</section>`;
+}
+function renderAtlas(){
+  const list=atlasEntries(), focus=list.find(f=>f.id===expandedFoodId);
+  if(focus) return atlasDetail(focus);
+  const filters=['全部','吃过','未记录','观察中','已通过','过敏'];
+  return `<section class="card atlas"><div class="row-between"><h2 class="section-title">食材图鉴</h2><button class="text-link" id="openCustomFoodBtn">＋ 添加食材</button></div>
+    <div class="atlas-stats">${[['吃过',list.filter(f=>f.days).length],['观察中',list.filter(f=>f.status===1).length],['过敏',list.filter(f=>f.status===3).length]].map(([name,n])=>`<button data-filter="${name}"><strong>${n}</strong>${name}</button>`).join('')}</div>
+    <input id="atlasSearch" class="mini-input" type="search" placeholder="按食材或菜名查找" aria-label="搜索食材" value="${esc(atlasQuery)}">
+    <div class="atlas-cats">${['全部',...F.FOOD_CATS,'其他'].map(c=>`<button data-fcat="${c}" aria-pressed="${c===foodCatFilter}">${({'主食谷物':'主食','肉蛋水产豆':'肉蛋豆'})[c]||c}</button>`).join('')}</div>
+    <div class="row-between"><small id="atlasCount"></small><select id="atlasFilter" aria-label="记录和排敏状态">${filters.map(s=>`<option ${s===atlasState?'selected':''}>${s}</option>`).join('')}</select></div>
+    <div class="atlas-grid">${list.map(f=>`<button data-atlas="${esc(f.id)}" data-name="${esc([...f.aliases].join(' '))}" data-cat="${esc(f.cat)}" data-tried="${f.days?'吃过':'未记录'}" data-flag="${atlasLabels[f.status]}">
+      <span>${atlasIcon(f)}</span><b>${esc(f.name)}</b><small>${f.days?f.days+' 天 · '+f.logs.length+' 餐':'未记录'}</small>
+      ${f.status?`<em>${atlasLabels[f.status]}</em>`:''}</button>`).join('')}</div>
+    <p class="desc">只统计已保存的辅食记录。组合菜保留原名，不推断其中的食材。</p>
+    <details class="acc"><summary>管理标记 <span>⌄</span></summary><div class="acc-body"><button id="resetFoods" class="ghost-btn">清空排敏标记与食材备注</button></div></details>
+  </section>`;
+}
+
+function goAtlas(id=''){
+  closeSheet(); currentView='feed';feedTab='foods';expandedFoodId=id;
+  if(!id){atlasState='全部';foodCatFilter='全部';atlasQuery='';}
+  render();window.scrollTo(0,0);
+}
+function flaggedFoods(){
+  const keys=new Set();
+  for(const [id,meta] of Object.entries(curRec.foodMeta||{})){
+    if(+meta.status!==3)continue;
+    const name=meta.displayName||[...F.FOODS,...curRec.customFoods].find(f=>f.id===id)?.name;
+    if(name){keys.add(foodKey(name));name.split('/').forEach(n=>keys.add(foodKey(n)));}
+  }
+  return keys;
+}
+function plannedDay(date,home=false){
+  const custom=curRec.mealPlans[date], text=custom||mealForDate(date).suggestion;
+  const flagged=flaggedFoods();
+  const alerts=text.split('\n').flatMap(s=>splitLine(s).items).map(item=>parts(item)[0]).filter(name=>flagged.has(foodKey(name)));
+  const logs=curRec.logs.filter(l=>l.date===date&&l.type==='solid').sort((a,b)=>b.ts-a.ts);
+  const today=date===todayStr(), future=date>todayStr();
+  return `<section class="card day-menu">
+    <div class="row-between"><h2 class="section-title">${home?'今天吃什么':today?'今天的计划':shortDate(date)+' 的计划'}</h2>
+    ${home?'<button id="openWeek" class="text-link">一周食谱 ›</button>':`<span class="desc">${custom?'自定义':'月龄参考'}</span>`}</div>
+    ${alerts.length?`<div class="alert-err">已标记过敏 · ${esc(alerts.join('、'))}，请核对计划</div>`:''}
+    ${text?`<div class="daily-dishes" data-plan-row="${date}">${menuSummary(text,date,false)}</div>`:'<p class="desc">还没安排食谱，可直接选食材。</p>'}
+    <div class="meal-cta"><button class="secondary-btn" data-plan-row="${date}">${text?'改计划':'选食材'}</button>
+    ${future?'<button class="secondary-btn" data-atlas="">看食材图鉴</button>':`<button class="primary-btn" data-record="${date}">${ico('solid',18)} ${today?(logs.length?'再记一餐':'记录这餐'):'补记辅食'}</button>`}</div>
+    ${logs.length?`<button class="meal-saved" data-journal="${date}"><b>已记 ${logs.length} 餐</b><span>${esc(solidLabel(logs[0]))}</span>›</button>`:''}
+  </section>`;
+}
+function planView(plan,month,prepLabel){
+  const dates=weekDates(mealWeek);
+  const date=dates.includes(planDay)?planDay:dates.includes(todayStr())?todayStr():dates[0];
+  const week=month===6?Array.from('一二三四五六日',d=>['周'+d,'待安排']):plan.week;
+  return `<section class="card plan-strip">
+    <div class="row-between"><h2 class="section-title">一周食谱</h2><button class="text-link" data-atlas="">食材图鉴 ›</button></div>
+    <div class="row-between plan-nav"><button class="text-link" data-week="-1">‹ 上周</button><button class="text-link" data-week="0">${shortDate(dates[0])} – ${shortDate(dates[6])} · ${mealWeek?'回今天':'本周'}</button><button class="text-link" data-week="1">下周 ›</button></div>
+    ${dateStrip(dates,date)}
+    <small class="desc">● 已自定义　·　${esc(prepLabel)}</small>
+    </section>
+    ${plannedDay(date)}
+    <details class="card overview"><summary>查看整周菜单 <span>⌄</span></summary>${renderWeek({...plan,week},month,dates)}</details>`;
+}
+function milkInterval(ts){
+  const min=Math.max(0,Math.floor((Date.now()-ts)/60000));
+  if(!min)return '刚刚喂过';
+  if(min>=1440)return '已过 '+Math.floor(min/1440)+' 天';
+  return '已过 '+(min>=60?Math.floor(min/60)+'小时':'')+(min%60?min%60+'分':'');
+}
+function homeRecords(tiles,allMilk,milkMl,feedCnt,activeTimers,awakeTxt,hasSleep) {
+  const latest=allMilk[0], day=todayStr();
+  const last=latest&&!latest.backfill?(latest.date===day?'':shortDate(latest.date)+' ')+fmtTime(latest.ts):'';
+  const duration=last?milkInterval(latest.ts):'';
+  const shortcuts=tiles.slice(1);
+  const keys=curRec.pinned||['solid','diaper','sleep','vitamin'];
+  const pinned=shortcuts.filter(t=>keys.includes(t[0]));
+  const other=shortcuts.filter(t=>!keys.includes(t[0]));
+  const tile=([key,label,value,sheet,mode])=>`<button class="record-tile open-sh kpi-${key}" data-sh="${sheet}" data-mode="${mode||''}"><span>${ico(key,17)} ${label}</span><strong>${esc(value)}</strong></button>`;
+  return `<section class="card home-dash">
+    <div class="row-between"><h2 class="section-title">今日记录</h2><button class="text-link diary-open open-sh" data-sh="timeline">${ico('calendar',16)} ${shortDate(day)} · 记录日历 ›</button></div>
+    <div class="milk-focus"><div><span>${last?'上次喂奶 · '+last:latest?'上次喂奶 · 补记':'今天的喂奶'}</span>
+    <strong id="milkElapsed">${duration||(latest?'时间未记':'还没记录')}</strong>
+    <small>${milkMl?'瓶喂 '+milkMl+' ml　·　':''}今日共 ${feedCnt} 次</small></div>
+    <button class="open-sh" data-sh="milk">${ico('milk',20)} 记喂奶</button></div>
+    ${activeTimers}
+    <div class="pinned">${pinned.map(tile).join('')}</div>
+    <div class="row-between dash-links"><button class="text-link" data-atlas="">${profile.month>=6?'食材图鉴 ›':'喂养安排 ›'}</button>
+    ${hasSleep?`<small>${awakeTxt}</small>`:''}<button class="text-link" id="editPins">更多记录 ›</button></div>
+    <div id="extraRecords" class="hidden"><div class="pinned">${other.map(tile).join('')}</div><div class="desc">常用入口 · 最多选 4 项</div>
+    <div class="wrap-row">${shortcuts.map(([k,name])=>`<button class="pill-mini ${keys.includes(k)?'active':''}" data-pin="${k}">${name}</button>`).join('')}</div></div>
+    </section>`;
+}
+function chartWeek(date) {
+  const metrics={solid:['辅食','餐'],milk:['瓶喂','ml'],diaper:['尿布','次'],sleep:['睡眠','分'],vitamin:['AD/D3','天']};
+  const dates=Array.from({length:7},(_,i)=>offsetDate(date,i-6));
+  const [label,unit]=metrics[chartMode];
+  const values=dates.map(d=>{
+    if(chartMode==='vitamin') return supplementOn(d)?1:0;
+    const rows=curRec.logs.filter(l=>l.date===d&&l.type===chartMode);
+    if(chartMode==='milk'||chartMode==='sleep')return rows.reduce((sum,l)=>sum+Number((chartMode==='milk'?l.ml:l.durMin)||0),0);
+    return rows.length;
+  });
+  const max=Math.max(...values,1);
+  return `<div class="chart-panel"><div class="row-between"><strong>${label} · ${values.reduce((a,b)=>a+b,0)} ${unit}</strong><small>${shortDate(dates[0])} – ${shortDate(date)}</small></div>
+  <div class="bars">${dates.map((d,i)=>`<button data-hist="${d}"><b>${values[i]||'–'}</b><i style="height:${Math.round(values[i]/max*52)}px"></i><small>${Number(d.slice(-2))}日</small></button>`).join('')}</div>
+  <div class="state-switch">${Object.entries(metrics).map(([id,[name]])=>`<button data-chart="${id}" aria-pressed="${id===chartMode}">${name}</button>`).join('')}</div>
+  <div class="desc">截至所选日期的 7 天 · 横线表示未记录</div></div>`;
+}
+function bindLinked(main){
+  const on=(sel,fn)=>main.querySelectorAll(sel).forEach(b=>b.onclick=()=>fn(b));
+  on('[data-journal]',b=>openSheet('timeline',{date:b.dataset.journal}));
+  on('[data-record]',b=>openSheet('timeline',{mode:'solid',date:b.dataset.record,quick:true}));
+  on('[data-day]',b=>{planDay=b.dataset.day;render();});
+  on('[data-atlas]',b=>{
+    if(profile.month<6){currentView='feed';feedTab='plan';render();window.scrollTo(0,0);return;}
+    if(currentView==='feed'&&feedTab==='foods'){expandedFoodId=b.dataset.atlas;render();window.scrollTo(0,0);}
+    else goAtlas(b.dataset.atlas);
+  });
+  on('#editPins',b=>{const hidden=main.querySelector('#extraRecords').classList.toggle('hidden');b.textContent=hidden?'更多记录 ›':'收起';});
+  on('[data-pin]',b=>{
+    const pinned=[...main.querySelectorAll('[data-pin].active')].map(v=>v.dataset.pin), key=b.dataset.pin;
+    if(!pinned.includes(key)&&pinned.length>=4)return showToast('先取消一项，再选择新入口');
+    curRec.pinned=pinned.includes(key)?pinned.filter(k=>k!==key):[...pinned,key];
+    saveAll();render();main.querySelector('#editPins').click();
+  });
+  on('[data-add-plan]',b=>openMealEditor(todayStr(),b.dataset.addPlan));
+  on('[data-log-food]',b=>{
+    openSheet('timeline',{mode:'solid'});
+    const form=document.getElementById('diaryForm');
+    const btn=[...form.querySelectorAll('[data-food]')].find(opt=>opt.dataset.food===b.dataset.logFood);
+    if(btn)btn.click();else{form.querySelector('details').open=true;form.elements.food.value=b.dataset.logFood;form.elements.food.oninput();}
+  });
+  on('[data-state]',b=>{const id=b.dataset.id;curRec.foodMeta[id]={...curRec.foodMeta[id],displayName:main.querySelector('.atlas-title h2').textContent};setFoodStatus(id,+b.dataset.state);render();});
+  const search=main.querySelector('#atlasSearch');
+  if(!search)return;
+  const filter=main.querySelector('#atlasFilter');
+  function update(){
+    let n=0;
+    main.querySelectorAll('.atlas-grid button').forEach(b=>{
+      const d=b.dataset;
+      b.hidden=!(foodCatFilter==='全部'||foodCatFilter===d.cat)||!(atlasState==='全部'||[d.tried,d.flag].includes(atlasState))||!d.name.includes(atlasQuery.trim());
+      if(!b.hidden)n++;
+    });
+    main.querySelector('#atlasCount').textContent=n?'共 '+n+' 项':'没有匹配项';
+  }
+  search.oninput=()=>{atlasQuery=search.value;update();};
+  filter.onchange=()=>{atlasState=filter.value;update();};
+  on('[data-fcat]',b=>{foodCatFilter=b.dataset.fcat;render();});
+  on('[data-filter]',b=>{atlasState=b.dataset.filter;foodCatFilter='全部';atlasQuery='';render();});
+  update();
+}

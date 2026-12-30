@@ -1,0 +1,99 @@
+/* Shared visual language for meals, food history and calendar */
+:root { --leaf:#226957; --foam:#edf7ee; --peach:#fcdfca; }
+[data-theme=dark] { --leaf:#9ddbbb; --foam:#1e342e; --peach:#4c3228; }
+button {font-family:inherit}
+.home-dash,.day-menu,.atlas,.plan-strip,.atlas-info { gap:12px; }
+.home-dash .diary-open,.meal-cta button,.milk-focus button {display:flex;align-items:center;justify-content:center;gap:6px}
+.milk-focus {display:flex;align-items:center;justify-content:space-between;background:radial-gradient(ellipse at 96% 10%,var(--peach),transparent 62%),var(--primary-soft);border-radius:17px;padding:16px 14px;gap:6px;color:var(--accent-ink)}
+.milk-focus div {display:grid;gap:5px;font-size:13px}
+.milk-focus strong {color:var(--text);font-size:clamp(19px,5.5vw,25px);line-height:1.3;letter-spacing:-.5px}
+.milk-focus small,.dash-links small {color:var(--soft-ink);font-size:12px}
+.milk-focus button {border:none;background:var(--card);border-radius:14px;box-shadow:var(--shadow);font-weight:700;color:var(--accent-ink);padding:11px;white-space:nowrap;font-size:14px}
+.pinned {display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:6px}
+.pinned:empty {display:none}
+.pinned .record-tile {border-radius:12px;padding:11px 2px;text-align:center}
+.pinned .record-tile span {justify-content:center;font-size:12px;gap:3px}
+.pinned .record-tile strong {font-size:clamp(13px,3.6vw,16px);margin-top:6px;overflow-wrap:anywhere}
+.dash-links {margin:-7px 0 -8px}
+.dash-links .text-link {font-size:12px}
+#extraRecords {display:grid;gap:9px;padding-top:10px;border-top:1px solid var(--border)}
+.daily-dishes {padding:13px;border:1px solid var(--border);border-radius:15px;background:var(--bg);cursor:pointer}
+.daily-dishes .dish-chip {font-size:14px;padding:6px 9px}
+.daily-dishes .menu-line {flex-wrap:wrap}
+.daily-dishes .menu-line>div {flex-basis:70%!important}
+.daily-dishes .menu-line strong {color:var(--leaf)}
+.daily-dishes .menu-line small {margin-top:5px}
+.meal-cta {display:grid;grid-template-columns:2fr 3fr;gap:9px}
+.meal-cta .primary-btn,.meal-cta .secondary-btn {min-height:45px}
+.meal-saved,.story {display:flex;align-items:center;gap:9px;color:var(--leaf);padding:10px;background:var(--foam);border:none;border-radius:12px;text-align:left;font-size:13px}
+.meal-saved span,.story span {flex:1;overflow-wrap:anywhere;color:var(--text)}
+.plan-strip .plan-nav {margin:-6px 0}
+.date-strip {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.date-strip button {display:grid;justify-items:center;gap:3px;background:var(--soft);color:var(--text);font-size:16px;border:0;border-radius:14px;min-height:62px;padding:7px 0}
+.date-strip span {color:var(--muted);font-size:12px}
+.date-strip [aria-pressed=true] {background:var(--primary-grad);color:white;box-shadow:0 4px 9px #dd664b26}
+.date-strip [aria-pressed=true] span {color:white}
+.date-strip i {width:5px;height:5px;border-radius:50%}
+.date-strip .marked {background:var(--leaf)}
+.date-strip [aria-pressed=true] .marked {background:white}
+details.overview {display:block}
+.overview summary,.feedback summary {list-style:none;display:flex;justify-content:space-between;font-weight:650;cursor:pointer;align-items:center;min-height:25px}
+.overview[open] summary {margin-bottom:14px}
+.feedback {background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px}
+.feedback small,.atlas small,.atlas-info small,.chart-panel small {color:var(--muted);font-weight:400;font-size:12px}
+.feedback .wrap-row,.feedback input {margin-top:10px}
+.atlas-stats {display:grid;grid-template-columns:repeat(3,1fr);border-radius:17px;padding:14px 0;background:linear-gradient(120deg,var(--foam),var(--ok-soft))}
+.atlas-stats button {border:0;background:none;color:var(--leaf);font-size:13px}
+.atlas-stats button+button {border-left:1px solid var(--ok-border)}
+.atlas-stats strong {display:block;font-size:25px;line-height:1.2;margin-bottom:5px}
+.atlas-cats {display:flex;justify-content:space-between;border-bottom:1px solid var(--border)}
+.atlas-cats button {font-size:13px;padding:0 2px 9px;background:none;border:none;color:var(--muted);min-height:35px}
+.atlas-cats [aria-pressed=true] {font-weight:bold;color:var(--accent-ink);border-bottom:3px solid var(--primary)}
+#atlasSearch {font-size:16px;border-radius:14px}
+#atlasSearch::placeholder {font-size:13px}
+#atlasFilter {font-size:13px;background:var(--soft);border-radius:10px;padding:7px 10px;border:none;color:var(--text)}
+.atlas-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.atlas-grid button {border-radius:16px;border:1px solid var(--border);background:var(--card);padding:10px 5px;color:var(--text);font-size:13px;overflow-wrap:anywhere}
+.atlas-grid button:not([hidden]) {display:flex;flex-direction:column;align-items:center;gap:4px}
+.atlas-grid button>span,.atlas-title>span {width:46px;line-height:46px;font-size:26px;border-radius:16px;background:var(--warn-soft);text-align:center}
+.atlas-grid [data-cat=蔬菜]>span {background:var(--foam)}
+.atlas-grid [data-cat=水果]>span {background:var(--err-soft)}
+.atlas-grid [data-tried=吃过] {border-color:var(--ok-border)}
+.atlas-grid [data-tried=吃过] small {color:var(--leaf)}
+.atlas-grid em {font-style:normal;font-size:11px;color:var(--accent-ink)}
+.atlas-grid [data-flag=过敏] {background:var(--err-soft);border-color:var(--err-border)}
+.atlas-title {display:flex;gap:13px;align-items:center}
+.atlas-title h2,.atlas-info h3 {font-size:18px;margin:0;overflow-wrap:anywhere}
+.atlas-info h3 {font-size:15px}
+.atlas-title>span {width:60px;line-height:60px;font-size:32px;background:var(--foam)}
+.atlas-info .field-lbl {min-width:0}
+.story {background:var(--soft)}
+.story time {display:grid}
+.state-switch {display:flex;gap:3px;padding:4px;border-radius:13px;background:var(--soft)}
+.state-switch button {flex:1;min-height:36px;border:none;color:var(--soft-ink);background:none;font-size:13px;font-weight:600;border-radius:10px;padding:3px}
+.state-switch [aria-pressed=true] {background:var(--card);color:var(--accent-ink);box-shadow:var(--shadow)}
+.calendar .date-strip,.calendar .wrap-row {margin-top:9px}
+.calendar .pill-mini {white-space:normal;overflow-wrap:anywhere}
+.chart-panel {padding:14px 0 0;display:grid;gap:9px}
+.bars {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.bars button {display:flex;flex-direction:column;align-items:center;justify-content:end;gap:5px;border:0;background:none;color:var(--text);font-size:12px;min-height:92px;padding:0}
+.bars i {background:linear-gradient(#7cc1a6,#b6ddbe);width:55%;border-radius:6px}
+.bars button:last-child i {background:var(--primary-grad)}
+.diary-desc {overflow-wrap:anywhere}
+#actionSheet:has(.calendar) {max-height:94svh}
+@media(max-width:360px){
+ .milk-focus {padding:12px 10px}
+ .pinned {gap:4px}
+ .pinned .record-tile span {font-size:11px}
+ .pinned svg {width:14px}
+ .atlas-grid {gap:6px}
+ .atlas-cats button,.state-switch button {font-size:12px}
+ .daily-dishes {padding:9px}
+}
+
+#planChosen .swap-food {width:auto;min-width:0;overflow-wrap:anywhere;font-size:13px;color:var(--text);text-align:left}
+#planChosen .swap-food small {font-size:12px;color:var(--accent-ink)}
+#planChosen .swap-food[aria-pressed=true] {color:var(--accent-ink);font-weight:bold}
+.atlas-info button:disabled {opacity:.45}
+.milk-focus strong {white-space:nowrap;font-size:clamp(17px,5vw,22px)}
+@media(max-width:360px){.milk-focus button{padding:10px 7px}.milk-focus button svg{display:none}}
