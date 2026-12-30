@@ -311,6 +311,16 @@
     .week-course { display: flex; gap: 8px; }
     .week-course + .week-course { margin-top: 5px; }
     .week-course b { color: var(--muted); }
+    .plan-day { display:block; width:100%; border:0; background:transparent; color:inherit; font:inherit; cursor:pointer; padding:2px 0; min-height:42px; }
+    .plan-day span { display:block; font-size:11px; color:var(--accent-ink); }
+    [data-plan-row] { cursor:pointer; }
+    .plan-copy { white-space:pre-wrap; overflow-wrap:anywhere; text-align:left; line-height:1.65; font-size:13px; }
+    .week-grid td.plan-copy { padding:8px; text-wrap:wrap; }
+    .plan-copy em { font-style:normal; font-size:11px; color:var(--ok); background:var(--ok-soft); padding:2px 5px; border-radius:5px; margin-right:6px; }
+    .plan-nav button { min-height:38px; font-size:13px; }
+    .plan-nav button[data-week="0"] { color:var(--text); font-weight:700; }
+    #planText { padding:12px; font-size:16px; line-height:1.6; resize:vertical; }
+    .week-list .meal-row[data-plan-row] { align-items:center; padding-block:6px; }
     .food-list { display: flex; flex-direction: column; gap: 8px; }
     .food-card {
       background: var(--card); border: 1px solid var(--border); border-radius: 14px;
@@ -695,7 +705,7 @@
     }
     function syncBabyMonths(b) { if (b) { b.actualMonth = actualMonthOf(b); b.month = effectiveMonthOf(b); } }
     function emptyRec() {
-      return { logs: [], vdDates: [], supplements: {}, activeSleep: null, activeFeed: null, foodMeta: {}, customFoods: [], feverLogs: [], growth: [], vaccines: [], milestones: {}, attach: [], tempQuiz: { answers: [], result: null } };
+      return { mealPlans: {}, logs: [], vdDates: [], supplements: {}, activeSleep: null, activeFeed: null, foodMeta: {}, customFoods: [], feverLogs: [], growth: [], vaccines: [], milestones: {}, attach: [], tempQuiz: { answers: [], result: null } };
     }
     function milkLabelOf(mode) { return ((F.MILK_MODES || []).find(x => x.key === mode) || { label: '纯母乳' }).label; }
     function prepLabelOf(prep) { return ((F.FOOD_PREP_MODES || []).find(x => x.key === prep) || { label: '自制辅食' }).label; }
@@ -777,6 +787,7 @@
     const selectedSymptoms = new Set();
     let searchState = { query: '', cat: 'all', onlyCur: false };
     let curSheet = null;
+    let mealWeek = 0;
 
     function saveAll() {
       try {
@@ -1006,7 +1017,17 @@
       const m = getMonthObj(profile.month);
       let html = '';
 
-      if (type === 'red_detail' && payload) {
+      if (type === 'mealPlan') {
+        const {date,day,suggestion,previous} = payload;
+        const mine = curRec.mealPlans[date];
+        html = `<div class="row-between"><h2 class="section-title">${shortDate(date)} ${day} · 编辑食谱</h2><button class="ghost-btn sh-close">取消</button></div>
+          <div class="row-between"><label for="planText" class="sub-title">我的安排</label><button class="text-link" id="planClear">清空输入</button></div>
+          <textarea id="planText" class="mini-input" rows="4" maxlength="600" placeholder="写下食材和分量（g / ml），多餐可换行">${esc(mine||suggestion)}</textarea>
+          ${suggestion?`<div id="planHint" class="soft-box ${mine && mine!==suggestion?'':'hidden'}"><div class="row-between"><b class="sub-title">月龄建议</b><button class="text-link" id="planSuggest">填入建议</button></div><div class="plan-copy">${showAmounts(suggestion)}</div></div>`:''}
+          <div class="row-between ${previous||mine?'':'hidden'}">${previous?'<button class="text-link" id="planLast">沿用上周同一天</button>':''}${mine?`<button class="text-link" id="planReset">${suggestion?'恢复当天建议':'移除当天安排'}</button>`:''}</div>
+          <button class="primary-btn" id="planSave">保存当天食谱</button>
+          <p class="desc">计划保存在本机，不会自动记入实际进食记录。</p>`;
+      } else if (type === 'red_detail' && payload) {
         html = `<div class="row-between"><h2 class="section-title" style="color:var(--err);">${payload.isChoke ? '⚡ ' : ''}${esc(payload.title)}</h2><button class="ghost-btn sh-close">关闭</button></div>
           ${renderComic(payload.diagramKey, payload.title)}
           <div class="soft-box"><p class="body-text">${esc(payload.care || payload.desc || '')}</p></div>
@@ -1100,6 +1121,32 @@
       mask.onclick = e => { if (e.target === mask) closeSheet(); };
       sheet.querySelectorAll('.sh-close').forEach(b => b.onclick = closeSheet);
 
+      if (type==='mealPlan') {
+        sheet.scrollTop=0;
+        const {date,suggestion,previous}=payload;
+        const input=sheet.querySelector('#planText');
+        const hint=sheet.querySelector('#planHint');
+        input.oninput=()=>hint?.classList.toggle('hidden',input.value===suggestion);
+        for(const [id,value] of [['planClear',''],['planSuggest',suggestion],['planLast',previous]]) {
+          const btn=sheet.querySelector('#'+id);
+          if(btn) btn.onclick=()=>{input.value=value; input.oninput(); input.focus();};
+        }
+        function persist(value) {
+          const before=curRec.mealPlans;
+          curRec.mealPlans={...before};
+          if(value) curRec.mealPlans[date]=value;
+          else delete curRec.mealPlans[date];
+          saveAll();
+          if(window.storageFailed) { curRec.mealPlans=before; return; }
+          closeSheet(); render(); showToast(value?'已保存 '+shortDate(date)+' 食谱':'已移除当天自定义食谱');
+        }
+        sheet.querySelector('#planSave').onclick=()=>{
+          if(!input.value.trim()) return showToast('请输入食谱，暂不安排可填“休息”');
+          persist(input.value.trim());
+        };
+        const reset=sheet.querySelector('#planReset');
+        if(reset) reset.onclick=()=>{if(confirm('移除这一天的自定义食谱？')) persist('');};
+      }
       sheet.querySelectorAll('.comic-img').forEach(img => img.onclick = () => openLightbox(img.dataset.zoom, img.dataset.alt));
 
       // 绑定抽屉内动作
@@ -1457,7 +1504,8 @@
       const recent = dayLogs.concat(temperatures.map(l=>({...l,type:'temp'})))
         .sort((a,b)=>b.ts-a.ts).slice(0,3);
       const plan = F.getPlanForMonth(m.id,profile.foodPrep);
-      const menu = plan.week.filter(([day])=>day==='周'+'日一二三四五六'[new Date().getDay()]);
+      const weekday = '周'+'日一二三四五六'[new Date().getDay()];
+      const menu = m.id===6 && curRec.mealPlans[tStr] ? [[weekday,'']] : plan.week.filter(([day])=>day===weekday);
       const tiles = [
         ['milk','喂奶',milkMl ? milkMl+' ml' : feedCnt+' 次','milk'],
         ...(m.id>=6 || solids.length ? [['solid','辅食',solids.length+' 次','timeline','solid']] : []),
@@ -1502,7 +1550,7 @@
 
         ${menu.length ? `<section class="card today-meal">
           <div class="row-between"><h2 class="section-title">今天吃什么</h2><button class="text-link" id="openWeek">一周食谱 ›</button></div>
-          ${renderWeek({...plan,week:menu}, m.id)}
+          ${renderWeek({...plan,week:menu}, m.id,[tStr])}
         </section>` : ''}
 
         ${recent.length ? `<section class="card">
@@ -1543,31 +1591,68 @@
           `<div><dt>${esc(food)}</dt><dd>${esc(amount)}</dd></div>`).join('')}</dl>`;
     }
 
-    function renderWeek(plan, month) {
-      const today = '周' + '日一二三四五六'[new Date().getDay()];
-      if (month === 7) {
+    function weekDates(offset) {
+      const monday = offset*7 - (new Date().getDay()+6)%7;
+      return Array.from({length:7}, (_,i)=>todayStr(monday+i));
+    }
+    function shortDate(date) { return date.slice(5).replace('-', '/'); }
+    function renderMealPlanner(plan,month,prepLabel) {
+      const dates = weekDates(mealWeek);
+      const week = month===6 ? Array.from('一二三四五六日',d=>['周'+d,'待安排']) : plan.week;
+      return `<section class="card">
+        <div class="row-between"><h2 class="section-title">一周食谱</h2><span class="tag tag-ok">${esc(prepLabel)}</span></div>
+        <div class="row-between plan-nav">
+          <button class="text-link" data-week="-1">‹ 上周</button>
+          <button class="text-link" data-week="0">${shortDate(dates[0])} – ${shortDate(dates[6])} · ${mealWeek?'回本周':'本周'}</button>
+          <button class="text-link" data-week="1">下周 ›</button>
+        </div>
+        ${renderWeek({...plan,week},month,dates)}
+        <div class="desc">点任意一天编辑 · ${month===6?'下方可查看起步建议':'未编辑的日期显示当前月龄建议'}</div>
+      </section>`;
+    }
+    function mealAmounts(plan) {
         // 只匹配有明确分量的食物，干粉和复合泥不套用成品泥克重。
         const [staple, meat, veg] = plan.portions.map(pair => pair[1]);
-        const amounts = new Map([
+        return new Map([
           ...['大米糊','小米糊','燕麦糊','红薯泥'].map(name => [name, staple]),
           ...['猪肉泥','牛肉泥','牛肉泥罐','猪瘦肉泥罐'].map(name => [name, meat]),
           ...['西兰花泥','南瓜泥','菠菜泥','胡萝卜泥','青菜泥','西兰花泥袋','南瓜泥袋','绿叶菜泥袋','胡萝卜泥袋'].map(name => [name, veg]),
           ['蛋黄泥','½–1 个'], ['猪肝粉或泥','少许'], ['婴标猪肝粉','少许']
         ]);
+    }
+    function openMealEditor(date) {
+      const day = '周'+'日一二三四五六'[new Date(date+'T12:00:00').getDay()];
+      const plan = F.getPlanForMonth(profile.month,profile.foodPrep);
+      const row = plan.week.find(r=>r[0]===day);
+      const amounts = profile.month===7 ? mealAmounts(plan) : new Map();
+      const suggestion = row ? row.slice(1).filter(Boolean).map(food=>amounts.has(food)?food+' '+amounts.get(food):food).join(' + ').replaceAll('｜','\n') : '';
+      const prior = new Date(date+'T12:00:00');
+      prior.setDate(prior.getDate()-7);
+      openSheet('mealPlan',{date,day,suggestion,previous:curRec.mealPlans[localDate(prior)]});
+    }
+    function renderWeek(plan, month, dates = []) {
+      const dayButton = (day,date) => date ? `<button class="plan-day" aria-label="编辑 ${date} ${day} 食谱">${day}<span>编辑</span></button>` : day;
+      const custom = date => curRec.mealPlans[date] ? `<em>自定</em>${showAmounts(curRec.mealPlans[date])}` : '';
+      const attrs = date => date ? `data-plan-row="${date}" class="${date===todayStr()?'is-today':''}"` : '';
+      if (month === 7) {
+        const amounts = mealAmounts(plan);
         const cell = (food, width = 1) => `<td colspan="${width}">${esc(food)}${amounts.has(food) ? `<small>${amounts.get(food)}</small>` : ''}</td>`;
         return `<div class="meal-table"><table class="week-grid" aria-label="${esc(plan.weekTitle)}">
           <thead><tr><th scope="col">星期</th><th scope="col">🍚 主食</th><th scope="col">🥚 肉蛋豆</th><th scope="col">🥦 蔬果</th></tr></thead>
-          ${plan.week.map(([day, grain, protein, veg, note]) => `
-            <tbody class="${day === today ? 'is-today' : ''}">
+          ${plan.week.map(([day, grain, protein, veg, note],i) => {
+            const date=dates[i], mine=custom(date);
+            if (mine) return `<tbody ${attrs(date)}><tr><th>${dayButton(day,date)}</th><td colspan="3" class="plan-copy">${mine}</td></tr></tbody>`;
+            return `<tbody ${attrs(date)}>
               <tr class="${note ? 'with-note' : ''}">
-                <th scope="rowgroup" rowspan="${note ? 2 : 1}">${day}</th>
+                <th scope="rowgroup" rowspan="${note ? 2 : 1}">${dayButton(day,date)}</th>
                 ${cell(grain)}${cell(protein, veg ? 1 : 2)}${veg ? cell(veg) : ''}
               </tr>
               ${note ? `<tr><td colspan="3" class="week-note ${/过敏|排敏/.test(note) ? 'caution' : ''}">${showAmounts(note)}</td></tr>` : ''}
-            </tbody>`).join('')}
+            </tbody>`; }).join('')}
         </table></div>`;
       }
-      return `<div class="meal-table ${month >= 8 ? 'week-list' : ''}">${plan.week.map(([day, menu]) => {
+      return `<div class="meal-table ${dates.length ? 'week-list' : ''}">${plan.week.map(([day, menu],i) => {
+        const date=dates[i], mine=custom(date);
         let content = showAmounts(menu);
         if (month >= 13) {
           content = menu.split('｜').map(course => {
@@ -1577,7 +1662,7 @@
         } else if (month >= 8) {
           content = `<div class="week-dishes">${menu.split('+').map(dish => `<span>${showAmounts(dish.trim())}</span>`).join('')}</div>`;
         }
-        return `<div class="meal-row ${day === today ? 'is-today' : ''}"><span class="meal-key">${esc(day)}</span><div>${content}</div></div>`;
+        return `<div class="meal-row ${date===todayStr()?'is-today':''}" ${date?'data-plan-row="'+date+'"':''}><span class="meal-key">${dayButton(esc(day),date)}</span><div class="${mine?'plan-copy':''}">${mine||content}</div></div>`;
       }).join('')}</div>`;
     }
 
@@ -1600,10 +1685,7 @@
             <details class="acc"><summary>怎么判断吃够了？<span class="chev">▾</span></summary><div class="acc-body"><p class="body-text">${esc(mp.check)}</p></div></details>
           </section>`;
         if (feedTab === 'plan') return `
-          ${m>=7 ? `<section class="card">
-            <div class="row-between"><h2 class="section-title">一周食谱</h2><span class="tag tag-ok">${esc(prepLabel)}</span></div>
-            ${renderWeek(plan,m)}
-          </section>` : ''}
+          ${m>=6 ? renderMealPlanner(plan,m,prepLabel) : ''}
           <section class="card">
             <h2 class="section-title">${m >= 6 ? '辅食安排' : '纯奶期'}</h2>
             <div class="feed-line"><b>餐次</b><div>${esc(plan.meals)}</div></div>
@@ -1917,9 +1999,14 @@
           currentView = 'health'; healthTab = 'fever'; render(); window.scrollTo(0,0);
         } else openSheet(b.dataset.sh, {mode:b.dataset.mode});
       });
+      main.querySelectorAll('[data-week]').forEach(btn=>btn.onclick=()=>{
+        mealWeek=btn.dataset.week==='0'?0:mealWeek+Number(btn.dataset.week);
+        render();
+      });
+      main.querySelectorAll('[data-plan-row]').forEach(row=>row.onclick=()=>openMealEditor(row.dataset.planRow));
       const weekBtn = document.getElementById('openWeek');
       if (weekBtn) weekBtn.onclick = () => {
-        currentView='feed'; feedTab='plan'; render(); window.scrollTo(0,0);
+        mealWeek=0; currentView='feed'; feedTab='plan'; render(); window.scrollTo(0,0);
       };
       const hsb = document.getElementById('homeSearchBar'); if (hsb) hsb.onclick = openSearch;
       const hst = document.getElementById('homeSettingsBtn'); if (hst) hst.onclick = () => openModal('pick');
@@ -1985,7 +2072,7 @@
     document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeSearch(); closeLightbox(); closeSheet(); closeModal(); } });
     document.querySelectorAll('.nav-btn').forEach(b => b.onclick = () => { currentView = b.dataset.view;
       guideMonth = null;
-      if (currentView === 'feed') feedTab='plan';
+      if (currentView === 'feed') { mealWeek=0; feedTab='plan'; }
       if (currentView === 'health') healthTab='red';
       if (currentView === 'grow') growTab='month';
       render(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
