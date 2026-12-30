@@ -360,6 +360,28 @@
     }
     .meal-row:last-child { border-bottom: 0; }
     .meal-key { font-weight: 700; color: var(--primary); font-size: 12px; }
+    .week-grid { width: 100%; table-layout: fixed; border-spacing: 0; text-align: center; font-size: 13px; line-height: 1.45; }
+    .week-grid th, .week-grid td { padding: 11px 2px; overflow-wrap: anywhere; text-wrap: balance; }
+    .week-grid th:first-child { width: 42px; color: var(--muted); font-size: 12px; }
+    .week-grid thead th { padding: 8px 0; background: var(--soft); font-size: 12px; }
+    .week-grid thead th:nth-child(2) { background: var(--warn-soft); color: #965607; }
+    .week-grid thead th:nth-child(3) { background: var(--primary-soft); color: #b94730; }
+    .week-grid thead th:nth-child(4) { background: var(--ok-soft); color: #107352; }
+    [data-theme="dark"] .week-grid thead th { color: var(--text); }
+    .week-grid tbody tr:first-child > * { border-top: 1px solid var(--border); }
+    .week-grid .with-note td { padding-bottom: 2px; }
+    .week-grid .week-note { padding: 0 2px 8px; font-size: 11.5px; color: var(--muted); }
+    .week-grid .caution { color: #b94730; font-weight: 600; }
+    [data-theme="dark"] .week-grid .caution { color: var(--primary); }
+    .week-grid .is-today { background: var(--primary-soft); }
+    .week-grid .is-today th:first-child, .week-list .is-today .meal-key { color: var(--text); }
+    .week-list .meal-row { grid-template-columns: 32px 1fr; background: transparent; padding: 10px 8px; }
+    .week-list .meal-row.is-today { background: var(--primary-soft); }
+    .week-dishes { display: flex; flex-wrap: wrap; gap: 5px; }
+    .week-dishes span { padding: 3px 6px; border-radius: 6px; background: var(--soft); }
+    .week-course { display: flex; gap: 8px; }
+    .week-course + .week-course { margin-top: 5px; }
+    .week-course b { color: var(--muted); }
     .food-list { display: flex; flex-direction: column; gap: 8px; }
     .food-card {
       background: var(--card); border: 1px solid var(--border); border-radius: 14px;
@@ -510,6 +532,88 @@
     .hidden { display: none !important; }
     .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 95; background: var(--text); color: var(--bg); padding: 8px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 600; pointer-events: none; box-shadow: 0 6px 18px rgba(0,0,0,0.22); }
     .locked-note { font-size: 11.5px; color: var(--muted); text-align: center; margin: 0; }
+    /* 层级、用量与日历 */
+    :root { --accent-ink:#b84529; --soft-ink:#575d68; }
+    html[data-theme="dark"] { --accent-ink:#ffae88; --soft-ink:#c6bcb3; }
+    .section-title { font-size:16px; line-height:1.4; }
+    .sub-title, .sr-title, .comic-card-title, .food-name { font-size:14px; }
+    .body-text, .desc, .food-tip { line-height:1.6; }
+    .seg-btn.active, .food-expand-btn, .meal-key, .text-link { color:var(--accent-ink); }
+    .seg-btn, .food-expand-btn, .pill-mini, .sr-jump { min-height:34px; }
+    .field-lbl { font-size:12px; font-weight:600; color:var(--soft-ink); }
+    .form-grid-2 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .mini-input, .mini-select, .form-grid-2 > * { min-width:0; }
+    .modal-sheet > * { flex-shrink:0; }
+    .modal-sheet .section-title { font-size:17px; }
+    .card, .log-row, .row-between, .wrap-row { overflow-wrap:anywhere; }
+    details.acc summary { font-size:13px; min-height:43px; }
+    details.acc[open] summary { color:var(--accent-ink); }
+    .acc-body > .body-text + .body-text { margin-top:6px; }
+    .sr-title { order:-1; }
+    .sr-jump { align-self:flex-end; color:var(--accent-ink); }
+    .kpi-tile .k-num { font-family:inherit; font-size:17px; }
+    .kpi-tile .k-lbl { font-size:11px; }
+    .diary-open, .solid-line { background:var(--primary-soft); border:0; color:var(--accent-ink); border-radius:10px; padding:9px 11px; font-size:13px; font-weight:650; cursor:pointer; }
+    .solid-line { display:flex; gap:10px; align-items:center; text-align:left; background:var(--soft); min-height:44px; }
+    .solid-line b { color:var(--text); }
+    .solid-line span { flex:1; color:var(--soft-ink); font-weight:400; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+    .calendar { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:9px; }
+    .calendar .ghost-btn { min-width:36px; font-size:19px; }
+    .cal-days { display:grid; grid-template-columns:repeat(7,1fr); gap:2px; text-align:center; }
+    .cal-days > span { font-size:12px; color:var(--muted); padding:8px 0 3px; }
+    .cal-days button { border:1px solid transparent; border-radius:10px; padding:4px 0 2px; background:transparent; color:var(--text); font-size:14px; cursor:pointer; min-height:38px; }
+    .cal-days button span { display:flex; gap:2px; height:6px; margin-top:3px; justify-content:center; }
+    .cal-days .today { font-weight:800; color:var(--accent-ink); }
+    .calendar button:disabled { opacity:.32; cursor:default; }
+    .dot { display:inline-block; width:6px; height:6px; border-radius:50%; vertical-align:middle; background:#a58be4; }
+    .dot.milk { background:#e9a13e; } .dot.diaper { background:#539ae6; }
+    .dot.solid { background:#49aa80; } .dot.vitamin { background:#ec736a; }
+    .diary-tabs { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; }
+    .diary-tabs button { background:var(--card); color:var(--text); border:1px solid var(--border); border-radius:12px; padding:9px 0; cursor:pointer; }
+    .diary-tabs span { display:block; font-size:11px; color:var(--soft-ink); margin-bottom:3px; }
+    .diary-tabs strong { font-size:14px; }
+    #diaryForm [data-food] { max-width:100%; white-space:normal; word-break:break-all; }
+    #diaryForm input, #diaryForm select { font-size:16px; }
+    #diaryForm input::placeholder { font-size:13px; }
+    .calendar .row-between { gap:4px; }
+    .diary-tabs i, .diary-desc i { margin-right:5px; }
+    .diary-desc { flex:1; font-size:13px; }
+    .cal-days [aria-pressed=true], .diary-tabs [aria-pressed=true] { background:var(--primary-soft); border-color:var(--primary); }
+    #diaryForm .btn-row > *, .vit-option { flex:1; min-height:40px; }
+    .vit-option { display:flex; align-items:center; justify-content:center; gap:4px; background:var(--soft); border-radius:10px; font-size:14px; accent-color:var(--primary); }
+    .milk-summary { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .milk-summary > div { padding:10px; background:var(--soft); border-radius:12px; font-size:13px; }
+    .milk-summary > div:first-child { background:var(--primary-soft); }
+    .milk-summary span, .portion-head span { color:var(--soft-ink); font-size:12px; }
+    .milk-summary > div > div { margin-top:4px; }
+    .amount { color:var(--accent-ink); font-variant-numeric:tabular-nums; white-space:nowrap; }
+    .milk-summary .amount { font-size:clamp(14px,4.2vw,17px); }
+    .feed-line, .portion-head { display:flex; align-items:baseline; gap:10px; font-size:13px; }
+    .feed-line b { flex-shrink:0; color:var(--soft-ink); font-size:12px; }
+    .portion-head { border-top:1px solid var(--border); padding-top:10px; justify-content:space-between; }
+    .portion-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:5px; margin:0; }
+    .portion-grid div { padding:7px 3px; text-align:center; background:var(--soft); border-radius:9px; }
+    .portion-grid dt { font-size:11.5px; color:var(--soft-ink); }
+    .portion-grid dd { font-size:13px; font-weight:700; margin:3px 0 0; }
+    .week-grid small { font-weight:400; display:block; color:var(--soft-ink); font-size:11.5px; margin-top:1px; }
+    .week-grid td { padding:8px 1px; font-weight:600; }
+    .week-grid td.week-note { font-weight:400; }
+    .week-grid td.caution { font-weight:700; }
+    .week-grid .is-today th:first-child { color:var(--accent-ink); }
+    .care-detail { display:grid; gap:10px; }
+    .care-detail strong { display:block; font-size:12px; margin-bottom:2px; }
+    .vax-row { background:var(--card); }
+    .vax-row.checked { background:var(--soft); border-color:var(--border); color:var(--muted); }
+    .group-heading { margin:8px 0 2px; font-size:13px; color:var(--accent-ink); }
+    @media(max-width:370px) {
+      main { padding-inline:9px; }
+      .card { padding:12px 10px; }
+      .kpi-tile .k-num { font-size:15px; }
+      .seg-btn { font-size:12px; padding-inline:2px; }
+      .week-grid th:first-child { width:35px; }
+      .week-grid td { font-size:12px; }
+      .diary-tabs strong { font-size:12px; }
+    }
   </style>
 </head>
 <body>
@@ -542,7 +646,7 @@
 
   <script src="./data-months.js"></script>
   <script src="./data-modules.js"></script>
-  <script src="./data-feeding.js"></script>
+  <script src="./data-feeding.js?v=6"></script>
   <script src="./data-diagrams.js"></script>
   <script src="./data-growth.js"></script>
   <script>
@@ -607,6 +711,9 @@
     function getMonthObj(id) { return MONTHS.find(x => x.id === id) || MONTHS[0]; }
     function todayStr(offsetDays = 0) {
       const d = new Date(); d.setDate(d.getDate() + offsetDays);
+      return localDate(d);
+    }
+    function localDate(d) {
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
     function fmtTime(ts) { const d = new Date(ts); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; }
@@ -641,7 +748,7 @@
     }
     function syncBabyMonths(b) { if (b) { b.actualMonth = actualMonthOf(b); b.month = effectiveMonthOf(b); } }
     function emptyRec() {
-      return { logs: [], vdDates: [], activeSleep: null, activeFeed: null, foodMeta: {}, customFoods: [], feverLogs: [], growth: [], vaccines: [], milestones: {}, attach: [], tempQuiz: { answers: [], result: null } };
+      return { logs: [], vdDates: [], supplements: {}, activeSleep: null, activeFeed: null, foodMeta: {}, customFoods: [], feverLogs: [], growth: [], vaccines: [], milestones: {}, attach: [], tempQuiz: { answers: [], result: null } };
     }
     function milkLabelOf(mode) { return ((F.MILK_MODES || []).find(x => x.key === mode) || { label: '纯母乳' }).label; }
     function prepLabelOf(prep) { return ((F.FOOD_PREP_MODES || []).find(x => x.key === prep) || { label: '自制辅食' }).label; }
@@ -718,7 +825,6 @@
     let expandedFoodId = null;
     let feverMood = 'ok';
     let selFeverMed = 'acet_drop';
-    let logDayOffset = 0;
     let activeS = 0;
     let manualCheckKey = null;
     let showAllPsych = false;
@@ -726,7 +832,16 @@
     let searchState = { query: '', cat: 'all', onlyCur: false };
     let curSheet = null;
 
-    function saveAll() { try { localStorage.setItem(STORE_PROFILES, JSON.stringify(store)); localStorage.setItem(STORE_RECORDS, JSON.stringify(allRecs)); } catch (e) {} }
+    function saveAll() {
+      try {
+        localStorage.setItem(STORE_PROFILES, JSON.stringify(store));
+        localStorage.setItem(STORE_RECORDS, JSON.stringify(allRecs));
+        window.storageFailed = false;
+      } catch (e) {
+        window.storageFailed = true;
+        showToast('本机保存失败，请检查存储空间并导出备份');
+      }
+    }
     function saveProfile() { if (profile) { syncBabyMonths(profile); saveAll(); } }
     function saveTemp() { if (profile) { curRec.tempQuiz = { answers: tempState.answers, result: tempState.result }; saveAll(); } }
     function saveCheck() { if (profile) { curRec.milestones = checkedMap; saveAll(); } }
@@ -744,7 +859,7 @@
     }
     function showToast(msg) {
       const el = document.getElementById('toastEl'); if (!el) return;
-      el.textContent = msg; el.classList.remove('hidden');
+      el.textContent = window.storageFailed ? '本机保存失败，请检查存储空间并导出备份' : msg; el.classList.remove('hidden');
       clearTimeout(window.__toastT);
       window.__toastT = setTimeout(() => el.classList.add('hidden'), 2000);
     }
@@ -787,7 +902,121 @@
       const file = `med-${key.replace(/_/g, '-')}.jpg`;
       return `<img src="./img/${file}" alt="${esc(alt)}" loading="lazy" onerror="this.style.display='none';" />`;
     }
-    function openSheet(type, payload) {
+    function supplementOn(date) {
+      return curRec.vdDates.includes(date) ? (curRec.supplements[date] || 'VD') : '';
+    }
+
+    function solidLabel(log) {
+      return log.food + (log.amount ? ` · ${log.amount} ${log.unit}` : '');
+    }
+
+    function diaryView(date, mode) {
+      const today = todayStr(), prefix = date.slice(0, 7);
+      const [year, month] = prefix.split('-').map(Number);
+      const first = new Date(year, month - 1, 1);
+      const days = new Date(year, month, 0).getDate();
+      const rows = curRec.logs.filter(l => l.date === date).sort((a,b) => b.ts - a.ts);
+      const milk = rows.filter(l => l.type === 'milk');
+      const ml = milk.reduce((n,l) => n + Number(l.ml || 0), 0);
+      const diapers = rows.filter(l => l.type === 'diaper').length;
+      const solids = rows.filter(l => l.type === 'solid');
+      const vitamin = supplementOn(date);
+      const types = ['solid','milk','diaper','vitamin'];
+      const labels = ['辅食','喂奶','尿布','AD / D3'];
+      const counts = [solids.length+' 次', ml ? ml+' ml' : milk.length+' 次',diapers+' 次',vitamin || '未记'];
+      const marks = new Map();
+      function mark(day, type) {
+        if (!day.startsWith(prefix)) return;
+        if (!marks.has(day)) marks.set(day, new Set());
+        marks.get(day).add(type);
+      }
+      curRec.logs.forEach(l => mark(l.date, l.type));
+      curRec.vdDates.forEach(d => mark(d, 'vitamin'));
+      const kinds = { pee:'湿尿布', yellow:'金黄软便', soft:'成形软便', watery:'稀水便', hard:'干硬便', change:'换尿布' };
+      const recentFoods = mode === 'solid' ? [...new Set(curRec.logs.filter(l => l.type === 'solid')
+        .sort((a,b) => b.ts - a.ts).map(l => l.food))].slice(0, 5) : [];
+      const fields = {
+        solid: `<input class="mini-input" name="food" aria-label="辅食名称" placeholder="吃了什么？如牛肉泥" required maxlength="80">
+          ${recentFoods.length ? `<div class="wrap-row"><span class="desc">最近吃过</span>${recentFoods.map(name => `<button type="button" class="pill-mini" data-food="${esc(name)}">${esc(name)}</button>`).join('')}</div>` : ''}
+          <div class="form-grid-2"><input class="mini-input" type="number" name="amount" min="0.1" step="0.1" inputmode="decimal" placeholder="分量（选填）" aria-label="辅食分量">
+          <select class="mini-select" name="unit" aria-label="辅食单位"><option>g</option><option>ml</option><option>勺</option><option>个</option></select></div>`,
+        milk: `<input class="mini-input" type="number" name="ml" required min="1" step="1" inputmode="numeric" placeholder="本次奶量（ml）" aria-label="本次奶量 ml">`,
+        diaper: `<select class="mini-select" name="kind" aria-label="尿布类型">${['change','pee','yellow','soft','watery','hard'].map(k=>`<option value="${k}">${kinds[k]} +1</option>`).join('')}</select>`,
+        vitamin: `<div class="btn-row">${['AD','D3',''].map(v=>`<label class="vit-option"><input type="radio" name="vit" value="${v}" ${vitamin===v?'checked':''} required>${v || '未记'}</label>`).join('')}</div>`
+      };
+      return `<div class="row-between"><h2 class="section-title">记录日历</h2><button class="ghost-btn sh-close">关闭</button></div>
+        <div class="calendar">
+          <div class="row-between"><button class="ghost-btn" data-shift="-1" aria-label="上个月">‹</button>
+          <strong>${year} 年 ${month} 月</strong><button class="pill-mini" data-date="${today}">今天</button>
+          <button class="ghost-btn" data-shift="1" aria-label="下个月" ${prefix === today.slice(0,7)?'disabled':''}>›</button></div>
+          <div class="cal-days">${[...'一二三四五六日'].map(w=>`<span>${w}</span>`).join('')}
+            ${'<i></i>'.repeat((first.getDay()+6)%7)}
+            ${Array.from({length:days},(_,i)=>{
+              const d = prefix+'-'+String(i+1).padStart(2,'0');
+              const set = marks.get(d);
+              return `<button data-date="${d}" aria-label="${d}" aria-pressed="${d===date}" class="${d===today?'today':''}" ${d>today?'disabled':''}>${i+1}
+                <span>${types.map(t=>set?.has(t)?`<i class="dot ${t}"></i>`:'').join('')}${set?.has('sleep')?'<i class="dot sleep"></i>':''}</span></button>`;
+            }).join('')}
+          </div>
+        </div>
+        <div class="row-between"><strong>${date===today?'今天 · ':''}${month} 月 ${Number(date.slice(-2))} 日</strong><span class="desc">点下方项目记录</span></div>
+        <div class="diary-tabs">${types.map((t,i)=>`<button data-mode="${t}" aria-pressed="${mode===t}"><span><i class="dot ${t}"></i>${labels[i]}</span><strong>${esc(counts[i])}</strong></button>`).join('')}</div>
+        ${mode ? `<form id="diaryForm" class="card">
+          ${fields[mode]}
+          <div class="btn-row"><button type="button" class="ghost-btn" data-mode="">取消</button><button class="primary-btn">保存${labels[types.indexOf(mode)]}</button></div>
+        </form>` : ''}
+        ${rows.map(l=>{
+          const desc = l.type==='solid' ? solidLabel(l) : l.type==='milk' ? (l.ml ? `瓶喂 ${l.ml} ml` : `亲喂 · ${l.side==='L'?'左':'右'}侧 ${l.durMin || 1} 分`) : l.type==='sleep' ? `睡眠 ${fmtDurMin(l.durMin || 0)}` : (kinds[l.kind] || '尿布');
+          return `<div class="log-row"><span class="log-time">${l.backfill?'补记':fmtTime(l.ts)}</span><strong class="diary-desc"><i class="dot ${esc(l.type)}"></i>${esc(desc)}</strong><button class="del-x sh-del-log" aria-label="删除这条记录" data-lid="${esc(l.id)}">×</button></div>`;
+        }).join('')}
+        ${!rows.length && !vitamin && !mode ? '<p class="desc">当天还没有记录</p>' : ''}`;
+    }
+
+    function bindDiary(sheet, date, mode) {
+      const show = (date, mode='') => openSheet('timeline', {date, mode});
+      sheet.querySelectorAll('[data-date]').forEach(b => b.onclick = () => show(b.dataset.date));
+      sheet.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => show(date, b.dataset.mode));
+      sheet.querySelectorAll('[data-shift]').forEach(b => b.onclick = () => {
+        const d = new Date(date+'T12:00:00');
+        d.setMonth(d.getMonth()+Number(b.dataset.shift), 1);
+        const next = localDate(d);
+        show(next.slice(0,7)===todayStr().slice(0,7) ? todayStr() : next);
+      });
+      sheet.querySelectorAll('.sh-del-log').forEach(b => b.onclick = () => {
+        if (!confirm('删除这条记录？')) return;
+        curRec.logs = curRec.logs.filter(l => l.id !== b.dataset.lid);
+        saveAll(); render(); show(date);
+      });
+      const form = sheet.querySelector('#diaryForm');
+      if (!form) return;
+      form.querySelectorAll('[data-food]').forEach(b => b.onclick = () => {
+        form.elements.food.value = b.dataset.food;
+        form.elements.amount.focus();
+      });
+      form.scrollIntoView({block:'nearest'});
+      form.onsubmit = e => {
+        e.preventDefault();
+        const data = Object.fromEntries(new FormData(form));
+        if (mode === 'vitamin') {
+          const set = new Set(curRec.vdDates);
+          if (data.vit) { set.add(date); curRec.supplements[date] = data.vit; }
+          else { set.delete(date); delete curRec.supplements[date]; }
+          curRec.vdDates = [...set]; saveAll();
+        } else {
+          if (mode === 'solid' && !data.food.trim()) { form.elements.food.focus(); return; }
+          const entry = mode === 'solid' ? {food:data.food.trim(),amount:Number(data.amount),unit:data.unit} :
+            mode === 'milk' ? {ml:Number(data.ml)} : {kind:data.kind};
+          if (date !== todayStr()) {
+            entry.ts = new Date(date+'T23:59:59').getTime();
+            entry.backfill = true;
+          }
+          addLogEntry({type:mode,...entry}, date);
+        }
+        render(); show(date); showToast('已保存');
+      };
+    }
+
+    function openSheet(type, payload = {}) {
       curSheet = type;
       const mask = document.getElementById('actionModal');
       const sheet = document.getElementById('actionSheet');
@@ -832,16 +1061,7 @@
             <button class="chip-btn sh-dp" data-kind="hard"><span>⚠️ 干硬便</span><span>+1</span></button>
           </div>`;
       } else if (type === 'timeline') {
-        const selDate = todayStr(logDayOffset);
-        const dayLogs = (curRec.logs || []).filter(l => l.date === selDate).sort((a, b) => b.ts - a.ts);
-        const dl = { pee: '💧 嘘嘘(湿尿布)', yellow: '💩 金黄软便', soft: '💩 成形软便', watery: '⚠️ 稀水便', hard: '⚠️ 干硬便' };
-        html = `<div class="row-between"><h2 class="section-title">记录明细（${dayLogs.length} 条）</h2><button class="ghost-btn sh-close">关闭</button></div>
-          <div class="seg-bar" style="grid-template-columns:repeat(3,1fr);margin-top:0;">${[[0,'今天'],[-1,'昨天'],[-2,'前天']].map(([o,lb]) => `<button class="seg-btn sh-day ${logDayOffset === o ? 'active' : ''}" data-off="${o}">${lb}</button>`).join('')}</div>
-          ${dayLogs.length ? dayLogs.map(l => {
-            const desc = l.type === 'milk' ? (l.ml ? `🍼 瓶喂 ${l.ml} ml` : `🤱 亲喂（${l.side === 'L' ? '左' : '右'}侧 ${l.durMin || 1}分）`)
-              : l.type === 'sleep' ? `😴 睡眠 ${fmtDurMin(l.durMin || 0)}` : (dl[l.kind] || '尿布记录');
-            return `<div class="log-row"><div class="log-left"><strong>${esc(desc)}</strong><span class="log-time">${fmtTime(l.ts)}</span></div><button class="del-x sh-del-log" data-lid="${l.id}">×</button></div>`;
-          }).join('') : `<div class="empty-state"><div class="empty-ico">${ico('empty_log', 20)}</div><p class="desc">这一天还没有记录</p><button class="pill-mini sh-go-sh" data-next="quick_log" style="border-color:var(--primary);color:var(--primary);">＋ 记一笔</button></div>`}`;
+        html = diaryView(payload.date || todayStr(), payload.mode || '');
       } else if (type === 'fever_log') {
         html = `<div class="row-between"><h2 class="section-title">🌡️ 记录体温与退烧药</h2><button class="ghost-btn sh-close">关闭</button></div>
           <div class="form-grid-3">
@@ -922,8 +1142,8 @@
       if (scs) scs.onclick = () => { const v = Number(sheet.querySelector('#shSlIn').value); if (!v || v < 5) { showToast('请输入有效分钟数'); return; } addLogEntry({ type: 'sleep', durMin: v, endTs: Date.now() }); closeSheet(); render(); showToast(`已补录 ${fmtDurMin(v)}`); };
 
       sheet.querySelectorAll('.sh-dp').forEach(b => b.onclick = () => { addLogEntry({ type: 'diaper', kind: b.dataset.kind }); closeSheet(); render(); showToast('已记录尿布/排便'); });
-      sheet.querySelectorAll('.sh-day').forEach(b => b.onclick = () => { logDayOffset = Number(b.dataset.off); openSheet('timeline'); });
-      sheet.querySelectorAll('.sh-del-log').forEach(b => b.onclick = () => { curRec.logs = (curRec.logs || []).filter(x => x.id !== b.dataset.lid); saveAll(); openSheet('timeline'); render(); });
+      sheet.scrollTop = 0;
+      if (type === 'timeline') bindDiary(sheet, payload.date || todayStr(), payload.mode || '');
 
       const sfv = sheet.querySelector('#shSaveFev');
       if (sfv) sfv.onclick = () => {
@@ -997,7 +1217,7 @@
       const todayLogs = (curRec.logs || []).filter(l => l.date === tStr);
       const milkSum = todayLogs.filter(l => l.type === 'milk' && l.ml).reduce((s, l) => s + Number(l.ml), 0);
       const feedCnt = todayLogs.filter(l => l.type === 'milk').length;
-      const wetCnt = todayLogs.filter(l => l.type === 'diaper' && l.kind !== 'hard').length;
+      const wetCnt = todayLogs.filter(l => l.type === 'diaper').length;
       const badFoods = Object.keys(curRec.foodMeta || {}).filter(k => curRec.foodMeta[k].status === 3).map(k => {
         const f = (F.FOODS || []).find(x => x.id === k) || (curRec.customFoods || []).find(x => x.id === k);
         return f ? `${f.name}${curRec.foodMeta[k].note ? '(' + curRec.foodMeta[k].note + ')' : ''}` : k;
@@ -1008,7 +1228,8 @@
         `【${b.name} 育儿/看诊摘要】${tStr}`,
         `基本：${b.gender === 'girl' ? '女宝' : '男宝'}｜实际第${am}月${b.isPremature ? `（早产${b.birthWeeks}周，矫正第${eff}月）` : ''}｜${milkLabelOf(b.milkMode)}｜${prepLabelOf(b.foodPrep)}`,
         lastG ? `最新生长(${lastG.month}月)：体重${lastG.weight || '-'}kg / 身长${lastG.height || '-'}cm / 头围${lastG.head || '-'}cm` : '最新生长：暂无录入',
-        `今日记录：喂奶${feedCnt}次(${milkSum}ml)｜湿尿布${wetCnt}片｜VD:${(curRec.vdDates || []).includes(tStr) ? '已补' : '未补'}`,
+        `今日记录：喂奶${feedCnt}次(${milkSum}ml)｜尿布${wetCnt}次｜${supplementOn(tStr) || 'AD / D3 未记'}`,
+        `辅食：${todayLogs.filter(l => l.type === 'solid').map(solidLabel).join('、') || '未记'}`,
         `疑似过敏食材：${badFoods.length ? badFoods.join('、') : '无'}`,
         `近期体温/用药：${recentFev || '无'}`
       ].join('\n');
@@ -1022,7 +1243,7 @@
       const milkModes = F.MILK_MODES || [{key:'breast',label:'纯母乳'},{key:'mixed',label:'混合喂养'},{key:'formula',label:'纯奶粉'}];
       const prepModes = F.FOOD_PREP_MODES || [{key:'homemade',label:'自制辅食',desc:'现做可控油盐'},{key:'commercial',label:'成品辅食',desc:'国标省时便携'}];
       return `
-        ${isModal ? `<div class="sheet-handle"></div><div class="row-between"><h2 class="section-title">设置、多宝与备份</h2><button id="closeModalBtn" class="ghost-btn">关闭</button></div>`
+        ${isModal ? `<div class="sheet-handle"></div><div class="row-between"><h2 class="section-title">宝宝档案与设置</h2><button id="closeModalBtn" class="ghost-btn">关闭</button></div>`
         : `<div class="card" style="text-align:center;gap:6px;padding:20px 16px;"><div class="hero-emoji">👶</div><h1 style="margin:0;font-size:19px;">先设置宝宝档案与喂养方式</h1><p class="desc">选好后自动锁定月龄、奶量模式与辅食方案，随时可点右上角 ⚙️ 修改。</p></div>`}
         ${isModal ? `<div class="card" style="gap:8px;"><div class="row-between"><p class="sub-title">多宝切换</p>${store.babies.length > 1 ? `<button id="delBabyBtn" class="ghost-btn" style="color:var(--err);">删除当前</button>` : ''}</div>
           <div class="wrap-row">${store.babies.map(b => `<button class="pill-mini sw-baby-btn ${draft.id === b.id ? 'active' : ''}" data-bid="${esc(b.id)}">👶 ${esc(b.name)}</button>`).join('')}<button id="addBabyBtn" class="pill-mini">+ 添加档案</button></div></div>` : ''}
@@ -1045,11 +1266,11 @@
           ${draft.isPremature ? `<div style="display:flex;align-items:center;gap:8px;"><span class="desc">出生孕周：</span><input id="weeksInput" type="number" min="24" max="36" class="weight-input" value="${esc(draft.birthWeeks || 35)}" /><span class="desc">周</span></div>` : ''}
         </div>
         <div class="card">
-          <p class="sub-title" style="color:var(--primary);">③ 喂奶方式（选好后固定）</p>
+          <p class="sub-title" style="color:var(--primary);">③ 喂奶方式</p>
           <div class="setup-choice-grid cols-3">${milkModes.map(x => `<button class="setup-choice dm-btn ${draft.milkMode === x.key ? 'active' : ''}" data-dm="${x.key}"><strong>${esc(x.label)}</strong></button>`).join('')}</div>
         </div>
         <div class="card">
-          <p class="sub-title" style="color:var(--primary);">④ 辅食方式（选好后固定）</p>
+          <p class="sub-title" style="color:var(--primary);">④ 辅食方式</p>
           <div class="setup-choice-grid">${prepModes.map(x => `<button class="setup-choice dp-btn ${draft.foodPrep === x.key ? 'active' : ''}" data-dp="${x.key}"><strong>${esc(x.badge || x.label)}</strong><span>${esc(x.desc)}</span></button>`).join('')}</div>
         </div>
         <div id="setupErr" class="desc" style="color:var(--err);text-align:center;display:none;"></div>
@@ -1212,7 +1433,7 @@
       top.innerHTML = `<div class="topbar-row">
         <div class="topbar-title-wrap">
           <h1>${nameStr}第 ${m.id} 个月</h1>
-          <span class="topbar-sub">${esc(m.stage)}${premTxt} · ${esc(milkLabelOf(profile.milkMode))} · ${esc(prepLabelOf(profile.foodPrep))}</span>
+          <span class="topbar-sub">${currentView === 'feed' ? esc(milkLabelOf(profile.milkMode))+' · '+esc(prepLabelOf(profile.foodPrep)) : esc(m.stage)}${premTxt}</span>
         </div>
         <div class="topbar-actions">
           <button id="openSearchBtn" class="icon-btn" aria-label="搜索">${ico('search', 18)}</button>
@@ -1233,7 +1454,8 @@
       const dayLogs = (curRec.logs || []).filter(l => l.date === tStr);
       const milkMl = dayLogs.filter(l => l.type === 'milk' && l.ml).reduce((s, l) => s + Number(l.ml), 0);
       const feedCnt = dayLogs.filter(l => l.type === 'milk').length;
-      const wetCnt = dayLogs.filter(l => l.type === 'diaper' && l.kind !== 'hard').length;
+      const wetCnt = dayLogs.filter(l => l.type === 'diaper').length;
+      const solids = dayLogs.filter(l => l.type === 'solid');
       const sleepMin = dayLogs.filter(l => l.type === 'sleep').reduce((s, l) => s + (Number(l.durMin) || 0), 0);
       const vdDone = (curRec.vdDates || []).includes(tStr);
 
@@ -1244,7 +1466,7 @@
       const allMilk = (curRec.logs || []).filter(l => l.type === 'milk').sort((a, b) => b.ts - a.ts);
       const lastBottle = allMilk.find(l => Number(l.ml) > 0);
       const lastMl = lastBottle ? Number(lastBottle.ml) : 0;
-      const sinceMilk = allMilk.length ? fmtDurMin((Date.now() - allMilk[0].ts) / 60000) : '未记';
+      const sinceMilk = allMilk[0]?.backfill ? '时间未记' : allMilk.length ? fmtDurMin((Date.now() - allMilk[0].ts) / 60000) : '未记';
       const allSleep = (curRec.logs || []).filter(l => l.type === 'sleep').sort((a, b) => (b.endTs || b.ts) - (a.endTs || a.ts));
       const awakeTxt = curRec.activeSleep ? `小睡中` : (allSleep.length ? `已醒 ${fmtDurMin((Date.now() - (allSleep[0].endTs || allSleep[0].ts)) / 60000)}` : `清醒参考 ${m.wake}`);
 
@@ -1277,7 +1499,7 @@
               <h1>${nameStr}第 ${m.id} 个月</h1>
               <span class="baby-cd-badge">${cdTxt}</span>
             </div>
-            <span class="baby-hero-sub">${esc(m.stage)}${premTxt} · ${esc(milkLabelOf(profile.milkMode))} · ${esc(prepLabelOf(profile.foodPrep))}</span>
+            <span class="baby-hero-sub">${esc(m.stage)}${premTxt}</span>
           </div>
           <button id="homeSettingsBtn" class="icon-btn" aria-label="设置与档案">${ico('settings', 18)}</button>
         </header>
@@ -1288,16 +1510,18 @@
         </button>
 
         <section class="card">
+          <div class="row-between"><h2 class="section-title">今日记录</h2><button class="diary-open open-sh" data-sh="timeline">${new Date().getMonth()+1}/${new Date().getDate()} · 记录日历 ›</button></div>
           <div class="hero-kpi">
-            <button class="kpi-tile kpi-milk open-sh" data-sh="milk"><span class="kpi-plus">+</span><span class="k-num">${milkMl > 0 ? milkMl : feedCnt}</span><span class="k-lbl">${milkMl > 0 ? 'ml' : '次喂奶'}</span><span class="kpi-prog"><span class="kpi-prog-fill" style="width:${milkMl > 0 ? Math.max(8, milkPct) : 0}%;background:#fb923c;display:block;"></span></span></button>
+            <button class="kpi-tile kpi-milk open-sh" data-sh="milk"><span class="kpi-plus">+</span><span class="k-num">${milkMl > 0 ? milkMl : feedCnt}</span><span class="k-lbl">${milkMl > 0 ? '奶量 ml' : '次喂奶'}</span><span class="kpi-prog"><span class="kpi-prog-fill" style="width:${milkMl > 0 ? Math.max(8, milkPct) : 0}%;background:#fb923c;display:block;"></span></span></button>
             <button class="kpi-tile kpi-sleep open-sh" data-sh="sleep"><span class="kpi-plus">+</span><span class="k-num">${(sleepMin / 60).toFixed(1)}h</span><span class="k-lbl">睡眠/${m.sleep}h</span><span class="kpi-prog"><span class="kpi-prog-fill" style="width:${sleepMin > 0 ? Math.max(8, sleepPct) : 0}%;background:#3b82f6;display:block;"></span></span></button>
-            <button class="kpi-tile kpi-diaper open-sh" data-sh="diaper"><span class="kpi-plus">+</span><span class="k-num">${wetCnt}片</span><span class="k-lbl">湿尿布</span><span class="kpi-prog"><span class="kpi-prog-fill" style="width:${Math.min(100, wetCnt * 16)}%;background:#06b6d4;display:block;"></span></span></button>
-            <button class="kpi-tile ${vdDone ? 'done' : 'kpi-vd'}" id="homeVdBtn"><span class="k-num" style="font-size:13px;">${vdDone ? '✓ 已补' : '补 VD'}</span><span class="k-lbl">连打 ${calcVdStreak()}天</span></button>
+            <button class="kpi-tile kpi-diaper open-sh" data-sh="diaper"><span class="kpi-plus">+</span><span class="k-num">${wetCnt}次</span><span class="k-lbl">换尿布</span><span class="kpi-prog"><span class="kpi-prog-fill" style="width:${Math.min(100, wetCnt * 16)}%;background:#06b6d4;display:block;"></span></span></button>
+            <button class="kpi-tile ${vdDone ? 'done' : 'kpi-vd'}" id="homeVdBtn"><span class="k-num" style="font-size:13px;">${vdDone ? '✓ '+esc(supplementOn(tStr)) : 'AD / D3'}</span><span class="k-lbl">${vdDone ? `连续 ${calcVdStreak()} 天` : '记补充剂'}</span></button>
           </div>
+          <button class="solid-line open-sh" data-sh="timeline" data-mode="solid"><b>辅食</b><span>${solids.length ? solids.map(l=>esc(solidLabel(l))).join('、') : '今天吃了什么？'}</span><strong>＋ 记录</strong></button>
           ${activeTimers}
           <div class="status-strip">
-            <span>距上次喂奶 ${sinceMilk} · ${awakeTxt}</span>
-            <button class="text-link open-sh" data-sh="timeline">明细(${dayLogs.length}) ›</button>
+            <span>${allMilk.length && !allMilk[0].backfill ? '距上次喂奶 '+sinceMilk+' · ' : ''}${awakeTxt}</span>
+            <button class="text-link open-sh" data-sh="timeline">明细 ›</button>
           </div>
           <div class="home-act-row">
             ${lastMl > 0 ? `<button id="repeatLastMilkBtn" class="qlog-btn pri" data-ml="${lastMl}">${ico('bolt', 15)} 复刻上一顿 +${lastMl}ml</button>` : `<button class="qlog-btn pri open-sh" data-sh="quick_log">${ico('plus', 15)} 快速记一笔</button>`}
@@ -1306,16 +1530,16 @@
         </section>
 
         <section class="card" style="padding:12px 10px;">
-          <div class="tool-grid">${tools.map(([k, lbl, tc]) => `<button class="tool-item" data-tool="${k}"><span class="tool-ico ${tc}">${ico(k, 22)}</span><span class="tool-lbl">${lbl}</span></button>`).join('')}</div>
+          <h2 class="section-title">常用工具</h2><div class="tool-grid">${tools.map(([k, lbl, tc]) => `<button class="tool-item" data-tool="${k}"><span class="tool-ico ${tc}">${ico(k, 22)}</span><span class="tool-lbl">${lbl}</span></button>`).join('')}</div>
         </section>
 
         <section class="card">
-          <div class="row-between"><h2 class="section-title">本月重点（第 ${m.id} 月）</h2><span class="tag tag-info">${esc(m.psychTag)}</span></div>
+          <div class="row-between"><h2 class="section-title">本月重点</h2><span class="tag tag-info">${esc(m.psychTag)}</span></div>
           <div class="metric-grid">
             <div class="soft-box" style="padding:8px 10px;"><span class="desc" style="font-size:11px;">推荐睡眠</span><strong style="font-size:13px;">${m.sleep}h · 清醒 ${m.wake}</strong></div>
             <div class="soft-box" style="padding:8px 10px;"><span class="desc" style="font-size:11px;">发育标志</span><strong style="font-size:12.5px;">${m.milestone}</strong></div>
           </div>
-          <p class="voice-bubble">${m.babyVoice}</p>
+          <details class="acc"><summary>宝宝想说的话<span class="chev">▾</span></summary><p class="voice-bubble">${m.babyVoice}</p></details>
           <div class="chip-list" style="gap:6px;">
             ${m.issues.map((it, idx) => `<details class="acc"><summary><span class="issue-sum-left"><span class="issue-num">${idx + 1}</span><span>${it.q}</span></span><span class="chev">▾</span></summary><div class="acc-body"><p class="body-text"><strong>原因：</strong>${it.why}</p><p class="body-text"><strong style="color:var(--primary);">做法：</strong>${it.todo}</p></div></details>`).join('')}
             <details class="acc"><summary><span class="issue-sum-left"><span class="issue-num" style="background:var(--info-soft);color:var(--info);">辨</span><span>常见误区 vs 科学解析</span></span><span class="chev">▾</span></summary><div class="acc-body"><div class="myth-vs-grid"><div class="alert-err" style="padding:8px 10px;"><p class="body-text" style="font-size:12.5px;"><strong style="color:var(--err);">误区：</strong>${m.myth}</p></div><div class="alert-ok" style="padding:8px 10px;"><p class="body-text" style="font-size:12.5px;"><strong style="color:var(--ok);">科学：</strong>${m.science}</p></div><div class="alert-pri" style="padding:8px 10px;"><p class="body-text" style="font-size:12.5px;"><strong style="color:var(--primary);">示范：</strong>${m.action}</p></div></div></div></details>
@@ -1325,6 +1549,56 @@
     }
 
     // ==================== 2. 喂养（2 子 Tab，合并卡片） ====================
+    function showAmounts(text) {
+      return esc(text).replace(/(\d+(?:\.\d+)?(?:[–-]\d+(?:\.\d+)?)?)\s*(ml|g|滴)/gi, '<strong class="amount">$1 $2</strong>');
+    }
+
+    function renderPortions(plan, month) {
+      if (!plan.portions) return '';
+      const title = month >= 13 ? '全天参考' : month >= 9 ? '单顿参考' : '分量参考';
+      return `<div class="portion-head"><strong>${title}</strong><span>${esc(plan.portionNote || '按宝宝食量调整')}</span></div>
+        <dl class="portion-grid">${plan.portions.map(([food, amount]) =>
+          `<div><dt>${esc(food)}</dt><dd>${esc(amount)}</dd></div>`).join('')}</dl>`;
+    }
+
+    function renderWeek(plan, month) {
+      const today = '周' + '日一二三四五六'[new Date().getDay()];
+      if (month === 7) {
+        // 只匹配有明确分量的食物，干粉和复合泥不套用成品泥克重。
+        const [staple, meat, veg] = plan.portions.map(pair => pair[1]);
+        const amounts = new Map([
+          ...['大米糊','小米糊','燕麦糊','红薯泥'].map(name => [name, staple]),
+          ...['猪肉泥','牛肉泥','牛肉泥罐','猪瘦肉泥罐'].map(name => [name, meat]),
+          ...['西兰花泥','南瓜泥','菠菜泥','胡萝卜泥','青菜泥','西兰花泥袋','南瓜泥袋','绿叶菜泥袋','胡萝卜泥袋'].map(name => [name, veg]),
+          ['蛋黄泥','½–1 个'], ['猪肝粉或泥','少许'], ['婴标猪肝粉','少许']
+        ]);
+        const cell = (food, width = 1) => `<td colspan="${width}">${esc(food)}${amounts.has(food) ? `<small>${amounts.get(food)}</small>` : ''}</td>`;
+        return `<div class="meal-table"><table class="week-grid" aria-label="${esc(plan.weekTitle)}">
+          <thead><tr><th scope="col">星期</th><th scope="col">🍚 主食</th><th scope="col">🥚 肉蛋豆</th><th scope="col">🥦 蔬果</th></tr></thead>
+          ${plan.week.map(([day, grain, protein, veg, note]) => `
+            <tbody class="${day === today ? 'is-today' : ''}">
+              <tr class="${note ? 'with-note' : ''}">
+                <th scope="rowgroup" rowspan="${note ? 2 : 1}">${day}</th>
+                ${cell(grain)}${cell(protein, veg ? 1 : 2)}${veg ? cell(veg) : ''}
+              </tr>
+              ${note ? `<tr><td colspan="3" class="week-note ${/过敏|排敏/.test(note) ? 'caution' : ''}">${showAmounts(note)}</td></tr>` : ''}
+            </tbody>`).join('')}
+        </table></div>`;
+      }
+      return `<div class="meal-table ${month >= 8 ? 'week-list' : ''}">${plan.week.map(([day, menu]) => {
+        let content = showAmounts(menu);
+        if (month >= 13) {
+          content = menu.split('｜').map(course => {
+            const [time, dishes] = course.split('：');
+            return `<div class="week-course"><b>${esc(time)}</b><span>${esc(dishes.replaceAll('+', ' · '))}</span></div>`;
+          }).join('');
+        } else if (month >= 8) {
+          content = `<div class="week-dishes">${menu.split('+').map(dish => `<span>${showAmounts(dish.trim())}</span>`).join('')}</div>`;
+        }
+        return `<div class="meal-row ${day === today ? 'is-today' : ''}"><span class="meal-key">${esc(day)}</span><div>${content}</div></div>`;
+      }).join('')}</div>`;
+    }
+
     function renderFeed() {
       const m = profile.month, prep = profile.foodPrep, milkMode = profile.milkMode;
       const milkLabel = milkLabelOf(milkMode), prepLabel = prepLabelOf(prep);
@@ -1334,32 +1608,30 @@
         const rules = F.FEED_RULES.filter(r => M.inMonth(r, m) && (!r.prep || r.prep === 'all' || r.prep === prep));
         return `
           <section class="card">
-            <div class="row-between"><h2 class="section-title">奶量指南</h2><span class="tag tag-info">${esc(milkLabel)} · ${esc(mp.label)}</span></div>
-            <div class="metric-grid">
-              <div class="soft-box"><span class="desc" style="font-size:11px;">每日参考</span><strong style="color:var(--primary);font-size:13px;">${esc(mp.daily)}</strong></div>
-              <div class="soft-box"><span class="desc" style="font-size:11px;">频次 / 顿数</span><strong style="font-size:13px;">${esc(mp.freq)}</strong></div>
+            <div class="row-between"><h2 class="section-title">奶量参考</h2><span class="tag tag-info">${esc(milkLabel)}</span></div>
+            <div class="milk-summary">
+              <div><span>全天奶量</span><div>${showAmounts(mp.daily.replace(/^(总奶量|奶类合计)/,"").replace(" ml/天"," ml"))}</div></div>
+              <div><span>每天餐次</span><div>${esc(mp.freq)}</div></div>
             </div>
-            <p class="body-text" style="font-size:12.5px;"><strong>单顿：</strong>${esc(mp.perFeed)} · <strong>判断：</strong>${esc(mp.check)}</p>
+            <div class="feed-line"><b>单次</b><div>${showAmounts(mp.perFeed)}</div></div>
             ${mp.showWeightCalc ? `<details class="acc"><summary><span>按体重估算奶量（0–6月可选）</span><span class="chev">▾</span></summary><div class="acc-body"><div style="display:flex;align-items:center;gap:8px;"><input id="milkWeightInput" type="number" step="0.1" min="2" max="15" inputmode="decimal" placeholder="kg" class="weight-input" value="${esc(profile.weight || '')}" /><span id="weightCalcRes" class="desc">${calcWeightText(profile.weight)}</span></div></div></details>` : ''}
-            <p class="locked-note">已锁定：${esc(milkLabel)} · ${esc(prepLabel)}（右上角 ⚙️ 可调整）</p>
+            <details class="acc"><summary>怎么判断吃够了？<span class="chev">▾</span></summary><div class="acc-body"><p class="body-text">${esc(mp.check)}</p></div></details>
           </section>
 
           <section class="card">
-            <div class="row-between"><h2 class="section-title">${esc(plan.title)}</h2><span class="tag tag-ok">${esc(plan.prepBadge)}</span></div>
-            <div class="soft-box">
-              <p class="body-text" style="font-size:12.5px;"><strong>餐次：</strong>${plan.meals}</p>
-              <p class="body-text" style="font-size:12.5px;"><strong>性状：</strong>${plan.texture}</p>
-              ${plan.portions ? `<p class="body-text" style="font-size:12.5px;"><strong>克重：</strong>${esc(plan.portions)}</p>` : ''}
-            </div>
-            <p class="desc">${plan.tip}</p>
+            <div class="row-between"><h2 class="section-title">${m >= 6 ? '辅食安排' : '纯奶期'}</h2><span class="tag tag-ok">${m >= 6 ? esc(prepLabel) : esc(mp.label)}</span></div>
+            <div class="feed-line"><b>餐次</b><div>${esc(plan.meals)}</div></div>
+            <div class="feed-line"><b>质地</b><div>${esc(plan.texture)}</div></div>
+            ${renderPortions(plan, m)}
+            ${m >= 7 ? `<details class="acc"><summary>${esc(plan.title)}<span class="chev">▾</span></summary><div class="acc-body"><p class="body-text">${esc(plan.tip)}</p></div></details>` : `<p class="desc">${esc(plan.tip)}</p>`}
           </section>
 
           <section class="card">
             <div class="seg-bar" style="grid-template-columns:repeat(3,1fr);margin-top:0;">
               ${[['week','一周食谱'],['day','一日作息'],['rules','喂养红线']].map(([k,v]) => `<button class="seg-btn psub-btn ${planSub === k ? 'active' : ''}" data-ps="${k}">${v}</button>`).join('')}
             </div>
-            ${planSub === 'week' ? `<div class="meal-table">${plan.week.map(([k,v]) => `<div class="meal-row"><span class="meal-key">${esc(k)}</span><span>${esc(v)}</span></div>`).join('')}</div>`
-            : planSub === 'day' ? `<div class="meal-table">${plan.schedule.map(([k,v]) => `<div class="meal-row"><span class="meal-key">${esc(k)}</span><span>${esc(v)}</span></div>`).join('')}</div>`
+            ${planSub === 'week' ? renderWeek(plan, m)
+            : planSub === 'day' ? `<div class="meal-table">${plan.schedule.map(([k,v]) => `<div class="meal-row"><span class="meal-key">${esc(k)}</span><span>${showAmounts(v)}</span></div>`).join('')}</div>`
             : `<div class="chip-list">${rules.map(r => `<div class="${r.tag==='err'?'alert-err':r.tag==='warn'?'alert-warn':r.tag==='info'?'alert-info':'alert-ok'}"><p class="sub-title" style="color:${r.tag==='err'?'var(--err)':r.tag==='warn'?'var(--warn)':r.tag==='info'?'var(--info)':'var(--ok)'};">${esc(r.title)}</p><p class="body-text" style="font-size:12.5px;margin-top:3px;">${esc(r.text)}</p></div>`).join('')}</div>`}
           </section>
         `;
@@ -1376,9 +1648,10 @@
       return `
         <section class="card" style="gap:9px;">
           <div class="row-between">
-            <div style="display:flex;align-items:center;gap:6px;"><h2 class="section-title">排敏表</h2><span class="tag tag-ok">✓${safeC}/${avail.length} · ⏳${watchC} · !${badC}</span></div>
+            <div style="display:flex;align-items:center;gap:6px;"><h2 class="section-title">排敏表</h2><span class="tag tag-ok">已通过 ${safeC}/${avail.length}</span></div>
             <div style="display:flex;gap:6px;"><button id="openCustomFoodBtn" class="pill-mini" style="border-color:var(--primary);color:var(--primary);">+ 添加</button><button id="resetFoods" class="ghost-btn">清空</button></div>
           </div>
+          <div class="wrap-row"><span class="tag tag-warn">观察中 ${watchC}</span><span class="tag" style="color:var(--err)">过敏 ${badC}</span><span class="desc">未试 ${avail.length-safeC-watchC-badC}</span></div>
           <div class="search-cats">${['全部', ...F.FOOD_CATS].map(c => `<button class="pill-mini food-cat-btn ${foodCatFilter === c ? 'active' : ''}" data-fcat="${c}">${esc(c)}</button>`).join('')}</div>
           <div class="food-list">
             ${filtered.map(f => {
@@ -1402,9 +1675,10 @@
                   </div>
                   <button class="st-btn ${btnCls}" data-fid="${f.id}">${label}</button>
                 </div>
-                <p class="food-tip">${esc(tipTxt)}${meta.note?` · <strong style="color:var(--primary);">备注:${esc(meta.note)}</strong>`:''}</p>
+                ${meta.note ? `<p class="food-tip">备注 · ${esc(meta.note)}</p>` : ''}
+                ${isOpen || f.allergen || st === 3 ? `<p class="food-tip">${esc(tipTxt)}</p>` : ''}
                 <div class="food-foot">
-                  <button class="food-expand-btn" data-feid="${f.id}">${isOpen?'收起做法 ▲':'查看做法 / 切法 / 备注 ▾'}</button>
+                  <button class="food-expand-btn" data-feid="${f.id}">${isOpen?'收起做法 ▲':'做法与备注 ▾'}</button>
                   <span class="food-meta">${esc(f.cat)}</span>
                 </div>
                 ${isOpen && guide ? `<div class="food-detail-panel">
@@ -1443,9 +1717,9 @@
           chokeHtml = `<button class="choke-banner red-card-btn" data-ri="${ci}">
             <div class="choke-thumb">${renderComicThumb(choke.diagramKey, choke.title)}</div>
             <div class="choke-body">
-              <span class="choke-title">⚡ 置顶急救 · ${esc(choke.title)}</span>
-              <span class="choke-desc">${esc(choke.care)}</span>
-              <span style="font-size:11px;font-weight:700;color:var(--err);">查看完整图文步骤 ›</span>
+              <span class="choke-title">${esc(choke.title)}</span>
+
+              <span style="font-size:11px;font-weight:700;color:var(--err);">立即查看急救步骤 ›</span>
             </div>
           </button>`;
         }
@@ -1454,10 +1728,10 @@
           return `<button class="comic-card red-card-btn" data-ri="${ri}">
             <div class="comic-thumb">${renderComicThumb(r.diagramKey, r.title)}<span class="comic-num">${i + 1}</span></div>
             <span class="comic-card-title">${esc(r.title)}</span>
-            <span class="comic-card-foot">看漫画与处理 ›</span>
+
           </button>`;
         }).join('')}</div>`;
-        return `<div class="alert-warn" style="padding:8px 12px;font-size:12px;"><strong style="color:var(--warn);">免责声明：</strong>科普不能替代面诊；直觉不对劲立刻就医或打 120。点击任意卡片看大图与步骤。</div>${chokeHtml}${gridHtml}`;
+        return `<div class="alert-err"><strong style="color:var(--err)">情况紧急，立即拨打 120</strong><p class="desc">科普不能替代面诊，感觉不对请立即就医。</p></div>${chokeHtml}<div class="row-between"><h2 class="section-title">急症信号</h2><span class="desc">点图看处理步骤</span></div>${gridHtml}`;
       }
       if (healthTab === 'fever') {
         const adv = getFeverAdvice(am), lw = latestWeight();
@@ -1478,7 +1752,8 @@
         })() : '';
         return `
           <section class="card">
-            <div class="row-between"><h2 class="section-title">发热状态（实际 ${am} 月）</h2><span class="tag">${am<3?'＜3月':am<6?'3–5月':am<12?'6–11月':'1–3岁'}</span></div>
+            <div class="row-between"><h2 class="section-title">发热状态</h2><span class="tag">实际 ${am} 月</span></div>
+            <div class="row-between"><div>${flogs.length ? `<strong style="font-size:20px">${esc(flogs[0].temp)} ℃</strong> <span class="desc">${esc(flogs[0].site)} · ${fmtDateTime(flogs[0].ts)}</span>` : '<span class="desc">暂无体温记录</span>'}</div><button class="diary-open open-sh" data-sh="fever_log">＋ 记体温</button></div>
             <div class="seg-bar" style="grid-template-columns:1fr 1fr;margin-top:0;">
               <button class="seg-btn fever-mood ${feverMood==='ok'?'active':''}" data-fm="ok">精神/吃喝尚可</button>
               <button class="seg-btn fever-mood ${feverMood==='bad'?'active':''}" data-fm="bad">萎靡/拒奶/不适</button>
@@ -1488,15 +1763,15 @@
           <section class="card">
             <div class="row-between"><h3 class="section-title">退烧药体重换算</h3><span class="tag tag-warn">核对瓶身浓度</span></div>
             <div class="form-grid-2">
-              <input id="fevWeightIn" type="number" step="0.1" min="2" max="40" inputmode="decimal" class="mini-input" value="${esc(lw)}" placeholder="体重 kg" />
-              <select id="fevMedSel" class="mini-select">${(G.FEVER_MEDS||[]).map(x=>`<option value="${x.key}" ${selFeverMed===x.key?'selected':''}>${esc(x.name)}</option>`).join('')}</select>
+              <label><span class="field-lbl">体重（kg）</span><input id="fevWeightIn" type="number" step="0.1" min="2" max="40" inputmode="decimal" class="mini-input" value="${esc(lw)}" placeholder="体重 kg" /></label>
+              <label><span class="field-lbl">药品及规格</span><select id="fevMedSel" class="mini-select">${(G.FEVER_MEDS||[]).map(x=>`<option value="${x.key}" ${selFeverMed===x.key?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
             </div>
             <div id="fevDoseBox">${!dose?'':dose.blocked?`<div class="alert-err"><p class="body-text" style="color:var(--err);font-weight:700;font-size:12.5px;">${esc(dose.reason)}</p></div>`:dose.needWeight?`<p class="desc">请输入体重 (kg) 自动换算。</p>`:`<div class="alert-ok"><p class="sub-title" style="color:var(--ok);">参考单次：${dose.mlLo}–${dose.mlHi} ml（${dose.mgLo}–${dose.mgHi} mg）</p><p class="desc" style="font-size:11.5px;margin-top:2px;">${esc(dose.med.spec)} · ${esc(dose.med.intervalTxt)}</p></div>`}</div>
           </section>
           <section class="card">
-            <div class="row-between"><h3 class="section-title">体温与用药时间轴</h3><button class="pill-mini open-sh" data-sh="fever_log" style="border-color:var(--primary);color:var(--primary);">+ 记体温</button></div>
+            <h3 class="section-title">体温与用药记录</h3>
             ${intervalHtml}${fevSvg}
-            ${flogs.length ? `<div class="chip-list">${flogs.slice(0,8).map(x=>`<div class="log-row"><div class="log-left"><strong>${x.temp}℃ · 精神${esc(x.mood)}${x.medName?` · 💊${esc(x.medName)}${esc(x.ml)}ml`:''}</strong><span class="log-time">${fmtDateTime(x.ts)} · ${esc(x.site)}</span></div><button class="del-x del-fev-btn" data-fid="${x.id}">×</button></div>`).join('')}</div>` : `<div class="empty-state"><div class="empty-ico">${ico('empty_temp', 20)}</div><p class="desc">暂无体温记录，发热时记下可生成曲线给医生看。</p><button class="pill-mini open-sh" data-sh="fever_log" style="border-color:var(--primary);color:var(--primary);">＋ 记第一次体温</button></div>`}
+            ${flogs.length ? `<div class="chip-list">${flogs.slice(0,8).map(x=>`<div class="log-row"><div class="log-left"><strong>${x.temp}℃ · 精神${esc(x.mood)}${x.medName?` · 💊${esc(x.medName)}${esc(x.ml)}ml`:''}</strong><span class="log-time">${fmtDateTime(x.ts)} · ${esc(x.site)}</span></div><button class="del-x del-fev-btn" data-fid="${x.id}">×</button></div>`).join('')}</div>` : `<p class="desc">记录两次体温后显示趋势图。</p>`}
           </section>
         `;
       }
@@ -1509,8 +1784,13 @@
         <div class="seg-bar" style="grid-template-columns:repeat(3,1fr);margin-top:0;">
           ${[['breath',`呼吸发热(${breath.length})`],['skin',`皮肤肠胃(${skin.length})`],['med','药箱禁区']].map(([k,v]) => `<button class="seg-btn csub-btn ${careSub===k?'active':''}" data-cs="${k}">${v}</button>`).join('')}
         </div>
-        ${careSub === 'med' ? `<div class="chip-list">${kit.map(x=>`<div class="soft-box"><p class="sub-title" style="color:var(--primary);">${esc(x.name)}</p><p class="desc">${esc(x.note)}</p></div>`).join('')}<div class="alert-err"><p class="sub-title" style="color:var(--err);margin-bottom:4px;">本月用药红牌禁区</p>${bans.map((b,i)=>`<p class="body-text" style="font-size:12.5px;">${i+1}. ${esc(b.text)}</p>`).join('')}</div></div>`
-        : `<div class="chip-list">${(careSub==='breath'?breath:skin).map((c,i)=>`<details class="acc"><summary><span>${i+1}. ${esc(c.title)}</span><span class="chev">▾</span></summary><div class="acc-body">${renderComic(c.diagramKey,c.title)}<p class="body-text"><strong>症状：</strong>${esc(c.sym)}</p><p class="body-text"><strong style="color:var(--ok);">护理：</strong>${esc(c.care)}</p><p class="body-text"><strong style="color:var(--warn);">就医：</strong>${esc(c.doc)}</p><p class="body-text"><strong style="color:var(--err);">避坑：</strong>${esc(c.avoid)}</p></div></details>`).join('')}</div>`}
+        ${careSub === 'med' ? `<div class="chip-list"><h3 class="section-title">用药禁忌</h3>${bans.map(b=>`<p class="body-text alert-err">${esc(b.text)}</p>`).join('')}<h3 class="section-title">常备药品与用品</h3>${kit.map(x=>`<div class="soft-box"><p class="sub-title">${esc(x.name)}</p><p class="desc">${esc(x.note)}</p></div>`).join('')}</div>`
+        : `<div class="chip-list">${(careSub==='breath'?breath:skin).map((c,i)=>`<details class="acc"><summary><span>${i+1}. ${esc(c.title)}</span><span class="chev">▾</span></summary><div class="acc-body care-detail">
+              <p class="body-text alert-warn"><strong>何时就医</strong>${esc(c.doc)}</p>
+              <p class="body-text"><strong>常见症状</strong>${esc(c.sym)}</p>
+              <p class="body-text"><strong>怎么护理</strong>${esc(c.care)}</p>
+              <p class="body-text alert-err"><strong>避免这些做法</strong>${esc(c.avoid)}</p>
+              ${renderComic(c.diagramKey,c.title)}</div></details>`).join('')}</div>`}
       </section>`;
     }
 
@@ -1546,13 +1826,14 @@
               <div class="wrap-row">${[['weight','体重'],['height','身长'],['head','头围']].map(([k,v])=>`<button class="pill-mini who-m-btn ${whoMetric===k?'active':''}" data-wm="${k}">${v}</button>`).join('')}</div>
               <button class="pill-mini open-sh" data-sh="growth_add" style="border-color:var(--primary);color:var(--primary);">+ 记体检</button>
             </div>
+            ${latestRec ? `<div class="row-between"><div><span class="desc">最近一次 · ${esc(latestRec.month)} 月</span><div style="font-size:22px;font-weight:750">${esc(latestRec[whoMetric])} ${whoMetric==='weight'?'kg':'cm'}</div></div>${pctEst?`<span class="tag">约 ${esc(pctEst.band)}</span>`:''}</div>` : '<p class="desc">点击「记体检」，在曲线上查看宝宝的测量值。</p>'}
             <div class="svg-wrap">${G.renderWhoSvg ? G.renderWhoSvg(g, whoMetric, curRec.growth || [], m) : ''}</div>
-            ${pctEst ? `<div class="${pctEst.tagCls}"><p class="sub-title" style="color:${pctEst.col};">最新 ${latestRec.month} 月：${latestRec[whoMetric]} · 约 ${pctEst.band}</p><p class="desc" style="margin-top:2px;">${esc(pctEst.note)}</p></div>` : `<div class="empty-state"><div class="empty-ico">${ico('empty_chart', 20)}</div><p class="desc">还没录入体检数据，描点后自动对比 WHO 百分位曲线。</p><button class="pill-mini open-sh" data-sh="growth_add" style="border-color:var(--primary);color:var(--primary);">＋ 录入第一次体检</button></div>`}
-            ${records.length ? `<div class="chip-list">${records.map(r=>`<div class="log-row"><div class="log-left"><strong>${r.month}月：${r.weight?r.weight+'kg ':''}${r.height?r.height+'cm ':''}${r.head?'头'+r.head+'cm':''}</strong><span class="log-time">${esc(r.date||'')}</span></div><button class="del-x del-growth-btn" data-gid="${r.id}">×</button></div>`).join('')}</div>` : ''}
+            ${pctEst ? `<p class="desc">${esc(pctEst.note)}</p>` : ''}
+            ${records.length ? `<h3 class="sub-title">体检记录</h3><div class="chip-list">${records.map(r=>`<div class="log-row"><div class="log-left"><strong>${esc(r.month)} 月 · ${[r.weight && '体重 '+r.weight+' kg',r.height && '身长 '+r.height+' cm',r.head && '头围 '+r.head+' cm'].filter(Boolean).map(esc).join(' · ')}</strong><span class="log-time">${esc(r.date||'')}</span></div><button class="del-x del-growth-btn" data-gid="${r.id}">×</button></div>`).join('')}</div>` : ''}
           ` : `
-            ${dueNow.length ? `<div class="alert-warn" style="padding:8px 10px;font-size:12px;"><strong style="color:var(--warn);">近期关注(按实际${am}月)：</strong>${dueNow.map(v=>v.name).join('；')}</div>` : `<div class="alert-ok" style="padding:8px 10px;font-size:12px;color:var(--ok);">当前月龄疫苗已全部勾选！</div>`}
+            ${dueNow.length ? `<div class="alert-warn" style="padding:8px 10px;font-size:12px;"><strong style="color:var(--warn);">近期关注(按实际${am}月)：</strong>${dueNow.map(v=>v.name).join('；')}</div>` : `<div class="alert-ok" style="padding:8px 10px;font-size:12px;color:var(--ok);">近期没有待勾选的疫苗</div>`}
             <div class="wrap-row">${[['all','全部'],['free','免费'],['paid','自费']].map(([k,v])=>`<button class="pill-mini vax-f-btn ${vaxFilter===k?'active':''}" data-vf="${k}">${v}</button>`).join('')}</div>
-            <div class="chip-list">${filteredVax.map(v=>{const on=doneSet.has(v.id);return `<label class="vax-row ${on?'checked':''}"><input type="checkbox" class="vax-cb" data-vid="${v.id}" ${on?'checked':''}/><div style="flex:1;min-width:0;"><div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;"><strong style="font-size:12.5px;">${esc(v.ageLabel)} · ${esc(v.name)}</strong><span class="${v.free?'free-tag':'paid-tag'}">${v.free?'免费':'自费'}</span></div><p class="desc" style="font-size:11.5px;">${esc(v.note)}</p></div></label>`;}).join('')}</div>
+            <div class="chip-list">${filteredVax.map((v,i)=>{const on=doneSet.has(v.id);return `${v.ageLabel !== filteredVax[i-1]?.ageLabel ? `<h3 class="group-heading">${esc(v.ageLabel)}</h3>` : ''}<label class="vax-row ${on?'checked':''}"><input type="checkbox" class="vax-cb" data-vid="${v.id}" ${on?'checked':''}/><div style="flex:1;min-width:0;"><div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;"><strong style="font-size:12.5px;">${esc(v.name)}</strong><span class="${v.free?'free-tag':'paid-tag'}">${v.free?'免费':'自费'}</span></div><p class="desc" style="font-size:11.5px;">${esc(v.note)}</p></div></label>`;}).join('')}</div>
             <details class="acc"><summary><span>接种前后护理贴士</span><span class="chev">▾</span></summary><div class="acc-body"><ol class="step-list">${(G.VACCINE_CARE_TIPS||[]).map(t=>`<li>${esc(t)}</li>`).join('')}</ol></div></details>
           `}
         </section>`;
@@ -1600,10 +1881,10 @@
       main.innerHTML = currentView === 'home' ? renderHome() : currentView === 'feed' ? renderFeed() : currentView === 'health' ? renderHealth() : renderGrow();
 
       // 通用抽屉触发 & 8宫格导航
-      main.querySelectorAll('.open-sh').forEach(b => b.onclick = () => openSheet(b.dataset.sh));
+      main.querySelectorAll('.open-sh').forEach(b => b.onclick = () => openSheet(b.dataset.sh, {mode:b.dataset.mode}));
       main.querySelectorAll('.tool-item').forEach(b => b.onclick = () => {
         const k = b.dataset.tool;
-        if (k === 'food_plan') { currentView = 'feed'; feedTab = 'plan'; }
+        if (k === 'food_plan') { currentView = 'feed'; feedTab = 'plan'; planSub = 'week'; }
         else if (k === 'food_track') { currentView = 'feed'; feedTab = 'foods'; }
         else if (k === 'fever') { currentView = 'health'; healthTab = 'fever'; }
         else if (k === 'who') { currentView = 'grow'; growTab = 'track'; trackSub = 'who'; }
@@ -1621,7 +1902,7 @@
       if (rlm) rlm.onclick = () => { const ml = Number(rlm.dataset.ml); if (ml > 0) { addLogEntry({ type: 'milk', ml }); render(); showToast(`已复刻记录 +${ml} ml ✓`); } };
       main.querySelectorAll('.red-card-btn').forEach(b => b.onclick = () => { const it = lastRedItems[Number(b.dataset.ri)]; if (it) openSheet('red_detail', it); });
       const hv = document.getElementById('homeVdBtn');
-      if (hv) hv.onclick = () => { const t = todayStr(), s = new Set(curRec.vdDates || []); if (s.has(t)) s.delete(t); else s.add(t); curRec.vdDates = [...s]; saveAll(); render(); showToast(s.has(t) ? '已打卡补充 VD ✓' : '已取消 VD 打卡'); };
+      if (hv) hv.onclick = () => openSheet('timeline', {mode:'vitamin'});
       const hsf = document.getElementById('homeStopFeed');
       if (hsf) hsf.onclick = () => { const af = curRec.activeFeed; if (!af) return; const d = Math.max(1, Math.round((Date.now()-af.startTs)/60000)); curRec.activeFeed = null; addLogEntry({ ts:af.startTs, type:'milk', side:af.side, durMin:d }); render(); showToast(`已记亲喂 ${d} 分钟`); };
       const hss = document.getElementById('homeStopSleep');
@@ -1681,6 +1962,15 @@
     document.getElementById('imgLightbox').onclick = e => { if (e.target.id === 'imgLightbox') closeLightbox(); };
     document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeSearch(); closeLightbox(); closeSheet(); closeModal(); } });
     document.querySelectorAll('.nav-btn').forEach(b => b.onclick = () => { currentView = b.dataset.view; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    let lastDay = todayStr();
+    function refreshDate() {
+      if (lastDay === todayStr() || !profile?.month || document.hidden) return;
+      lastDay = todayStr();
+      if (currentView === 'home' || currentView === 'feed') render();
+      if (curSheet === 'timeline' && !document.getElementById('diaryForm')) openSheet('timeline');
+    }
+    document.addEventListener('visibilitychange', refreshDate);
+    setInterval(refreshDate, 60000);
     if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); }); }
     render();
   </script>
